@@ -2,18 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { Moon, Sun, Sparkles } from "lucide-react";
+import { useMounted } from "@/hooks/use-mounted";
+import { getStoredTheme, type Theme } from "@/lib/theme";
 
 export function ThemeSwitcher() {
-  const [theme, setTheme] = useState<"dark" | "light" | "glassy">("dark");
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-    const saved = localStorage.getItem("theme") as "dark" | "light" | "glassy" | null;
-    if (saved && (saved === "dark" || saved === "light" || saved === "glassy")) {
-      setTheme(saved);
-    }
-  }, []);
+  const [theme, setTheme] = useState<Theme>(getStoredTheme);
+  const mounted = useMounted();
 
   useEffect(() => {
     if (mounted) {

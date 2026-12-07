@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import ThreeDPhoneHero from "./ThreeDPhoneHero";
 import {
   ArrowRight,
@@ -129,17 +129,15 @@ export default function MobileHome({
 }: MobileHomeProps) {
   const [activeCategory, setActiveCategory] = useState("Wallpapers");
   const [savedIds, setSavedIds] = useState<string[]>([]);
-  const [dailyIndex, setDailyIndex] = useState(0);
-
-  useEffect(() => {
+  const [dailyIndex] = useState(() => {
     const now = new Date();
     const dayNumber = Math.floor(
       Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) /
       86400000,
     );
 
-    setDailyIndex(dayNumber % dailyWallpapers.length);
-  }, []);
+    return dayNumber % dailyWallpapers.length;
+  });
 
   const dailyWallpaper = dailyWallpapers[dailyIndex];
 
@@ -331,7 +329,7 @@ export default function MobileHome({
             onClick={() => onSelectWallpaper?.(dailyWallpaper)}
           >
             <span className="mobile-daily-image-label">
-              TODAY'S PICK
+              TODAY&apos;S PICK
             </span>
           </button>
 

@@ -81,3 +81,10 @@ export const themes: Record<Theme, ThemeColors> = {
 };
 
 export const defaultTheme: Theme = 'dark';
+
+export function getStoredTheme(): Theme {
+  if (typeof window === 'undefined') return defaultTheme;
+
+  const saved = window.localStorage.getItem('theme');
+  return saved === 'light' || saved === 'glassy' ? saved : defaultTheme;
+}

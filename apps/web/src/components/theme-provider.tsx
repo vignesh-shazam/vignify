@@ -1,8 +1,9 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
+import { useMounted } from "@/hooks/use-mounted";
 import type { Theme, ThemeColors } from "@/lib/theme";
-import { themes } from "@/lib/theme";
+import { getStoredTheme, themes } from "@/lib/theme";
 
 interface ThemeContextType {
   theme: Theme;
@@ -13,16 +14,8 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("dark");
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-    const saved = localStorage.getItem("theme") as Theme;
-    if (saved && themes[saved]) {
-      setTheme(saved);
-    }
-  }, []);
+  const [theme, setTheme] = useState<Theme>(getStoredTheme);
+  const mounted = useMounted();
 
   useEffect(() => {
     if (mounted) {

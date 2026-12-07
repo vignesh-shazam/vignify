@@ -26,7 +26,6 @@ export default function SplashScreen({
 
     const startedAt = Date.now();
     let completed = false;
-    let intervalId: number | undefined;
 
     const updateProgress = () => {
       const elapsed = Date.now() - startedAt;
@@ -41,28 +40,20 @@ export default function SplashScreen({
 
       if (nextProgress >= 100 && !completed) {
         completed = true;
-
-        if (intervalId !== undefined) {
-          window.clearInterval(intervalId);
-        }
+        window.clearInterval(intervalId);
 
         console.log("[Vigniti Debug] Splash completed");
         onCompleteRef.current?.();
       }
     };
 
-    intervalId = window.setInterval(
-      updateProgress,
-      UPDATE_INTERVAL,
-    );
+    const intervalId = window.setInterval(updateProgress, UPDATE_INTERVAL);
 
     // Update immediately, then continue updating every 50ms.
     updateProgress();
 
     return () => {
-      if (intervalId !== undefined) {
-        window.clearInterval(intervalId);
-      }
+      window.clearInterval(intervalId);
 
       console.log("[Vigniti Debug] Splash effect cleaned up");
     };

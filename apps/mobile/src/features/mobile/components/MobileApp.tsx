@@ -93,7 +93,17 @@ export default function MobileApp() {
   });
 
   // Parsed theme objects keyed by upload id
-  const [parsedThemes, setParsedThemes] = useState<Record<string, VignitiThemeV1 | null>>({});
+  const [parsedThemes, setParsedThemes] = useState<
+    Record<string, VignitiThemeV1 | null>
+  >(() => {
+    const initial: Record<string, VignitiThemeV1 | null> = {};
+    library.forEach((item) => {
+      if (item.category === "Theme") {
+        initial[item.id] = null;
+      }
+    });
+    return initial;
+  });
   const [activeCustomThemeId, setActiveCustomThemeId] = useState<string | null>(
     () => getSavedCustomThemeId()
   );
@@ -110,48 +120,25 @@ export default function MobileApp() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
-  const [theme, setTheme] = useState<MobileTheme>("dark");
-
-  // Restore the saved appearance.
-  useEffect(() => {
+  const [theme, setTheme] = useState<MobileTheme>(() => {
     try {
       const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
 
-      if (
+      return (
         savedTheme === "dark" ||
         savedTheme === "light" ||
         savedTheme === "glass"
-      ) {
-        setTheme(savedTheme);
-      }
+      )
+        ? savedTheme
+        : "dark";
     } catch {
-      // Keep the default theme if storage is unavailable.
+      return "dark";
     }
-  }, []);
+  });
 
   // Restore a custom theme from localStorage on mount, and parse any
   // theme JSON files already in the library.
   useEffect(() => {
-    // Parse themes already in library (restored from localStorage)
-    if (library.length > 0) {
-      const initial: Record<string, VignitiThemeV1 | null> = {};
-      library.forEach((item) => {
-        if (item.category === "Theme") {
-          try {
-            // fileType will be application/json for .json files
-            // We stored the fileName — if it ends .json we can try
-            // But previewUrl was blanked on save. For now mark as needing parse.
-            initial[item.id] = null; // will be populated when user views library
-          } catch {
-            initial[item.id] = null;
-          }
-        }
-      });
-      if (Object.keys(initial).length > 0) {
-        setParsedThemes((prev) => ({ ...initial, ...prev }));
-      }
-    }
-
     // Restore custom theme if one was applied last session
     if (mainRef.current) {
       const restored = restoreCustomTheme(mainRef.current);
@@ -160,7 +147,6 @@ export default function MobileApp() {
         setParsedThemes((prev) => ({ ...prev, [restored.id]: restored.theme }));
       }
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Determine whether onboarding should be shown.

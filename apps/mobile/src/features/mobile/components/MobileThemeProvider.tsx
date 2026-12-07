@@ -22,26 +22,20 @@ export function MobileThemeProvider({
 }: {
   children: ReactNode;
 }) {
-  const [theme, setTheme] = useState<MobileTheme>("dark");
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
+  const [theme, setTheme] = useState<MobileTheme>(() => {
     try {
       const savedTheme = window.localStorage.getItem("vignify-mobile-theme");
 
       if (savedTheme === "dark" || savedTheme === "light") {
-        setTheme(savedTheme);
+        return savedTheme;
       }
     } catch {
       // Continue with the default dark theme if storage is unavailable.
     }
-
-    setReady(true);
-  }, []);
+    return "dark";
+  });
 
   useEffect(() => {
-    if (!ready) return;
-
     document.documentElement.dataset.mobileTheme = theme;
 
     try {
@@ -49,7 +43,7 @@ export function MobileThemeProvider({
     } catch {
       // Theme still works for the current session if storage is unavailable.
     }
-  }, [theme, ready]);
+  }, [theme]);
 
   function toggleTheme() {
     setTheme((current) => (current === "dark" ? "light" : "dark"));
