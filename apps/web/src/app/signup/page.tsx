@@ -96,7 +96,7 @@ export default function SignupPage() {
       eyebrow="Join the community"
       title={
         <>
-          Create your <span className="text-[#B9F56B]">account.</span>
+          Create your <span className="text-[#00D9FF]">account.</span>
         </>
       }
       description="Join Vigniti and start making your Android experience uniquely yours."
@@ -105,7 +105,7 @@ export default function SignupPage() {
           Already have an account?{" "}
           <Link
             href="/login"
-            className="font-semibold text-[#B9F56B] hover:underline"
+            className="font-semibold text-[#00D9FF] hover:underline"
           >
             Sign in
           </Link>
@@ -158,7 +158,7 @@ export default function SignupPage() {
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute inset-y-0 right-3 text-xs text-white/55 hover:text-[#B9F56B]"
+              className="absolute inset-y-0 right-3 text-xs text-white/55 hover:text-[#00D9FF]"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? "Hide" : "Show"}
@@ -171,7 +171,7 @@ export default function SignupPage() {
             <li
               key={rule.label}
               className={
-                rule.valid ? "text-[#B9F56B]" : "text-white/40"
+                rule.valid ? "text-[#00D9FF]" : "text-white/40"
               }
             >
               <span className="mr-2">{rule.valid ? "✓" : "○"}</span>
@@ -201,21 +201,21 @@ export default function SignupPage() {
             type="checkbox"
             checked={terms}
             onChange={(e) => setTerms(e.target.checked)}
-            className="mt-1 accent-[#B9F56B]"
+            className="mt-1 accent-[#00D9FF]"
             disabled={isSubmitting}
           />
           <span>
             I agree to the{" "}
             <Link
               href="/terms"
-              className="text-[#B9F56B] hover:underline"
+              className="text-[#00D9FF] hover:underline"
             >
               Terms of Service
             </Link>{" "}
             and{" "}
             <Link
               href="/privacy"
-              className="text-[#B9F56B] hover:underline"
+              className="text-[#00D9FF] hover:underline"
             >
               Privacy Policy
             </Link>
@@ -235,7 +235,7 @@ export default function SignupPage() {
         {message && (
           <p
             role="status"
-            className="rounded-xl border border-[#B9F56B]/20 bg-[#B9F56B]/10 p-3 text-sm leading-6 text-[#B9F56B]"
+            className="rounded-xl border border-[#00D9FF]/20 bg-[#00D9FF]/10 p-3 text-sm leading-6 text-[#00D9FF]"
           >
             {message}
             {message.toLowerCase().includes("confirmation") && (
@@ -253,7 +253,7 @@ export default function SignupPage() {
         >
           {isSubmitting ? (
             <span className="inline-flex items-center justify-center gap-2">
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-black/25 border-t-black" />
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
               Creating account...
             </span>
           ) : (

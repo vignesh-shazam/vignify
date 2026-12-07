@@ -39,12 +39,12 @@ export default function ResetPasswordPage() {
     <AuthLayout
       visual="reset"
       eyebrow="Account security"
-      title={<>Create a new <span className="text-[#B9F56B]">password.</span></>}
+      title={<>Create a new <span className="text-[#00D9FF]">password.</span></>}
       description="Choose a strong password to keep your account safe and secure."
       footer={
         <Link
           href="/login"
-          className="flex items-center justify-center gap-2 text-sm text-white/60 transition hover:text-[#B9F56B]"
+          className="flex items-center justify-center gap-2 text-sm text-white/60 transition hover:text-[#00D9FF]"
         >
           <span>←</span> Back to login
         </Link>
@@ -53,9 +53,9 @@ export default function ResetPasswordPage() {
       {success ? (
         <div
           role="status"
-          className="animate-[v-auth-enter_400ms_ease_both] rounded-2xl border border-[#B9F56B]/20 bg-[#B9F56B]/6 p-5"
+          className="animate-[v-auth-enter_400ms_ease_both] rounded-2xl border border-[#00D9FF]/20 bg-[#00D9FF]/[0.06] p-5"
         >
-          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#B9F56B]/15 text-2xl text-[#B9F56B]">
+          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#00D9FF]/15 text-2xl text-[#00D9FF]">
             ✓
           </div>
           <h2 className="font-semibold">Password checks passed</h2>
@@ -65,7 +65,7 @@ export default function ResetPasswordPage() {
           </p>
           <Link
             href="/login"
-            className="mt-5 inline-flex font-semibold text-[#B9F56B] hover:underline"
+            className="mt-5 inline-flex font-semibold text-[#00D9FF] hover:underline"
           >
             Continue to login
           </Link>
@@ -86,7 +86,7 @@ export default function ResetPasswordPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute inset-y-0 right-3 text-xs text-white/55 hover:text-[#B9F56B]"
+                className="absolute inset-y-0 right-3 text-xs text-white/55 hover:text-[#00D9FF]"
               >
                 {showPassword ? "Hide" : "Show"}
               </button>
@@ -95,7 +95,7 @@ export default function ResetPasswordPage() {
 
           <ul className="space-y-2 py-1 text-xs">
             {rules.map((rule) => (
-              <li key={rule.label} className={rule.valid ? "text-[#B9F56B]" : "text-white/40"}>
+              <li key={rule.label} className={rule.valid ? "text-[#00D9FF]" : "text-white/40"}>
                 <span className="mr-2">{rule.valid ? "✓" : "○"}</span>
                 {rule.label}
               </li>

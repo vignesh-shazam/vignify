@@ -453,9 +453,10 @@ select {
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 15% 20%, rgb(85 230 220 / 12%), transparent 32%),
-    radial-gradient(ellipse at 80% 15%, rgb(185 245 107 / 15%), transparent 30%),
-    radial-gradient(ellipse at 70% 85%, rgb(25 95 76 / 22%), transparent 34%);
+    radial-gradient(ellipse at 15% 20%, rgb(139 44 255 / 22%), transparent 32%),
+    radial-gradient(ellipse at 80% 15%, rgb(23 109 255 / 20%), transparent 30%),
+    radial-gradient(ellipse at 70% 85%, rgb(240 0 232 / 12%), transparent 34%),
+    radial-gradient(ellipse at 35% 78%, rgb(0 217 255 / 12%), transparent 35%);
   animation: v-auth-ambient-drift 16s ease-in-out infinite alternate;
 }
 
@@ -465,22 +466,34 @@ select {
   z-index: -1;
   pointer-events: none;
   opacity: 0.13;
-  background-image: radial-gradient(rgb(255 255 255 / 24%) 0.7px, transparent 0.7px);
+  background-image: radial-gradient(rgb(0 217 255 / 28%) 0.7px, transparent 0.7px);
   background-size: 27px 27px;
   mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+
+.v-auth-visual-panel {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(145deg, rgb(7 19 41 / 88%), rgb(3 8 23 / 86%)) padding-box,
+    linear-gradient(135deg, rgb(240 0 232 / 72%), rgb(23 109 255 / 72%), rgb(0 217 255 / 82%)) border-box;
+  box-shadow:
+    0 24px 80px rgb(0 0 0 / 28%),
+    0 0 34px rgb(139 44 255 / 12%),
+    inset 0 1px rgb(255 255 255 / 7%);
 }
 
 .v-auth-glass {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgb(190 255 211 / 18%);
+  border: 1px solid rgb(0 217 255 / 24%);
   background: linear-gradient(145deg,
-      rgb(255 255 255 / 7%),
-      rgb(255 255 255 / 2%) 45%,
-      rgb(16 46 37 / 17%));
+      rgb(11 24 49 / 94%),
+      rgb(7 19 41 / 96%) 45%,
+      rgb(3 8 23 / 96%));
   box-shadow:
-    0 30px 100px rgb(0 0 0 / 38%),
-    inset 0 1px rgb(255 255 255 / 5%);
+    0 30px 100px rgb(0 0 0 / 42%),
+    0 0 36px rgb(23 109 255 / 12%),
+    inset 0 1px rgb(255 255 255 / 7%);
   backdrop-filter: blur(24px);
 }
 
@@ -489,7 +502,7 @@ select {
   inset: 0 15% auto;
   height: 1px;
   content: "";
-  background: linear-gradient(90deg, transparent, #b9f56b90, transparent);
+  background: linear-gradient(90deg, transparent, #f000e890, #00d9ff90, transparent);
 }
 
 .v-auth-form-enter {
@@ -508,8 +521,8 @@ select {
   right: -90px;
   width: 280px;
   height: 280px;
-  background: radial-gradient(circle at 35% 30%, #d7ff91, #8ddc49 22%, #2a8e6b 52%, transparent 72%);
-  opacity: 0.65;
+  background: radial-gradient(circle at 35% 30%, #ff62d0, #8b2cff 22%, #176dff 52%, transparent 72%);
+  opacity: 0.72;
   animation: v-auth-float 9s ease-in-out infinite;
 }
 
@@ -518,8 +531,8 @@ select {
   left: -110px;
   width: 250px;
   height: 250px;
-  background: radial-gradient(circle at 40% 30%, #7affdf, #159b80 30%, transparent 72%);
-  opacity: 0.42;
+  background: radial-gradient(circle at 40% 30%, #00d9ff, #176dff 30%, #8b2cff 52%, transparent 72%);
+  opacity: 0.48;
   animation: v-auth-float 12s ease-in-out infinite reverse;
 }
 
@@ -529,10 +542,10 @@ select {
   left: 7%;
   width: 75%;
   height: 180px;
-  border: 1px solid rgb(85 230 220 / 50%);
+  border: 1px solid rgb(0 217 255 / 48%);
   border-radius: 50%;
   transform: rotate(-22deg);
-  box-shadow: 0 0 25px rgb(85 230 220 / 10%);
+  box-shadow: 0 0 25px rgb(0 217 255 / 14%);
   animation: v-auth-orbit 12s linear infinite;
 }
 
@@ -541,13 +554,13 @@ select {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgb(178 255 224 / 35%);
+  border: 1px solid rgb(0 217 255 / 38%);
   border-radius: 26px;
-  background: linear-gradient(140deg, rgb(85 230 220 / 22%), rgb(6 22 21 / 80%));
+  background: linear-gradient(140deg, rgb(139 44 255 / 24%), rgb(7 19 41 / 84%));
   box-shadow:
     0 20px 60px rgb(0 0 0 / 35%),
     inset 0 1px rgb(255 255 255 / 18%),
-    0 0 35px rgb(85 230 220 / 9%);
+    0 0 35px rgb(0 217 255 / 11%);
   backdrop-filter: blur(12px);
 }
 
@@ -556,7 +569,7 @@ select {
   left: 10%;
   width: 155px;
   height: 125px;
-  color: #55e6dc;
+  color: #00d9ff;
   font-size: 60px;
   transform: rotate(-11deg);
   animation: v-auth-float 7s ease-in-out infinite;
@@ -567,7 +580,7 @@ select {
   left: 34%;
   width: 170px;
   height: 130px;
-  color: #b9f56b;
+  color: #ff62d0;
   font-size: 76px;
   transform: rotate(8deg);
   animation: v-auth-float 8s ease-in-out infinite reverse;
@@ -581,12 +594,12 @@ select {
   width: 43px;
   height: 43px;
   place-items: center;
-  border: 1px solid rgb(185 245 107 / 50%);
+  border: 1px solid rgb(240 0 232 / 58%);
   border-radius: 15px;
-  background: #b9f56b;
-  color: #08100b;
+  background: var(--vignify-gradient-primary);
+  color: white;
   font-size: 23px;
-  box-shadow: 0 0 28px rgb(185 245 107 / 30%);
+  box-shadow: 0 0 28px rgb(240 0 232 / 30%);
   animation: v-auth-float 5s ease-in-out infinite;
 }
 
@@ -595,8 +608,8 @@ select {
   right: 9%;
   width: 34px;
   height: 34px;
-  background: rgb(85 230 220 / 15%);
-  color: #55e6dc;
+  background: rgb(0 217 255 / 15%);
+  color: #00d9ff;
   font-size: 17px;
 }
 
@@ -609,9 +622,9 @@ select {
 }
 
 .v-auth :is(input[type="text"], input[type="email"], input[type="password"]):focus {
-  border-color: rgb(185 245 107 / 65%);
-  background-color: rgb(185 245 107 / 4%);
-  box-shadow: 0 0 0 3px rgb(185 245 107 / 8%), 0 0 22px rgb(85 230 220 / 5%);
+  border-color: rgb(0 217 255 / 70%);
+  background-color: rgb(0 217 255 / 5%);
+  box-shadow: 0 0 0 3px rgb(0 217 255 / 10%), 0 0 22px rgb(139 44 255 / 12%);
   outline: none;
 }
 
@@ -623,13 +636,13 @@ select {
   position: relative;
   overflow: hidden;
   min-height: 51px;
-  border: 1px solid rgb(255 255 255 / 15%);
+  border: 1px solid rgb(255 255 255 / 18%);
   border-radius: 13px;
-  background: linear-gradient(105deg, #b9f56b 0%, #d3ff81 48%, #55e6dc 100%);
+  background: linear-gradient(105deg, var(--vignify-magenta) 0%, var(--vignify-purple) 42%, var(--vignify-blue) 76%, var(--vignify-cyan) 100%);
   background-size: 180% 100%;
-  color: #061009;
+  color: white;
   font-weight: 750;
-  box-shadow: 0 7px 28px rgb(185 245 107 / 12%);
+  box-shadow: 0 7px 28px rgb(139 44 255 / 28%);
   transition:
     transform 220ms ease,
     box-shadow 220ms ease,
@@ -639,7 +652,7 @@ select {
 .v-auth button[type="submit"]:hover {
   transform: translateY(-2px);
   background-position: 100% 50%;
-  box-shadow: 0 10px 34px rgb(85 230 220 / 20%);
+  box-shadow: 0 10px 34px rgb(0 217 255 / 28%);
 }
 
 .v-auth button[type="submit"]:active {
@@ -823,21 +836,21 @@ select {
 }
 
 [data-theme="glassy"] .v-auth-orb-one {
-  background: radial-gradient(circle at 35% 30%, #ffffff, #fbbf24 22%, #f59e0b 52%, transparent 72%);
+  background: radial-gradient(circle at 35% 30%, #ff62d0, #8b2cff 22%, #176dff 52%, transparent 72%);
 }
 
 [data-theme="glassy"] .v-auth-orb-two {
-  background: radial-gradient(circle at 40% 30%, #ffffff, #a78bfa 30%, transparent 72%);
+  background: radial-gradient(circle at 40% 30%, #00d9ff, #176dff 30%, #8b2cff 52%, transparent 72%);
 }
 
 [data-theme="glassy"] button[type="submit"] {
-  background: linear-gradient(105deg, #ffffff 0%, #fbbf24 48%, #a78bfa 100%);
-  color: #7c3aed;
-  border-color: rgba(255, 255, 255, 0.4);
+  background: linear-gradient(105deg, var(--vignify-magenta) 0%, var(--vignify-purple) 42%, var(--vignify-blue) 76%, var(--vignify-cyan) 100%);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.24);
 }
 
 [data-theme="glassy"] button[type="submit"]:hover {
-  box-shadow: 0 10px 34px rgba(251, 191, 36, 0.3);
+  box-shadow: 0 10px 34px rgb(0 217 255 / 28%);
 }
 
 /* Light Mode Enhancements */
@@ -853,14 +866,14 @@ select {
 }
 
 [data-theme="light"] .v-auth-orb-one {
-  background: radial-gradient(circle at 35% 30%, #d7ff91, #8ddc49 22%, #2a8e6b 52%, transparent 72%);
+  background: radial-gradient(circle at 35% 30%, #ff62d0, #8b2cff 22%, #176dff 52%, transparent 72%);
 }
 
 [data-theme="light"] .v-auth-orb-two {
-  background: radial-gradient(circle at 40% 30%, #7affdf, #159b80 30%, transparent 72%);
+  background: radial-gradient(circle at 40% 30%, #00d9ff, #176dff 30%, #8b2cff 52%, transparent 72%);
 }
 
 [data-theme="light"] button[type="submit"] {
-  background: linear-gradient(105deg, #7c3aed 0%, #8b5cf6 48%, #a78bfa 100%);
+  background: linear-gradient(105deg, var(--vignify-magenta) 0%, var(--vignify-purple) 42%, var(--vignify-blue) 76%, var(--vignify-cyan) 100%);
   color: #ffffff;
 }

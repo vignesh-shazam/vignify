@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { VignitiLogo } from "@vignify/ui";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 
 type AuthLayoutProps = {
@@ -47,27 +48,25 @@ export default function AuthLayout({
   const art = visualContent[visual];
 
   return (
-    <main className="v-auth relative min-h-screen overflow-hidden bg-[#030807] text-white">
+    <main className="v-auth relative min-h-screen overflow-hidden bg-[#030817] text-white">
       <div aria-hidden="true" className="v-auth-ambient" />
       <div aria-hidden="true" className="v-auth-grid" />
 
       <div className="relative z-10 mx-auto grid min-h-screen w-full max-w-[1500px] items-center gap-8 px-5 py-8 sm:px-8 lg:grid-cols-[1fr_0.9fr] lg:gap-14 lg:px-16 lg:py-12">
-        <section className="relative hidden min-h-[680px] flex-col justify-between overflow-hidden rounded-[32px] border border-white/[0.09] bg-white/[0.02] p-9 lg:flex xl:p-12">
+        <section className="v-auth-visual-panel relative hidden min-h-[680px] flex-col justify-between overflow-hidden rounded-[32px] p-9 lg:flex xl:p-12">
           <div className="v-auth-orb v-auth-orb-one" />
           <div className="v-auth-orb v-auth-orb-two" />
           <div className="v-auth-orbit" />
 
           <Link href="/" className="relative z-10 inline-flex w-fit items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#B9F56B] text-xl font-black text-black shadow-[0_0_30px_#B9F56B45]">
-              V
-            </span>
+            <VignitiLogo size={40} />
             <span className="text-2xl font-bold tracking-tight">
-              Vigniti<span className="text-[#B9F56B]">.</span>
+              Vigniti<span className="text-[#00D9FF]">.</span>
             </span>
           </Link>
 
           <div className="relative z-10 max-w-lg">
-            <p className="mb-5 text-xs font-bold uppercase tracking-[0.3em] text-[#B9F56B]">
+            <p className="mb-5 text-xs font-bold uppercase tracking-[0.3em] text-[#00D9FF]">
               {eyebrow}
             </p>
             <h2 className="text-5xl font-semibold leading-[1.08] tracking-tight xl:text-6xl">
@@ -96,7 +95,7 @@ export default function AuthLayout({
             <div className="flex items-center gap-4">
               <ThemeSwitcher />
               <div className="flex gap-2">
-                <span className="h-1.5 w-8 rounded-full bg-[#B9F56B]" />
+              <span className="h-1.5 w-8 rounded-full bg-[#00D9FF]" />
                 <span className="h-1.5 w-5 rounded-full bg-white/15" />
                 <span className="h-1.5 w-5 rounded-full bg-white/15" />
               </div>
@@ -107,11 +106,9 @@ export default function AuthLayout({
         <section className="v-auth-form-enter mx-auto w-full max-w-[480px]">
           <div className="mb-7 flex items-center justify-between lg:hidden">
             <Link href="/" className="inline-flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#B9F56B] text-xl font-black text-black">
-                V
-              </span>
+              <VignitiLogo size={40} />
               <span className="text-2xl font-bold">
-                Vigniti<span className="text-[#B9F56B]">.</span>
+                Vigniti<span className="text-[#00D9FF]">.</span>
               </span>
             </Link>
             <span className="text-xs text-white/40">{eyebrow}</span>
@@ -119,8 +116,8 @@ export default function AuthLayout({
 
           <div className="v-auth-glass rounded-[28px] p-6 sm:p-9 md:p-10">
             <div className="mb-8">
-              <div className="mb-5 flex items-center gap-2 text-xs font-medium uppercase tracking-[0.22em] text-[#B9F56B]">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#B9F56B]" />
+              <div className="mb-5 flex items-center gap-2 text-xs font-medium uppercase tracking-[0.22em] text-[#00D9FF]">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#F000E8]" />
                 {eyebrow}
               </div>
               <h1 className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
@@ -139,7 +136,7 @@ export default function AuthLayout({
           </div>
 
           <p className="mt-6 text-center text-xs text-white/30">
-            © {new Date().getFullYear()} Vignify. Make it yours.
+            © {new Date().getFullYear()} Vigniti. Make it yours.
           </p>
         </section>
       </div>

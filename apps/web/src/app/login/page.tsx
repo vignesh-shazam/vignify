@@ -70,15 +70,15 @@ export default function LoginPage() {
       eyebrow="Welcome back"
       title={
         <>
-          Good to <span className="text-[#B9F56B]">see you again.</span>
+          Good to <span className="text-[#00D9FF]">see you again.</span>
         </>
       }
-      description="Sign in to continue your creative journey with Vignify."
+      description="Sign in to continue your creative journey with Vigniti."
       footer={
         <p className="text-center text-sm text-white/55">
           Don&apos;t have an account?{" "}
           <Link
-            className="font-semibold text-[#B9F56B] hover:underline"
+            className="font-semibold text-[#00D9FF] hover:underline"
             href="/signup"
           >
             Sign up
@@ -119,7 +119,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setShowPassword((value) => !value)}
-              className="absolute inset-y-0 right-3 text-xs text-white/55 hover:text-[#B9F56B]"
+              className="absolute inset-y-0 right-3 text-xs text-white/55 hover:text-[#00D9FF]"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? "Hide" : "Show"}
@@ -133,7 +133,7 @@ export default function LoginPage() {
               type="checkbox"
               checked={remember}
               onChange={(e) => setRemember(e.target.checked)}
-              className="accent-[#B9F56B]"
+              className="accent-[#00D9FF]"
               disabled={isSubmitting}
             />
             Remember me
@@ -141,7 +141,7 @@ export default function LoginPage() {
 
           <Link
             href="/forgot-password"
-            className="text-[#B9F56B] hover:underline"
+            className="text-[#00D9FF] hover:underline"
           >
             Forgot password?
           </Link>
@@ -159,7 +159,7 @@ export default function LoginPage() {
         {message && (
           <p
             role="status"
-            className="rounded-xl border border-[#B9F56B]/20 bg-[#B9F56B]/10 p-3 text-sm leading-6 text-[#B9F56B]"
+            className="rounded-xl border border-[#00D9FF]/20 bg-[#00D9FF]/10 p-3 text-sm leading-6 text-[#00D9FF]"
           >
             {message}
           </p>
@@ -172,7 +172,7 @@ export default function LoginPage() {
         >
           {isSubmitting ? (
             <span className="inline-flex items-center justify-center gap-2">
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-black/25 border-t-black" />
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
               Signing in...
             </span>
           ) : (

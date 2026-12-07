@@ -28,12 +28,12 @@ export default function ForgotPasswordPage() {
     <AuthLayout
       visual="forgot"
       eyebrow="Account recovery"
-      title={<>Forgot your <span className="text-[#B9F56B]">password?</span></>}
+      title={<>Forgot your <span className="text-[#00D9FF]">password?</span></>}
       description="No worries. Enter your email and we'll help you get back on track."
       footer={
         <Link
           href="/login"
-          className="flex items-center justify-center gap-2 text-sm text-white/60 transition hover:text-[#B9F56B]"
+          className="flex items-center justify-center gap-2 text-sm text-white/60 transition hover:text-[#00D9FF]"
         >
           <span>←</span> Back to login
         </Link>
@@ -42,9 +42,9 @@ export default function ForgotPasswordPage() {
       {submitted ? (
         <div
           role="status"
-          className="animate-[v-auth-enter_400ms_ease_both] rounded-2xl border border-[#B9F56B]/20 bg-[#B9F56B]/6 p-5"
+          className="animate-[v-auth-enter_400ms_ease_both] rounded-2xl border border-[#00D9FF]/20 bg-[#00D9FF]/[0.06] p-5"
         >
-          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#B9F56B]/15 text-2xl text-[#B9F56B]">
+          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#00D9FF]/15 text-2xl text-[#00D9FF]">
             ✉
           </div>
           <h2 className="font-semibold">Check your inbox</h2>
@@ -55,7 +55,7 @@ export default function ForgotPasswordPage() {
           <button
             type="button"
             onClick={() => setSubmitted(false)}
-            className="vignify-interactive mt-4 text-sm font-medium text-[#B9F56B] hover:underline"
+            className="vignify-interactive mt-4 text-sm font-medium text-[#00D9FF] hover:underline"
           >
             Try another email
           </button>
@@ -82,7 +82,7 @@ export default function ForgotPasswordPage() {
 
           <div className="rounded-2xl border border-white/[0.025] p-4">
             <div className="flex gap-3">
-              <span className="text-xl text-[#B9F56B]">✧</span>
+              <span className="text-xl text-[#F000E8]">✧</span>
               <div>
                 <p className="text-sm font-medium">A fresh start awaits</p>
                 <p className="mt-1 text-xs leading-5 text-white/45">
