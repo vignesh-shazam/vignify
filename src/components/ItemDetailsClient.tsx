@@ -3,13 +3,49 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import {
-  customizationItems,
   formatPrice,
   getRelatedCustomizations,
   type CustomizationItem,
 } from "@/lib/mock-data";
+
+const FAVORITES_STORAGE_KEY = "vignify-favorites";
+const FAVORITES_CHANGED_EVENT = "vignify-favorites-changed";
+
+function subscribeToFavorites(onStoreChange: () => void) {
+  window.addEventListener("storage", onStoreChange);
+  window.addEventListener(FAVORITES_CHANGED_EVENT, onStoreChange);
+
+  return () => {
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener(FAVORITES_CHANGED_EVENT, onStoreChange);
+  };
+}
+
+function isFavoriteInStorage(itemId: string) {
+  try {
+    const favorites: unknown = JSON.parse(
+      window.localStorage.getItem(FAVORITES_STORAGE_KEY) ?? "[]",
+    );
+
+    return Array.isArray(favorites) && favorites.includes(itemId);
+  } catch {
+    return false;
+  }
+}
+
+function subscribeToNoChanges() {
+  return () => {};
+}
+
+function getShareSupport() {
+  return typeof navigator !== "undefined" && typeof navigator.share === "function";
+}
+
+function getServerShareSupport() {
+  return false;
+}
 
 type Props = {
   item: CustomizationItem;
@@ -33,23 +69,17 @@ function Brand() {
 }
 
 export default function ItemDetailsClient({ item }: Props) {
-  const [isFavorite, setIsFavorite] = useState(false);
+  const isFavorite = useSyncExternalStore(
+    subscribeToFavorites,
+    () => isFavoriteInStorage(item.id),
+    () => false,
+  );
   const [notice, setNotice] = useState("");
-  const [isShareSupported, setIsShareSupported] = useState(false);
-
-  useEffect(() => {
-    try {
-      const favorites = JSON.parse(
-        window.localStorage.getItem("vignify-favorites") ?? "[]",
-      ) as string[];
-
-      setIsFavorite(favorites.includes(item.id));
-    } catch {
-      setIsFavorite(false);
-    }
-
-    setIsShareSupported(Boolean(navigator.share));
-  }, [item.id]);
+  const isShareSupported = useSyncExternalStore(
+    subscribeToNoChanges,
+    getShareSupport,
+    getServerShareSupport,
+  );
 
   const relatedItems = getRelatedCustomizations(item, 4);
 
@@ -64,11 +94,11 @@ export default function ItemDetailsClient({ item }: Props) {
         : [...new Set([...favorites, item.id])];
 
       window.localStorage.setItem(
-        "vignify-favorites",
+        FAVORITES_STORAGE_KEY,
         JSON.stringify(updatedFavorites),
       );
 
-      setIsFavorite(!isFavorite);
+      window.dispatchEvent(new Event(FAVORITES_CHANGED_EVENT));
       setNotice(
         isFavorite
           ? "Removed from your favorites."

@@ -1,6 +1,7 @@
 
 "use client";
 
+import Image from "next/image";
 import {
   ChangeEvent,
   DragEvent,
@@ -301,9 +302,11 @@ export default function CreatorUploadClient({
             </button>
 
             <Link href="/profile" className={styles.userMenu}>
-              <img
+              <Image
                 src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=96&q=85"
                 alt="Profile"
+                width={28}
+                height={28}
               />
               <span>{email.split("@")[0] || "Creator"}</span>
               <ChevronDown size={15} />
@@ -366,9 +369,9 @@ export default function CreatorUploadClient({
           </div>
 
           <div className={styles.artwork} aria-label="Wallpaper artwork">
-            <img className={styles.artOne} src={art[0]} alt="Mountain wallpaper preview" />
-            <img className={styles.artTwo} src={art[1]} alt="Forest wallpaper preview" />
-            <img className={styles.artThree} src={art[2]} alt="Night sky wallpaper preview" />
+            <Image className={styles.artOne} src={art[0]} alt="Mountain wallpaper preview" width={145} height={185} />
+            <Image className={styles.artTwo} src={art[1]} alt="Forest wallpaper preview" width={150} height={205} />
+            <Image className={styles.artThree} src={art[2]} alt="Night sky wallpaper preview" width={145} height={185} />
 
             <div className={styles.floatBadge}>
               <UploadCloud />
@@ -442,7 +445,7 @@ export default function CreatorUploadClient({
             >
               {preview ? (
                 <div className={styles.previewWrap}>
-                  <img src={preview} alt="Selected wallpaper preview" />
+                  <Image src={preview} alt="Selected wallpaper preview" width={500} height={300} unoptimized />
                   <button
                     type="button"
                     onClick={() => {

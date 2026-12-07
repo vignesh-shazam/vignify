@@ -3,7 +3,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
     customizationItems,
@@ -81,65 +81,75 @@ function isValidPrice(value: string | null) {
 }
 
 export default function ExplorePage() {
-    const router = useRouter();
+    return (
+        <Suspense fallback={<ExploreLoading />}>
+            <ExploreRouteState />
+        </Suspense>
+    );
+}
+
+function ExploreLoading() {
+    return (
+        <main
+            aria-busy="true"
+            className="relative isolate min-h-screen overflow-hidden"
+        >
+            <section className="container-vignify py-12">
+                <p role="status" className="text-sm text-white/50">
+                    Loading Explore...
+                </p>
+            </section>
+        </main>
+    );
+}
+
+function ExploreRouteState() {
     const pathname = usePathname();
     const searchParams = useSearchParams();
-
     const queryString = searchParams.toString();
 
-    const [search, setSearch] = useState(searchParams.get("q") ?? "");
+    return (
+        <ExploreContent
+            key={`${pathname}?${queryString}`}
+            pathname={pathname}
+            queryString={queryString}
+        />
+    );
+}
+
+function ExploreContent({
+    pathname,
+    queryString,
+}: {
+    pathname: string;
+    queryString: string;
+}) {
+    const router = useRouter();
+    const params = new URLSearchParams(queryString);
+
+    const [search, setSearch] = useState(params.get("q") ?? "");
     const [category, setCategory] = useState(
-        isValidCategory(searchParams.get("category"))
-            ? searchParams.get("category")!
+        isValidCategory(params.get("category"))
+            ? params.get("category")!
             : "All"
     );
     const [style, setStyle] = useState(
-        isValidStyle(searchParams.get("style"))
-            ? searchParams.get("style")!
+        isValidStyle(params.get("style"))
+            ? params.get("style")!
             : "All styles"
     );
     const [price, setPrice] = useState(
-        isValidPrice(searchParams.get("price"))
-            ? searchParams.get("price")!
+        isValidPrice(params.get("price"))
+            ? params.get("price")!
             : "All"
     );
     const [sort, setSort] = useState(
         sortToLabel[
-        validSorts.includes(searchParams.get("sort") as SortValue)
-            ? (searchParams.get("sort") as SortValue)
+        validSorts.includes(params.get("sort") as SortValue)
+            ? (params.get("sort") as SortValue)
             : "featured"
         ]
     );
-
-    // Keep the controls synchronized when the URL changes,
-    // including browser Back and Forward navigation.
-    useEffect(() => {
-        const params = new URLSearchParams(queryString);
-
-        setSearch(params.get("q") ?? "");
-        setCategory(
-            isValidCategory(params.get("category"))
-                ? params.get("category")!
-                : "All"
-        );
-        setStyle(
-            isValidStyle(params.get("style"))
-                ? params.get("style")!
-                : "All styles"
-        );
-        setPrice(
-            isValidPrice(params.get("price"))
-                ? params.get("price")!
-                : "All"
-        );
-
-        const sortValue = params.get("sort") as SortValue | null;
-        setSort(
-            sortValue && validSorts.includes(sortValue)
-                ? sortToLabel[sortValue]
-                : "Featured"
-        );
-    }, [queryString]);
 
     // Write the current controls into the URL.
     const updateUrl = useCallback(
@@ -187,13 +197,7 @@ export default function ExplorePage() {
     // for every character.
     useEffect(() => {
         const timer = setTimeout(() => {
-            updateUrl({ search: undefined, q: search, category, style, price, sort } as {
-                q?: string;
-                category?: string;
-                style?: string;
-                price?: string;
-                sort?: string;
-            }, true);
+            updateUrl({ q: search, category, style, price, sort }, true);
         }, 300);
 
         return () => clearTimeout(timer);
