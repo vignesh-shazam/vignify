@@ -3,8 +3,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   Camera,
-  ChevronLeft,
-  ChevronRight,
   CloudDownload,
   Crown,
   Gem,
@@ -27,6 +25,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import { LandingWallpaperCarousel } from "@/components/landing-wallpaper-carousel";
 import VignitiLogo from "@vignify/ui/components/VignitiLogo";
 
 const categories: {
@@ -70,57 +69,6 @@ const categories: {
     count: "150+",
     href: "/explore/live-wallpapers",
     image: "/images/landing/category-live-wallpapers.png",
-  },
-];
-
-const wallpapers = [
-  {
-    id: "neon-city",
-    title: "Neon City",
-    rating: "4.8",
-    downloads: "12.5K",
-    tag: "PRO",
-    image: "/images/landing/wallpaper-neon-city.png",
-  },
-  {
-    id: "mountain-serenity",
-    title: "Mountain Serenity",
-    rating: "4.9",
-    downloads: "8.7K",
-    tag: "NEW",
-    image: "/images/landing/wallpaper-mountain-serenity.png",
-  },
-  {
-    id: "galaxy-dreams",
-    title: "Galaxy Dreams",
-    rating: "4.7",
-    downloads: "15.2K",
-    tag: "PRO",
-    image: "/images/landing/wallpaper-galaxy-dreams.png",
-  },
-  {
-    id: "nature-flow",
-    title: "Nature Flow",
-    rating: "4.8",
-    downloads: "9.1K",
-    tag: "FREE",
-    image: "/images/landing/wallpaper-nature-flow.png",
-  },
-  {
-    id: "minimal-dark",
-    title: "Minimal Dark",
-    rating: "4.6",
-    downloads: "5.2K",
-    tag: "FREE",
-    image: "/images/landing/wallpaper-minimal-dark.png",
-  },
-  {
-    id: "anime-night",
-    title: "Anime Night",
-    rating: "4.9",
-    downloads: "7.4K",
-    tag: "PRO",
-    image: "/images/landing/wallpaper-anime-night.png",
   },
 ];
 
@@ -346,51 +294,7 @@ export default function HomePage() {
             </Link>
           </nav>
 
-          <div className="landing-wallpapers">
-            {wallpapers.map((wallpaper) => (
-              <article className="landing-wallpaper" key={wallpaper.id}>
-                <Image
-                  src={wallpaper.image}
-                  alt=""
-                  fill
-                  sizes="(max-width: 600px) 45vw, (max-width: 1000px) 28vw, 170px"
-                  className="landing-wallpaper__photo"
-                />
-                <Link
-                  href={`/item/${wallpaper.id}`}
-                  className="landing-wallpaper__link"
-                  aria-label={`View ${wallpaper.title}, rated ${wallpaper.rating}, with ${wallpaper.downloads} downloads`}
-                >
-                  <span className="landing-visually-hidden">
-                    {wallpaper.title}, {wallpaper.rating} stars, {wallpaper.downloads} downloads,
-                    {wallpaper.tag}
-                  </span>
-                </Link>
-                <Link
-                  href="/login"
-                  className="landing-wallpaper__favorite"
-                  aria-label={`Sign in to save ${wallpaper.title}`}
-                >
-                  <span className="landing-visually-hidden">Save wallpaper</span>
-                </Link>
-              </article>
-            ))}
-          </div>
-          <div className="landing-carousel-controls">
-            <Link href="/explore/wallpapers" aria-label="Open the wallpaper gallery">
-              <ChevronLeft size={17} aria-hidden="true" />
-            </Link>
-            <Link href="/explore/wallpapers" aria-label="Open the wallpaper gallery">
-              <ChevronRight size={17} aria-hidden="true" />
-            </Link>
-          </div>
-          <div className="landing-carousel-dots" aria-hidden="true">
-            <i className="landing-carousel-dots__active" />
-            <i />
-            <i />
-            <i />
-            <i />
-          </div>
+          <LandingWallpaperCarousel />
         </div>
       </section>
 
