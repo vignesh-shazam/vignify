@@ -131,6 +131,14 @@ export default function HomePage() {
         {visibleWallpapers.length === 0 && <div className={styles.emptyState}>No wallpapers found. Try another search or category.</div>}
         <footer className={styles.footer}>Made with <span>♥</span> for wallpaper lovers <Link href="/help">Help</Link><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link></footer>
       </section>
+
+      <nav className={styles.mobileNav} aria-label="Mobile navigation">
+        <Link href="/home" aria-label="Home"><Home /></Link>
+        <Link href="/explore" aria-label="Explore"><Compass /></Link>
+        <Link href="/creator/upload" className={styles.mobilePlus} aria-label="Upload content"><UploadCloud /></Link>
+        <Link href="/profile" aria-label="Profile"><UserRound /></Link>
+        <Link href="/profile?tab=collections" aria-label="Collections"><Bookmark /></Link>
+      </nav>
     </main>
   );
 }

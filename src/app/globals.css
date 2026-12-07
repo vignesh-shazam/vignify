@@ -11,6 +11,48 @@
   --border: rgba(255, 255, 255, 0.1);
 }
 
+.v-web {
+  --background: #090614;
+  --surface: #120e1d;
+  --surface-light: #1b1528;
+  --accent: #c77dff;
+  --lime: var(--accent);
+  --cyan: #5bc5ff;
+  --muted: #a49bad;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.v-web .vignify-interactive:hover:not(:disabled) {
+  border-color: rgb(199 125 255 / 70%);
+  background: rgb(199 125 255 / 10%);
+  color: var(--lime);
+  box-shadow: 0 0 20px rgb(199 125 255 / 12%);
+}
+
+.v-web .vignify-button-primary:hover:not(:disabled) {
+  border-color: #d7a4ff;
+  background: #d7a4ff;
+  color: #100818;
+  box-shadow: 0 0 24px rgb(199 125 255 / 20%);
+}
+
+.v-web .vignify-chip:hover,
+.v-web .vignify-chip-active {
+  border-color: rgb(199 125 255 / 60%);
+  background: rgb(199 125 255 / 12%);
+  color: var(--lime);
+}
+
+.v-web .vignify-card:hover {
+  border-color: rgb(199 125 255 / 30%);
+}
+
+.v-web .vignify-input:focus {
+  border-color: rgb(199 125 255 / 65%);
+  box-shadow: 0 0 0 3px rgb(199 125 255 / 8%);
+}
+
 * {
   box-sizing: border-box;
 }

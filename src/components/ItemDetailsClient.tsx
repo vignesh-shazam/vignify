@@ -58,11 +58,11 @@ function Brand() {
       aria-label="Vignify home"
       className="inline-flex items-center gap-2.5"
     >
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#B9F56B] text-lg font-black text-[#10160b] transition-transform duration-300 hover:rotate-[-8deg]">
+      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#C77DFF] text-lg font-black text-[#100818] transition-transform duration-300 hover:rotate-[-8deg]">
         V
       </span>
       <span className="text-xl font-bold tracking-tight">
-        vignify<span className="text-[#B9F56B]"></span>
+        vignify<span className="text-[#C77DFF]"></span>
       </span>
     </Link>
   );
@@ -142,9 +142,9 @@ export default function ItemDetailsClient({ item }: Props) {
   }
 
   return (
-    <main className="relative isolate min-h-screen overflow-hidden">
-      <div className="vignify-glow left-[-180px] top-40 z-[-1] h-96 w-96 bg-[#B9F56B]" />
-      <div className="vignify-glow right-[-180px] top-[600px] z-[-1] h-96 w-96 bg-[#55E6DC]" />
+    <main className="v-web relative isolate min-h-screen overflow-hidden">
+      <div className="vignify-glow left-[-180px] top-40 z-[-1] h-96 w-96 bg-[#C77DFF]" />
+      <div className="vignify-glow right-[-180px] top-[600px] z-[-1] h-96 w-96 bg-[#5BC5FF]" />
 
       <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-[#080b09]/90 backdrop-blur-xl">
         <div className="container-vignify flex min-h-[72px] items-center justify-between gap-4">
@@ -162,13 +162,13 @@ export default function ItemDetailsClient({ item }: Props) {
           aria-label="Breadcrumb"
           className="mb-7 flex flex-wrap items-center gap-2 text-xs text-white/40"
         >
-          <Link href="/" className="transition-colors hover:text-[#B9F56B]">
+          <Link href="/" className="transition-colors hover:text-[#C77DFF]">
             Home
           </Link>
           <span>/</span>
           <Link
             href="/explore"
-            className="transition-colors hover:text-[#B9F56B]"
+            className="transition-colors hover:text-[#C77DFF]"
           >
             Explore
           </Link>
@@ -195,7 +195,7 @@ export default function ItemDetailsClient({ item }: Props) {
                   {item.category}
                 </span>
 
-                <span className="absolute bottom-4 right-4 rounded-full border border-white/15 bg-black/45 px-3 py-1.5 text-xs font-semibold text-[#B9F56B] backdrop-blur-md">
+                <span className="absolute bottom-4 right-4 rounded-full border border-white/15 bg-black/45 px-3 py-1.5 text-xs font-semibold text-[#C77DFF] backdrop-blur-md">
                   {formatPrice(item.price)}
                 </span>
               </div>
@@ -214,7 +214,7 @@ export default function ItemDetailsClient({ item }: Props) {
           </div>
 
           <div className="lg:sticky lg:top-24">
-            <p className="mb-3 text-xs font-semibold tracking-[0.2em] text-[#B9F56B] uppercase">
+            <p className="mb-3 text-xs font-semibold tracking-[0.2em] text-[#C77DFF] uppercase">
               DISCOVER YOUR NEXT VIBE
             </p>
 
@@ -300,7 +300,7 @@ export default function ItemDetailsClient({ item }: Props) {
                 <div
                   role="status"
                   aria-live="polite"
-                  className="mt-4 rounded-xl border border-[#B9F56B]/20 bg-[#B9F56B]/[0.06] p-3 text-sm leading-6 text-white/75"
+                  className="mt-4 rounded-xl border border-[#C77DFF]/20 bg-[#C77DFF]/[0.06] p-3 text-sm leading-6 text-white/75"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <p>{notice}</p>
@@ -339,11 +339,11 @@ export default function ItemDetailsClient({ item }: Props) {
       <section className="container-vignify relative z-10 py-12 sm:py-16">
         <div className="mb-7 flex items-end justify-between gap-4">
           <div>
-            <p className="mb-2 text-xs font-semibold tracking-[0.2em] text-[#55E6DC] uppercase">
+            <p className="mb-2 text-xs font-semibold tracking-[0.2em] text-[#5BC5FF] uppercase">
               KEEP EXPLORING
             </p>
             <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              You might also like<span className="text-[#B9F56B]">.</span>
+              You might also like<span className="text-[#C77DFF]">.</span>
             </h2>
           </div>
 
@@ -378,7 +378,7 @@ export default function ItemDetailsClient({ item }: Props) {
               </div>
 
               <div className="p-3.5 sm:p-4">
-                <h3 className="truncate text-sm font-semibold transition-colors group-hover:text-[#B9F56B]">
+                <h3 className="truncate text-sm font-semibold transition-colors group-hover:text-[#C77DFF]">
                   {related.title}
                 </h3>
                 <p className="mt-1 truncate text-xs text-white/45">
