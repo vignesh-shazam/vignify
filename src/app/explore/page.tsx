@@ -58,11 +58,11 @@ function Brand() {
             aria-label="Vignify home"
             className="inline-flex items-center gap-2.5"
         >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#B9F56B] text-lg font-black text-[#10160b] transition-transform duration-300 hover:rotate-[-8deg]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#C77DFF] text-lg font-black text-[#100818] transition-transform duration-300 hover:rotate-[-8deg]">
                 V
             </span>
             <span className="text-xl font-bold tracking-tight">
-                vignify<span className="text-[#B9F56B]"></span>
+                vignify<span className="text-[#C77DFF]"></span>
             </span>
         </Link>
     );
@@ -92,7 +92,7 @@ function ExploreLoading() {
     return (
         <main
             aria-busy="true"
-            className="relative isolate min-h-screen overflow-hidden"
+            className="v-web relative isolate min-h-screen overflow-hidden"
         >
             <section className="container-vignify py-12">
                 <p role="status" className="text-sm text-white/50">
@@ -290,20 +290,20 @@ function ExploreContent({
     }
 
     return (
-        <main className="relative isolate min-h-screen overflow-hidden">
-            <div className="vignify-glow -left-40 top-40 z-[-1] h-96 w-96 bg-[#B9F56B]" />
+        <main className="v-web relative isolate min-h-screen overflow-hidden">
+            <div className="vignify-glow -left-40 top-40 z-[-1] h-96 w-96 bg-[#C77DFF]" />
 
             <header className="sticky top-0 z-30 border-b border-white/[0.07] bg-[#080b09]/90 backdrop-blur-xl">
                 <div className="container-vignify flex min-h-18 items-center justify-between gap-4">
                     <Brand />
 
                     <nav aria-label="Main navigation" className="hidden items-center gap-6 md:flex">
-                        <Link href="/explore" className="text-sm text-[#B9F56B]">
+                        <Link href="/explore" className="text-sm text-[#C77DFF]">
                             Explore
                         </Link>
                         <Link
                             href="/explore?sort=price-high"
-                            className="text-sm text-white/55 transition-colors hover:text-[#B9F56B]"
+                            className="text-sm text-white/55 transition-colors hover:text-[#C77DFF]"
                         >
                             Trending
                         </Link>
@@ -318,7 +318,7 @@ function ExploreContent({
 
             <section className="container-vignify relative z-10 py-12 sm:py-16">
                 <div className="mb-10">
-                    <p className="mb-3 text-xs font-semibold tracking-[0.22em] text-[#B9F56B] uppercase">
+                    <p className="mb-3 text-xs font-semibold tracking-[0.22em] text-[#C77DFF] uppercase">
                         THE DISCOVERY FEED
                     </p>
                     <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
@@ -352,7 +352,7 @@ function ExploreContent({
                                 <button
                                     type="button"
                                     onClick={() => setSearch("")}
-                                    className="text-sm text-white/45 transition-colors hover:text-[#B9F56B]"
+                                    className="text-sm text-white/45 transition-colors hover:text-[#C77DFF]"
                                     aria-label="Clear search"
                                 >
                                     ✕
@@ -439,12 +439,12 @@ function ExploreContent({
                                         {item.category}
                                     </span>
                                     <span className="absolute bottom-3 right-3 rounded-full bg-black/50 px-2.5 py-1 text-xs font-semibold backdrop-blur-md">
-                                        {item.price === 0 ? <span className="text-[#B9F56B]">Free</span> : formatPrice(item.price)}
+                                        {item.price === 0 ? <span className="text-[#C77DFF]">Free</span> : formatPrice(item.price)}
                                     </span>
                                 </div>
 
                                 <div className="p-3.5 sm:p-4">
-                                    <h2 className="truncate text-sm font-semibold transition-colors group-hover:text-[#B9F56B]">
+                                    <h2 className="truncate text-sm font-semibold transition-colors group-hover:text-[#C77DFF]">
                                         {item.title}
                                     </h2>
                                     <p className="mt-1 truncate text-xs text-white/45">by {item.creator}</p>

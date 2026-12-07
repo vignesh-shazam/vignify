@@ -88,11 +88,11 @@ function Brand() {
       aria-label="Vignify home"
       className="group inline-flex items-center gap-2.5"
     >
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#B9F56B] text-lg font-black text-[#10160b] transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-105">
+      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#C77DFF] text-lg font-black text-[#100818] transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-105">
         V
       </span>
       <span className="text-xl font-bold tracking-tight text-white">
-        vignify<span className="text-[#B9F56B]">.</span>
+        vignify<span className="text-[#C77DFF]">.</span>
       </span>
     </Link>
   );
@@ -100,11 +100,11 @@ function Brand() {
 
 export default function HomePage() {
   return (
-    <main className="relative isolate min-h-screen overflow-hidden">
+    <main className="v-web relative isolate min-h-screen overflow-hidden">
       <LeavesBackground />
 
-      <div className="vignify-glow -left-40 top-[200px] z-[-1] h-96 w-96 bg-[#B9F56B]" />
-      <div className="vignify-glow -right-45 top-125 z-[-1] h-96 w-96 bg-[#55E6DC]" />
+      <div className="vignify-glow -left-40 top-[200px] z-[-1] h-96 w-96 bg-[#C77DFF]" />
+      <div className="vignify-glow -right-45 top-125 z-[-1] h-96 w-96 bg-[#5BC5FF]" />
 
       <header className="relative z-20 border-b border-white/[0.07] bg-[#080b09]/80 backdrop-blur-xl">
         <div className="container-vignify flex min-h-19 items-center justify-between gap-4">
@@ -116,19 +116,19 @@ export default function HomePage() {
           >
             <Link
               href="/explore"
-              className="text-sm text-white/60 transition-colors hover:text-[#B9F56B]"
+              className="text-sm text-white/60 transition-colors hover:text-[#C77DFF]"
             >
               Explore
             </Link>
             <Link
               href="/explore?sort=price-high"
-              className="text-sm text-white/60 transition-colors hover:text-[#B9F56B]"
+              className="text-sm text-white/60 transition-colors hover:text-[#C77DFF]"
             >
               Trending
             </Link>
             <Link
               href="/about"
-              className="text-sm text-white/60 transition-colors hover:text-[#B9F56B]"
+              className="text-sm text-white/60 transition-colors hover:text-[#C77DFF]"
             >
               About
             </Link>
@@ -156,8 +156,8 @@ export default function HomePage() {
       <section className="relative z-10">
         <div className="container-vignify grid min-h-[640px] items-center gap-12 py-16 md:grid-cols-[1.05fr_0.95fr] md:py-24">
           <div className="relative z-10">
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#B9F56B]/20 bg-[#B9F56B]/[0.06] px-3.5 py-2 text-xs font-medium text-[#B9F56B]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#B9F56B]" />
+            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#C77DFF]/20 bg-[#C77DFF]/[0.06] px-3.5 py-2 text-xs font-medium text-[#C77DFF]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#C77DFF]" />
               YOUR PHONE. YOUR PERSONALITY.
             </div>
 
@@ -205,25 +205,25 @@ export default function HomePage() {
               <span>Popular:</span>
               <Link
                 href="/explore?category=Wallpapers&style=AMOLED"
-                className="transition-colors hover:text-[#B9F56B]"
+                className="transition-colors hover:text-[#C77DFF]"
               >
                 AMOLED
               </Link>
               <Link
                 href="/explore?style=Minimal"
-                className="transition-colors hover:text-[#B9F56B]"
+                className="transition-colors hover:text-[#C77DFF]"
               >
                 Minimal
               </Link>
               <Link
                 href="/explore?style=Nature"
-                className="transition-colors hover:text-[#B9F56B]"
+                className="transition-colors hover:text-[#C77DFF]"
               >
                 Nature
               </Link>
               <Link
                 href="/explore?style=Dark"
-                className="transition-colors hover:text-[#B9F56B]"
+                className="transition-colors hover:text-[#C77DFF]"
               >
                 Dark aesthetic
               </Link>
@@ -252,7 +252,7 @@ export default function HomePage() {
 
           {/* Phone preview */}
           <div className="relative mx-auto w-full max-w-[440px]">
-            <div className="absolute inset-8 rounded-full bg-[#B9F56B]/10 blur-[80px]" />
+            <div className="absolute inset-8 rounded-full bg-[#C77DFF]/10 blur-[80px]" />
 
             <div className="vignify-float relative mx-auto max-w-[330px] rounded-[42px] border border-white/15 bg-[#131813] p-3 shadow-[0_30px_100px_rgba(0,0,0,0.5)]">
               <div className="relative overflow-hidden rounded-[32px] border border-white/10 bg-[#0a110e]">
@@ -290,7 +290,7 @@ export default function HomePage() {
                           A look that feels like you
                         </p>
                       </div>
-                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#B9F56B] text-lg text-[#10160b]">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#C77DFF] text-lg text-[#100818]">
                         ↗
                       </span>
                     </div>
@@ -301,7 +301,7 @@ export default function HomePage() {
 
             <div className="absolute -left-3 top-24 rounded-2xl border border-white/10 bg-[#111611]/90 p-3 shadow-xl backdrop-blur-xl sm:-left-12">
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#B9F56B]/10 text-lg text-[#B9F56B]">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#C77DFF]/10 text-lg text-[#C77DFF]">
                   ◈
                 </span>
                 <div>
@@ -315,7 +315,7 @@ export default function HomePage() {
 
             <div className="absolute -right-2 bottom-24 rounded-2xl border border-white/10 bg-[#111611]/90 p-3 shadow-xl backdrop-blur-xl sm:-right-10">
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#55E6DC]/10 text-lg text-[#55E6DC]">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#5BC5FF]/10 text-lg text-[#5BC5FF]">
                   ✳
                 </span>
                 <div>
@@ -345,7 +345,7 @@ export default function HomePage() {
         <div className="container-vignify">
           <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <p className="mb-3 text-xs font-semibold tracking-[0.22em] text-[#B9F56B] uppercase">
+              <p className="mb-3 text-xs font-semibold tracking-[0.22em] text-[#C77DFF] uppercase">
                 EXPLORE YOUR STYLE
               </p>
               <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -377,7 +377,7 @@ export default function HomePage() {
                   className={`absolute inset-0 bg-gradient-to-br ${category.color} opacity-50 transition-opacity duration-300 group-hover:opacity-100`}
                 />
                 <div className="relative">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-black/20 text-2xl text-[#B9F56B] transition-transform duration-300 group-hover:scale-110">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-black/20 text-2xl text-[#C77DFF] transition-transform duration-300 group-hover:scale-110">
                     {category.icon}
                   </span>
                   <h3 className="mt-6 text-lg font-semibold">
@@ -386,7 +386,7 @@ export default function HomePage() {
                   <p className="mt-2 text-sm text-white/45">
                     {category.description}
                   </p>
-                  <span className="mt-6 inline-flex items-center gap-2 text-xs font-medium text-[#B9F56B]">
+                  <span className="mt-6 inline-flex items-center gap-2 text-xs font-medium text-[#C77DFF]">
                     Explore category
                     <span className="transition-transform duration-300 group-hover:translate-x-1">
                       →
@@ -404,12 +404,12 @@ export default function HomePage() {
         <div className="container-vignify">
           <div className="mb-10 flex items-end justify-between gap-4">
             <div>
-              <p className="mb-3 text-xs font-semibold tracking-[0.22em] text-[#55E6DC] uppercase">
+              <p className="mb-3 text-xs font-semibold tracking-[0.22em] text-[#5BC5FF] uppercase">
                 HANDPICKED FOR YOU
               </p>
               <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
                 Fresh on the feed
-                <span className="text-[#B9F56B]">.</span>
+                <span className="text-[#C77DFF]">.</span>
               </h2>
               <p className="mt-3 text-sm text-white/50">
                 Inspiration for your next home-screen makeover.
@@ -443,7 +443,7 @@ export default function HomePage() {
                   <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-black/40 px-2.5 py-1 text-[9px] font-semibold tracking-wider text-white/85 backdrop-blur-md">
                     {wallpaper.tag}
                   </span>
-                  <span className="absolute bottom-3 right-3 flex h-9 w-9 translate-y-2 items-center justify-center rounded-full bg-[#B9F56B] text-lg text-[#10160b] opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                  <span className="absolute bottom-3 right-3 flex h-9 w-9 translate-y-2 items-center justify-center rounded-full bg-[#C77DFF] text-lg text-[#100818] opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
                     ↗
                   </span>
                 </div>
@@ -464,13 +464,13 @@ export default function HomePage() {
       {/* Creator CTA */}
       <section className="relative z-10 py-20 md:py-28">
         <div className="container-vignify">
-          <div className="relative overflow-hidden rounded-[28px] border border-[#B9F56B]/20 bg-[#111811] px-6 py-12 sm:px-12 md:py-16">
-            <div className="absolute right-[-80px] top-[-120px] h-72 w-72 rounded-full bg-[#B9F56B]/10 blur-[80px]" />
-            <div className="absolute bottom-[-130px] left-[35%] h-64 w-64 rounded-full bg-[#55E6DC]/10 blur-[80px]" />
+          <div className="relative overflow-hidden rounded-[28px] border border-[#C77DFF]/20 bg-[#111811] px-6 py-12 sm:px-12 md:py-16">
+            <div className="absolute right-[-80px] top-[-120px] h-72 w-72 rounded-full bg-[#C77DFF]/10 blur-[80px]" />
+            <div className="absolute bottom-[-130px] left-[35%] h-64 w-64 rounded-full bg-[#5BC5FF]/10 blur-[80px]" />
 
             <div className="relative grid items-center gap-8 md:grid-cols-[1fr_auto]">
               <div>
-                <p className="mb-4 text-xs font-semibold tracking-[0.22em] text-[#B9F56B] uppercase">
+                <p className="mb-4 text-xs font-semibold tracking-[0.22em] text-[#C77DFF] uppercase">
                   MADE SOMETHING AWESOME?
                 </p>
                 <h2 className="max-w-2xl text-3xl leading-tight font-semibold tracking-tight sm:text-4xl md:text-5xl">
@@ -509,31 +509,31 @@ export default function HomePage() {
             className="flex flex-wrap gap-x-5 gap-y-3 text-xs text-white/45"
           >
             <Link
-              className="transition-colors hover:text-[#B9F56B]"
+              className="transition-colors hover:text-[#C77DFF]"
               href="/explore"
             >
               Explore
             </Link>
             <Link
-              className="transition-colors hover:text-[#B9F56B]"
+              className="transition-colors hover:text-[#C77DFF]"
               href="/about"
             >
               About
             </Link>
             <Link
-              className="transition-colors hover:text-[#B9F56B]"
+              className="transition-colors hover:text-[#C77DFF]"
               href="/help"
             >
               Help
             </Link>
             <Link
-              className="transition-colors hover:text-[#B9F56B]"
+              className="transition-colors hover:text-[#C77DFF]"
               href="/privacy"
             >
               Privacy
             </Link>
             <Link
-              className="transition-colors hover:text-[#B9F56B]"
+              className="transition-colors hover:text-[#C77DFF]"
               href="/terms"
             >
               Terms
