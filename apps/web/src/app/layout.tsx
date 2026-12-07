@@ -5,12 +5,12 @@ import { ThemeProvider } from "@/components/theme-provider";
 
 export const metadata: Metadata = {
   title: {
-    default: "Vigniti — Make Your Android Uniquely Yours",
-    template: "%s | Vigniti",
+    default: "Vignify — Make Your Android Uniquely Yours",
+    template: "%s | Vignify",
   },
   description:
     "Discover wallpapers, icon packs, themes, widgets, and Android home-screen setups. Make your phone uniquely yours with Vignify.",
-  applicationName: "Vigniti",
+  applicationName: "Vignify",
   keywords: [
     "Android customization",
     "wallpapers",
@@ -18,13 +18,13 @@ export const metadata: Metadata = {
     "Android themes",
     "widgets",
     "home screen setups",
-    "Vigniti",
+    "Vignify",
   ],
   openGraph: {
-    title: "Vigniti — Make Your Android Uniquely Yours",
+    title: "Vignify — Make Your Android Uniquely Yours",
     description:
       "Discover beautiful Android wallpapers, themes, icon packs, and setups.",
-    siteName: "Vigniti",
+    siteName: "Vignify",
     type: "website",
   },
   robots: {
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#080b09",
+  themeColor: "#030817",
   colorScheme: "dark",
 };
 
@@ -45,7 +45,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" data-theme="dark">
-      <body className="min-h-screen bg-[#080b09] text-white antialiased">
+      <body className="min-h-screen bg-[#030817] text-white antialiased">
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

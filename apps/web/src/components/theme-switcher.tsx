@@ -5,7 +5,7 @@ import { Moon, Sun, Sparkles } from "lucide-react";
 import { useMounted } from "@/hooks/use-mounted";
 import { getStoredTheme, type Theme } from "@/lib/theme";
 
-export function ThemeSwitcher() {
+export function ThemeSwitcher({ compact = false }: { compact?: boolean } = {}) {
   const [theme, setTheme] = useState<Theme>(getStoredTheme);
   const mounted = useMounted();
 
@@ -18,6 +18,31 @@ export function ThemeSwitcher() {
 
   if (!mounted) {
     return null;
+  }
+
+  if (compact) {
+    return (
+      <div className="landing-theme-toggle" role="group" aria-label="Color theme">
+        <button
+          type="button"
+          className={theme === "dark" ? "landing-theme-toggle__option is-active" : "landing-theme-toggle__option"}
+          onClick={() => setTheme("dark")}
+          aria-label="Dark theme"
+          aria-pressed={theme === "dark"}
+        >
+          <Moon size={13} />
+        </button>
+        <button
+          type="button"
+          className={theme === "light" ? "landing-theme-toggle__option is-active" : "landing-theme-toggle__option"}
+          onClick={() => setTheme("light")}
+          aria-label="Light theme"
+          aria-pressed={theme === "light"}
+        >
+          <Sun size={13} />
+        </button>
+      </div>
+    );
   }
 
   return (
