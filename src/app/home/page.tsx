@@ -1,6 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Bell, Bookmark, ChevronDown, ChevronLeft, ChevronRight, Compass,
   Download, Flame, Grid2X2, Heart, Home, Image as ImageIcon, LayoutGrid,
@@ -46,6 +49,7 @@ const wallpapers: Wallpaper[] = [
 const photo = (id: string, width = 600) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=85`;
 
 export default function HomePage() {
+  const router = useRouter();
   const [category, setCategory] = useState("All");
   const [search, setSearch] = useState("");
   const [liked, setLiked] = useState<number[]>([]);
@@ -64,22 +68,22 @@ export default function HomePage() {
   return (
     <main className={styles.app}>
       <aside className={styles.sidebar}>
-        <a className={styles.brand} href="/home" aria-label="Vignify home"><span className={styles.brandMark} />Vignify</a>
+        <Link className={styles.brand} href="/home" aria-label="Vignify home"><span className={styles.brandMark} />Vignify</Link>
         <nav className={styles.navGroup} aria-label="Main navigation">
-          <a className={`${styles.navItem} ${styles.active}`} href="/home"><Home />Home</a>
-          <a className={styles.navItem} href="/explore"><Compass />Explore</a>
+          <Link className={`${styles.navItem} ${styles.active}`} href="/home"><Home />Home</Link>
+          <Link className={styles.navItem} href="/explore"><Compass />Explore</Link>
           <button className={styles.navItem} onClick={() => document.getElementById("categories")?.scrollIntoView({ behavior: "smooth" })}><LayoutGrid />Categories<ChevronRight className={styles.navEnd} /></button>
-          <a className={styles.navItem} href="/explore?sort=trending"><Flame />Trending</a>
-          <a className={styles.navItem} href="/explore?sort=latest"><Sparkles />Latest</a>
-          <a className={styles.navItem} href="/explore?filter=following"><Heart />Following</a>
+          <Link className={styles.navItem} href="/explore?sort=trending"><Flame />Trending</Link>
+          <Link className={styles.navItem} href="/explore?sort=latest"><Sparkles />Latest</Link>
+          <Link className={styles.navItem} href="/explore?filter=following"><Heart />Following</Link>
         </nav>
         <div className={styles.navDivider} />
         <nav className={styles.navGroup} aria-label="Your library">
-          <a className={styles.navItem} href="/profile"><UserRound />My Profile</a>
-          <a className={styles.navItem} href="/creator/upload"><ImageIcon />My Uploads</a>
-          <a className={styles.navItem} href="/profile?tab=liked"><Heart />Liked</a>
-          <a className={styles.navItem} href="/profile?tab=collections"><Bookmark />Collections</a>
-          <a className={styles.navItem} href="/profile?tab=settings"><Settings />Settings</a>
+          <Link className={styles.navItem} href="/profile"><UserRound />My Profile</Link>
+          <Link className={styles.navItem} href="/creator/upload"><ImageIcon />My Uploads</Link>
+          <Link className={styles.navItem} href="/profile?tab=liked"><Heart />Liked</Link>
+          <Link className={styles.navItem} href="/profile?tab=collections"><Bookmark />Collections</Link>
+          <Link className={styles.navItem} href="/profile?tab=settings"><Settings />Settings</Link>
         </nav>
         <div className={styles.sidebarFooter}><span className={styles.onlineDot} /> Made for your screen <span>v1.0</span></div>
       </aside>
@@ -92,12 +96,12 @@ export default function HomePage() {
             {search ? <button className={styles.clearSearch} onClick={() => setSearch("")} aria-label="Clear search"><X size={16} /></button> : <kbd>Ctrl&nbsp; K</kbd>}
           </label>
           <div className={styles.topActions}>
-            <a className={styles.uploadButton} href="/creator/upload"><UploadCloud size={18} />Upload</a>
+            <Link className={styles.uploadButton} href="/creator/upload"><UploadCloud size={18} />Upload</Link>
             <button className={styles.iconButton} aria-label="Notifications" onClick={() => setNotice(notice ? "" : "You're all caught up!")}><Bell size={21} /><i /></button>
             <button className={styles.userMenu} onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen}>
-              <img src={photo("photo-1500648767791-00dcc994a43e", 96)} alt="Profile" /><span>Vignesh</span><ChevronDown size={16} />
+              <Image src={photo("photo-1500648767791-00dcc994a43e", 96)} alt="Profile" width={36} height={36} /><span>Vignesh</span><ChevronDown size={16} />
             </button>
-            {menuOpen && <div className={styles.profileMenu}><a href="/profile">My Profile</a><a href="/creator/upload">My Uploads</a><a href="/profile?tab=settings">Settings</a><a href="/login">Sign out</a></div>}
+            {menuOpen && <div className={styles.profileMenu}><Link href="/profile">My Profile</Link><Link href="/creator/upload">My Uploads</Link><Link href="/profile?tab=settings">Settings</Link><Link href="/login">Sign out</Link></div>}
             {notice && <div className={styles.notice}>{notice}</div>}
           </div>
         </header>
@@ -109,7 +113,7 @@ export default function HomePage() {
             <p className={styles.eyebrow}>DISCOVER <span>·</span> CREATE <span>·</span> INSPIRE</p>
             <h1>Stunning<br /><em>Wallpapers</em><br />For Every Screen</h1>
             <p className={styles.heroDescription}>Explore a beautiful collection of high-quality wallpapers<br className={styles.desktopBreak} /> created by a global community of creators.</p>
-            <div className={styles.heroButtons}><a className={styles.primaryButton} href="/explore"><Compass size={18} />Explore Wallpapers <span>→</span></a><a className={styles.secondaryButton} href="/creator/upload"><UploadCloud size={18} />Upload Your Creation</a></div>
+            <div className={styles.heroButtons}><Link className={styles.primaryButton} href="/explore"><Compass size={18} />Explore Wallpapers <span>→</span></Link><Link className={styles.secondaryButton} href="/creator/upload"><UploadCloud size={18} />Upload Your Creation</Link></div>
           </div>
           <div className={styles.heroSlogan}>Good<br />Wallpapers<br />Brighter Days<span /></div>
           <div className={styles.heroControls}><div className={styles.dots}><i className={slide % 2 === 0 ? styles.dotActive : ""} /><i className={slide % 2 === 1 ? styles.dotActive : ""} /><i /><i /></div><button aria-label="Previous featured wallpaper" onClick={() => setSlide((n) => (n + 1) % 2)}><ChevronLeft /></button><button aria-label="Next featured wallpaper" onClick={() => setSlide((n) => (n + 1) % 2)}><ChevronRight /></button></div>
@@ -117,15 +121,15 @@ export default function HomePage() {
 
         <section id="categories" className={styles.categories} aria-label="Wallpaper categories">
           {categories.map((item) => <button key={item.name} onClick={() => setCategory(item.name)} className={`${styles.categoryCard} ${category === item.name ? styles.categorySelected : ""}`}>
-            {item.icon ? <span className={styles.allIcon}><Grid2X2 size={20} /></span> : <img src={photo(item.image, 220)} alt="" />}
+            {item.icon ? <span className={styles.allIcon}><Grid2X2 size={20} /></span> : <Image src={photo(item.image, 220)} alt="" width={220} height={90} />}
             <span>{item.name}</span>
           </button>)}
         </section>
 
-        <Gallery title="Trending Wallpapers" icon={<Flame size={23} fill="#ffd21f" stroke="#ffd21f" />} wallpapers={visibleWallpapers.slice(0, 6)} liked={liked} onLike={toggleLike} onDownload={(title) => setNotice(`Download selected: ${title}`)} onViewAll={() => { setCategory("All"); window.location.href = "/explore?sort=trending"; }} />
-        <Gallery title="Latest Wallpapers" icon={<Sparkles size={22} color="#B9F56B" />} wallpapers={[...visibleWallpapers].reverse().slice(0, 6)} liked={liked} onLike={toggleLike} onDownload={(title) => setNotice(`Download selected: ${title}`)} onViewAll={() => { window.location.href = "/explore?sort=latest"; }} />
+        <Gallery title="Trending Wallpapers" icon={<Flame size={23} fill="#ffd21f" stroke="#ffd21f" />} wallpapers={visibleWallpapers.slice(0, 6)} liked={liked} onLike={toggleLike} onDownload={(title) => setNotice(`Download selected: ${title}`)} onViewAll={() => { setCategory("All"); router.push("/explore?sort=trending"); }} />
+        <Gallery title="Latest Wallpapers" icon={<Sparkles size={22} color="#B9F56B" />} wallpapers={[...visibleWallpapers].reverse().slice(0, 6)} liked={liked} onLike={toggleLike} onDownload={(title) => setNotice(`Download selected: ${title}`)} onViewAll={() => { router.push("/explore?sort=latest"); }} />
         {visibleWallpapers.length === 0 && <div className={styles.emptyState}>No wallpapers found. Try another search or category.</div>}
-        <footer className={styles.footer}>Made with <span>♥</span> for wallpaper lovers <a href="/help">Help</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a></footer>
+        <footer className={styles.footer}>Made with <span>♥</span> for wallpaper lovers <Link href="/help">Help</Link><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link></footer>
       </section>
     </main>
   );
@@ -138,11 +142,11 @@ function Gallery({ title, icon, wallpapers: items, liked, onLike, onDownload, on
   return <section className={styles.gallerySection}>
     <div className={styles.sectionHeading}><h2>{icon}{title}</h2><button onClick={onViewAll}>View all <span>→</span></button></div>
     <div className={styles.wallpaperGrid}>{items.map((item) => <article key={`${title}-${item.id}`} className={styles.wallpaperCard}>
-      <img className={styles.wallpaperImage} src={photo(item.image, 560)} alt={item.title} loading="lazy" />
+      <Image className={styles.wallpaperImage} src={photo(item.image, 560)} alt={item.title} fill sizes="(max-width: 520px) 50vw, (max-width: 850px) 33vw, 16vw" />
       <span className={styles.resolution}>{item.resolution}</span>
       <button className={`${styles.likeButton} ${liked.includes(item.id) ? styles.liked : ""}`} onClick={() => onLike(item.id)} aria-label={liked.includes(item.id) ? `Unlike ${item.title}` : `Like ${item.title}`}><Heart size={22} fill={liked.includes(item.id) ? "currentColor" : "none"} /></button>
       <div className={styles.cardGradient} />
-      <div className={styles.cardMeta}><img src={photo(item.avatar, 64)} alt="" /><span className={styles.creatorName}>{item.creator}</span><span className={styles.downloadCount}><Download size={12} />{item.downloads}</span><button onClick={() => onDownload(item.title)} aria-label={`Download ${item.title}`}><Download size={18} /></button></div>
+      <div className={styles.cardMeta}><Image src={photo(item.avatar, 64)} alt="" width={23} height={23} /><span className={styles.creatorName}>{item.creator}</span><span className={styles.downloadCount}><Download size={12} />{item.downloads}</span><button onClick={() => onDownload(item.title)} aria-label={`Download ${item.title}`}><Download size={18} /></button></div>
     </article>)}</div>
   </section>;
 }

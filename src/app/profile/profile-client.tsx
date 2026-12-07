@@ -1,6 +1,7 @@
 
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -9,7 +10,6 @@ import {
   Check,
   ChevronDown,
   Compass,
-  Eye,
   Flame,
   FolderHeart,
   Heart,
@@ -168,7 +168,7 @@ export default function ProfileClient({
             </button>
 
             <Link href="/profile" className={styles.userMenu}>
-              <img src={avatar} alt="Profile" />
+              <Image src={avatar} alt="Profile" width={28} height={28} />
               <span>{name}</span>
               <ChevronDown size={15} />
             </Link>
@@ -180,7 +180,7 @@ export default function ProfileClient({
 
           <div className={styles.profileIdentity}>
             <div className={styles.avatarWrap}>
-              <img src={avatar} alt="Creator avatar" />
+              <Image src={avatar} alt="Creator avatar" width={118} height={118} />
               <i />
             </div>
 
@@ -380,10 +380,12 @@ export default function ProfileClient({
                       key={item.id}
                       className={styles.wallpaperCard}
                     >
-                      <img
+                      <Image
                         className={styles.wallpaperImage}
                         src={`/api/wallpapers/${item.id}/image`}
                         alt={item.title}
+                        fill
+                        sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 25vw"
                         loading="lazy"
                       />
 
