@@ -99,7 +99,7 @@ export default function SignupPage() {
           Create your <span className="text-[#00D9FF]">account.</span>
         </>
       }
-      description="Join Vigniti and start making your Android experience uniquely yours."
+      description="Join Vignify and start making your Android experience uniquely yours."
       footer={
         <p className="text-center text-sm text-white/55">
           Already have an account?{" "}

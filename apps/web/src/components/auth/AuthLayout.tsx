@@ -61,7 +61,7 @@ export default function AuthLayout({
           <Link href="/" className="relative z-10 inline-flex w-fit items-center gap-3">
             <VignitiLogo size={40} />
             <span className="text-2xl font-bold tracking-tight">
-              Vigniti<span className="text-[#00D9FF]">.</span>
+            <span className="text-[#00D9FF]">Vignify</span>
             </span>
           </Link>
 
@@ -108,7 +108,7 @@ export default function AuthLayout({
             <Link href="/" className="inline-flex items-center gap-3">
               <VignitiLogo size={40} />
               <span className="text-2xl font-bold">
-                Vigniti<span className="text-[#00D9FF]">.</span>
+               <span className="text-[#00D9FF]">Vignify</span>
               </span>
             </Link>
             <span className="text-xs text-white/40">{eyebrow}</span>
@@ -136,7 +136,7 @@ export default function AuthLayout({
           </div>
 
           <p className="mt-6 text-center text-xs text-white/30">
-            © {new Date().getFullYear()} Vigniti. Make it yours.
+            © {new Date().getFullYear()} Vignify Make it yours.
           </p>
         </section>
       </div>
