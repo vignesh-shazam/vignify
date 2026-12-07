@@ -73,7 +73,7 @@ export default function LoginPage() {
           Good to <span className="text-[#00D9FF]">see you again.</span>
         </>
       }
-      description="Sign in to continue your creative journey with Vigniti."
+      description="Sign in to continue your creative journey with Vignify"
       footer={
         <p className="text-center text-sm text-white/55">
           Don&apos;t have an account?{" "}
