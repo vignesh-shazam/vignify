@@ -61,10 +61,10 @@ export default function NotFound() {
             </button>
           </form>
           <ThemeSwitcher compact />
-          <Link className="vignify-not-found__signin" href="/login">
+          <Link className="vignify-not-found__signin" href="/?auth=login">
             Sign in
           </Link>
-          <Link className="vignify-not-found__signup" href="/signup">
+          <Link className="vignify-not-found__signup" href="/?auth=signup">
             Sign up
           </Link>
         </div>

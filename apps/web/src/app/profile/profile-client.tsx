@@ -21,6 +21,7 @@ import {
   Sparkles,
   UserRound,
   UsersRound,
+  WalletCards,
 } from "lucide-react";
 import styles from "./profile.module.css";
 
@@ -40,6 +41,7 @@ type Props = {
   displayName: string;
   uploads: ProfileWallpaper[];
   loadError?: boolean;
+  initialTab?: string;
 };
 
 function formatDate(date: string) {
@@ -65,8 +67,9 @@ export default function ProfileClient({
   displayName,
   uploads,
   loadError = false,
+  initialTab = "My Uploads",
 }: Props) {
-  const [tab, setTab] = useState("My Uploads");
+  const [tab, setTab] = useState(initialTab);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(displayName);
   const [bio, setBio] = useState(
@@ -80,10 +83,11 @@ export default function ProfileClient({
     { label: "Collections", Icon: FolderHeart },
     { label: "Stats", Icon: LayoutGrid },
     { label: "Settings", Icon: Settings },
+    { label: "Earnings", Icon: WalletCards },
   ];
 
   const nav = [
-    { label: "Home", href: "/home", Icon: Home },
+    { label: "Home", href: "/", Icon: Home },
     { label: "Explore", href: "/explore", Icon: Compass },
     { label: "Categories", href: "/explore", Icon: LayoutGrid },
     { label: "Trending", href: "/explore?sort=trending", Icon: Flame },
@@ -112,7 +116,7 @@ export default function ProfileClient({
   return (
     <main className={styles.app}>
       <aside className={styles.sidebar}>
-        <Link href="/home" className={styles.brand}>
+        <Link href="/" className={styles.brand}>
           <span className={styles.brandMark}>V</span>
           Vigniti
         </Link>
@@ -327,16 +331,31 @@ export default function ProfileClient({
           </div>
         )}
 
-        {tab === "Settings" ? (
+        {tab === "Earnings" ? (
           <section className={styles.panel}>
-            <h2>Account settings</h2>
+            <h2>Earnings account</h2>
+            <p>
+              Your creator earnings and payout account will be managed here.
+              Payout setup is not connected yet, so no bank or payment details
+              are collected or stored.
+            </p>
+            <p>
+              Once payouts are available, you’ll be able to add and update your
+              payment details securely from this page.
+            </p>
+            <Link href="/creator" className={styles.inlineLink}>
+              Explore creator tools
+            </Link>
+          </section>
+        ) : tab === "Settings" ? (
+          <section className={styles.panel}>
+            <h2>Profile settings</h2>
             <p>{email}</p>
             <p>
-              Profile visibility and account security settings will appear
-              here.
+              Manage your profile details and account preferences.
             </p>
-            <Link href="/creator/upload" className={styles.inlineLink}>
-              Manage your uploads
+            <Link href="/profile" className={styles.inlineLink}>
+              View your profile
             </Link>
           </section>
         ) : tab === "Stats" ? (
@@ -458,7 +477,7 @@ export default function ProfileClient({
       </section>
 
       <nav className={styles.mobileNav}>
-        <Link href="/home" aria-label="Home">
+        <Link href="/" aria-label="Home">
           <Home />
         </Link>
         <Link href="/explore" aria-label="Explore">

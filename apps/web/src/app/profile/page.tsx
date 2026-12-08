@@ -7,7 +7,12 @@ export const metadata = {
   title: "My Profile | Vigniti",
 };
 
-export default async function ProfilePage() {
+export default async function ProfilePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const { tab } = await searchParams;
   const supabase = await createClient();
 
   const {
@@ -16,7 +21,7 @@ export default async function ProfilePage() {
   } = await supabase.auth.getUser();
 
   if (authError || !user) {
-    redirect("/login?next=/profile");
+    redirect("/?auth=login&next=/profile");
   }
 
   const {
@@ -49,6 +54,13 @@ export default async function ProfilePage() {
       displayName={displayName}
       uploads={uploads}
       loadError={Boolean(wallpapersError)}
+      initialTab={
+        tab === "settings"
+          ? "Settings"
+          : tab === "earnings"
+            ? "Earnings"
+            : "My Uploads"
+      }
     />
   );
 }

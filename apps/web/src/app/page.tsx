@@ -1,31 +1,30 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import {
   ArrowRight,
   Camera,
   CloudDownload,
   Crown,
   Gem,
-  Flame,
   Image as ImageIcon,
-  LayoutGrid,
   Layers3,
   MessageCircle,
-  Music,
-  Palette,
   Play,
   RefreshCw,
   Search,
   ShieldCheck,
-  Smartphone,
-  Sparkles,
   UsersRound,
-  Video,
   Zap,
   type LucideIcon,
 } from "lucide-react";
 import { ThemeSwitcher } from "@/components/theme-switcher";
-import { LandingWallpaperCarousel } from "@/components/landing-wallpaper-carousel";
+import { LandingWallpaperGallery } from "@/components/landing-wallpaper-gallery";
+import {
+  LandingAuthActions,
+  LandingAuthButton,
+  LandingAuthProvider,
+} from "@/components/landing-auth";
 import VignitiLogo from "@vignify/ui/components/VignitiLogo";
 
 const categories: {
@@ -113,8 +112,23 @@ function Brand() {
   );
 }
 
-export default function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ auth?: string | string[] }>;
+}) {
+  const { auth } = await searchParams;
+  const requestedMode = Array.isArray(auth) ? auth[0] : auth;
+  const initialMode =
+    requestedMode === "login" ||
+    requestedMode === "signup" ||
+    requestedMode === "forgot" ||
+    requestedMode === "reset"
+      ? requestedMode
+      : null;
+
   return (
+    <LandingAuthProvider initialMode={initialMode}>
     <main className="landing-page">
       <div className="landing-ambient" aria-hidden="true">
         <span className="landing-ambient__glow landing-ambient__glow--one" />
@@ -150,12 +164,7 @@ export default function HomePage() {
               </button>
             </form>
             <ThemeSwitcher compact />
-            <Link className="landing-signin" href="/login">
-              Sign in
-            </Link>
-            <Link className="landing-button landing-button--small" href="/signup">
-              Sign up
-            </Link>
+            <LandingAuthActions />
           </div>
         </div>
       </header>
@@ -181,9 +190,9 @@ export default function HomePage() {
                 Explore Marketplace
                 <ArrowRight size={17} aria-hidden="true" />
               </Link>
-              <Link className="landing-button landing-button--outline" href="#trending">
-                <Play size={15} aria-hidden="true" />
-                Watch Demo
+              <Link className="landing-button landing-button--outline" href="#wallpapers">
+                <ImageIcon size={15} aria-hidden="true" />
+                Browse Wallpapers
               </Link>
             </div>
             <div className="landing-stats" aria-label="Vignify marketplace stats">
@@ -244,57 +253,28 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="landing-section landing-trending" id="trending">
+      <section className="landing-section landing-trending" id="wallpapers">
         <div className="landing-container">
           <div className="landing-section__heading">
-            <div>
-              <span className="landing-trending__title">
-                <span className="landing-trending__flame">
-                  <Flame size={22} fill="currentColor" aria-hidden="true" />
-                </span>
-                <span>
-                  <h2>Trending Now</h2>
-                  <small>Popular customizations loved by the community</small>
-                </span>
+            <div className="landing-trending__title">
+              <span>
+                <h2>All Wallpapers</h2>
+                <small>
+                  Browse every published community wallpaper, no account required
+                </small>
               </span>
             </div>
-            <Link className="landing-text-link" href="/explore/wallpapers">
-              View All <ArrowRight size={16} aria-hidden="true" />
-            </Link>
           </div>
 
-          <nav className="landing-chips" aria-label="Wallpaper categories">
-            <Link className="landing-chip landing-chip--active" href="/explore">
-              <LayoutGrid size={14} aria-hidden="true" />
-              All
-            </Link>
-            <Link className="landing-chip" href="/explore/wallpapers">
-              <ImageIcon size={14} aria-hidden="true" />
-              Wallpapers
-            </Link>
-            <Link className="landing-chip" href="/explore/themes">
-              <Palette size={14} aria-hidden="true" />
-              Themes
-            </Link>
-            <Link className="landing-chip" href="/explore/icon-packs">
-              <Sparkles size={14} aria-hidden="true" />
-              Icon Packs
-            </Link>
-            <Link className="landing-chip" href="/explore/ringtones">
-              <Music size={14} aria-hidden="true" />
-              Ringtones
-            </Link>
-            <Link className="landing-chip" href="/explore/widgets">
-              <Smartphone size={14} aria-hidden="true" />
-              Widgets
-            </Link>
-            <Link className="landing-chip" href="/explore/live-wallpapers">
-              <Video size={14} aria-hidden="true" />
-              Live Wallpapers
-            </Link>
-          </nav>
-
-          <LandingWallpaperCarousel />
+          <Suspense
+            fallback={
+              <p className="landing-wallpaper-gallery__message" role="status">
+                Loading wallpapers...
+              </p>
+            }
+          >
+            <LandingWallpaperGallery />
+          </Suspense>
         </div>
       </section>
 
@@ -306,8 +286,8 @@ export default function HomePage() {
                 <VignitiLogo size={58} ariaLabel="Vignify mark" />
               </div>
               <div>
-                <h2>Personalize Every Moment</h2>
-                <p>Why choose Vignify for your Android customization?</p>
+                <h2>Become a Creator &amp; Earn</h2>
+                <p>Share your work and earn when the community downloads it.</p>
               </div>
             </div>
             <div className="landing-promo__features">
@@ -328,6 +308,9 @@ export default function HomePage() {
                 <strong>Safe & Secure</strong>
               </div>
             </div>
+            <LandingAuthButton className="landing-button landing-button--small">
+              Start earning <ArrowRight size={15} aria-hidden="true" />
+            </LandingAuthButton>
           </div>
         </div>
       </section>
@@ -402,5 +385,6 @@ export default function HomePage() {
         </div>
       </footer>
     </main>
+    </LandingAuthProvider>
   );
 }

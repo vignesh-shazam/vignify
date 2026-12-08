@@ -14,6 +14,8 @@
 10. [Deployment](#deployment)
 11. [Troubleshooting](#troubleshooting)
 12. [Architecture Rules](#architecture-rules)
+13. [Web Landing and Account Flow](#web-landing-and-account-flow)
+14. [Project Phases](PROJECT_PHASES.md)
 
 ---
 
@@ -81,7 +83,8 @@ vignify/
 │       └── build-all.sh    ← Full build script (bash/WSL)
 │
 ├── docs/
-│   └── WIKI.md             ← This file
+│   ├── WIKI.md             ← Developer wiki
+│   └── PROJECT_PHASES.md   ← Delivery phases and completion tracker
 │
 ├── package.json            ← Workspace root
 ├── turbo.json              ← Turborepo pipeline
@@ -386,3 +389,23 @@ These rules keep the codebase maintainable:
 8. **Never change `com.vignify.app`.** This is the Android package identity. Changing it breaks existing installs.
 9. **Never commit secrets.** `.env.local`, API keys, tokens — gitignored always.
 10. **All SQL migrations go in `supabase/migrations/`.** Never modify existing migration files.
+
+---
+
+## Web Landing and Account Flow
+
+The web app uses one public landing page at `/` as its home and marketplace entry point. Visitors can browse without an account. The separate `/home` dashboard and dedicated auth pages have been removed.
+
+### Implemented
+
+- Sign-in, sign-up, forgot-password, and reset-password forms open as modals on the landing page.
+- The modal reuses the animated auth visual design, including the floating artwork, ambient effects, and glass panel.
+- Visitors can explore without signing in; starting creator earnings requires an account.
+- The landing page displays all published community wallpapers to signed-in and signed-out visitors. Pending or rejected submissions remain private.
+- The authenticated settings menu links to the user profile, profile settings, and earnings account.
+- Password recovery uses Supabase email reset and password update flows.
+
+### Not connected yet
+
+- The earnings account screen is a placeholder. Payout setup and storing bank/payment details require payment-provider integration.
+- Working authentication requires the web app’s Supabase environment variables to be configured.

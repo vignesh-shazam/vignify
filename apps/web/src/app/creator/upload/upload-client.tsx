@@ -43,7 +43,7 @@ const DESCRIPTION_MAX_LENGTH = 500;
 const ALLOWED_TEXT_PATTERN = /^[A-Za-z\s\p{P}\p{S}]*$/u;
 
 const navMain = [
-  { label: "Home", href: "/home", Icon: Home },
+  { label: "Home", href: "/", Icon: Home },
   { label: "Explore", href: "/explore", Icon: Compass },
   { label: "Categories", href: "/explore", Icon: LayoutGrid },
   { label: "Trending", href: "/explore?sort=trending", Icon: Flame },
@@ -248,7 +248,7 @@ export default function CreatorUploadClient({
   return (
     <main className={styles.app}>
       <aside className={styles.sidebar}>
-        <Link href="/home" className={styles.brand}>
+        <Link href="/" className={styles.brand}>
           <span className={styles.brandMark}>V</span>
           <span>Vigniti</span>
         </Link>
@@ -627,7 +627,7 @@ export default function CreatorUploadClient({
       </section>
 
       <nav className={styles.mobileNav}>
-        <Link href="/home">
+        <Link href="/">
           <Home />
         </Link>
         <Link href="/explore">

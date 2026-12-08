@@ -23,6 +23,11 @@ Vignify/
 
 Each application is independently deployable and buildable.
 
+## Project roadmap
+
+See the [project phase tracker](docs/PROJECT_PHASES.md) for phase status, acceptance criteria, and completion evidence.
+The [repository audit](docs/VIGNIFY_PROJECT_AUDIT.md), [feature matrix](docs/VIGNIFY_FEATURE_MATRIX.md), [technical roadmap](docs/VIGNIFY_TECHNICAL_ROADMAP.md), [release checklist](docs/VIGNIFY_RELEASE_CHECKLIST.md), and [known issues](docs/VIGNIFY_KNOWN_ISSUES.md) provide supporting project documentation.
+
 ---
 
 ## Prerequisites
@@ -154,13 +159,9 @@ The admin app uses `app_metadata.role === "admin"` for server-side authorization
 
 ---
 
-## Rollback
+## Project documentation
 
-The original single-app codebase remains intact at `vignify/` (the git repository root).
-The monorepo is built at `Vignify/` alongside it. To roll back:
-
-1. Return to `vignify/` and run `npm install && npm run dev`.
-2. The original app is unchanged — nothing was deleted.
+The repository root is the Vignify monorepo. The phase tracker and supporting audit, feature, roadmap, release, and known-issues documents are under `docs/`. Use version control and the deployment-specific rollback procedure for releases; this repository does not contain a separate untouched copy of the original application.
 
 ---
 
