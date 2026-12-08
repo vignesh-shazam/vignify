@@ -61,7 +61,8 @@ const featuredSlides = [
     description: "Premium themes to give your phone a fresh, stunning look.",
     ctaLabel: "Explore Themes",
     ctaHref: "/explore/themes",
-    image: "/images/landing/hero-phones.png",
+    bgClass: "from-[#1a093b] via-[#511387] to-[#122668]",
+    accentGlow: "bg-[#ed16e9]/35",
   },
   {
     eyebrow: "4K AMOLED Drop",
@@ -69,7 +70,8 @@ const featuredSlides = [
     description: "Crisp high-contrast wallpapers tuned for OLED displays.",
     ctaLabel: "Browse Wallpapers",
     ctaHref: "/explore/wallpapers",
-    image: "/images/landing/category-wallpapers.png",
+    bgClass: "from-[#07112e] via-[#2b105e] to-[#0b4b6e]",
+    accentGlow: "bg-[#00d9ff]/30",
   },
   {
     eyebrow: "Icon Studio",
@@ -77,7 +79,8 @@ const featuredSlides = [
     description: "Consistent adaptive icon packs crafted by top creators.",
     ctaLabel: "Explore Icons",
     ctaHref: "/explore/icon-packs",
-    image: "/images/landing/category-icons.png",
+    bgClass: "from-[#0f173a] via-[#4c1d95] to-[#1e3a8a]",
+    accentGlow: "bg-[#852bff]/35",
   },
   {
     eyebrow: "Audio & Widgets",
@@ -85,7 +88,8 @@ const featuredSlides = [
     description: "Clean notification chimes and glassmorphism widgets.",
     ctaLabel: "Explore Widgets",
     ctaHref: "/explore/widgets",
-    image: "/images/landing/category-widgets.png",
+    bgClass: "from-[#1a0d38] via-[#701a75] to-[#0f172a]",
+    accentGlow: "bg-[#f472b6]/30",
   },
 ] as const;
 
@@ -320,28 +324,67 @@ export function ExploreShowcase({
         ))}
       </div>
 
-      {/* Featured Themes Collection Carousel */}
+      {/* Featured Themes Collection Carousel — pure coded UI, zero images */}
       <div className="mb-8">
-        <div className="relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-2xl border border-indigo-400/25 bg-gradient-to-r from-[#23104c] via-[#401674] to-[#1a2259] p-6 sm:flex-row sm:items-center sm:px-12">
+        <div
+          className={`group relative flex min-h-[215px] items-center justify-between gap-6 overflow-hidden rounded-2xl border border-indigo-400/25 bg-gradient-to-r ${activeSlide.bgClass} p-6 transition-colors duration-500 sm:px-12`}
+        >
+          {/* Realistic layered SVG aurora waves & mountain silhouette BG */}
+          <svg
+            className="pointer-events-none absolute inset-0 h-full w-full opacity-75"
+            viewBox="0 0 1200 300"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="vignifyWave1" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#852bff" stopOpacity="0.15" />
+                <stop offset="50%" stopColor="#ed16e9" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="#00d9ff" stopOpacity="0.3" />
+              </linearGradient>
+              <linearGradient id="vignifyWave2" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#00d9ff" stopOpacity="0.1" />
+                <stop offset="60%" stopColor="#852bff" stopOpacity="0.4" />
+                <stop offset="100%" stopColor="#ed16e9" stopOpacity="0.25" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M0,210 C220,120 420,260 680,170 C900,95 1060,210 1200,145 L1200,300 L0,300 Z"
+              fill="url(#vignifyWave1)"
+            />
+            <path
+              d="M0,245 C260,180 480,285 760,205 C960,150 1100,235 1200,190 L1200,300 L0,300 Z"
+              fill="url(#vignifyWave2)"
+            />
+          </svg>
+          <span
+            className={`pointer-events-none absolute -right-10 -top-16 h-64 w-64 rounded-full blur-3xl transition-all duration-700 group-hover:scale-110 ${activeSlide.accentGlow}`}
+            aria-hidden="true"
+          />
+          <span
+            className="pointer-events-none absolute bottom-0 left-1/3 h-40 w-80 rounded-full bg-[#00d9ff]/15 blur-3xl"
+            aria-hidden="true"
+          />
+
           <button
             type="button"
             aria-label="Previous slide"
             onClick={() =>
               setSlideIndex((i) => (i - 1 + featuredSlides.length) % featuredSlides.length)
             }
-            className="absolute left-3 top-1/2 z-10 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/35 text-white transition hover:bg-black/60 sm:inline-flex"
+            className="relative z-10 hidden h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/20 bg-black/35 text-white backdrop-blur-md transition hover:bg-black/60 sm:inline-flex"
           >
             <ChevronLeft size={16} />
           </button>
 
-          <div className="max-w-md">
+          <div className="relative z-10 max-w-md">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#67e8f9]">
               <Sparkles size={14} aria-hidden="true" /> {activeSlide.eyebrow}
             </span>
             <h2 className="mt-1.5 text-2xl font-bold text-white">
               {activeSlide.title}
             </h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-200/80 sm:text-sm">
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-200/85 sm:text-sm">
               {activeSlide.description}
             </p>
             <Link
@@ -352,21 +395,95 @@ export function ExploreShowcase({
             </Link>
           </div>
 
-          <div className="relative h-36 w-full shrink-0 overflow-hidden rounded-xl sm:w-72">
-            <Image
-              src={activeSlide.image}
-              alt={activeSlide.title}
-              fill
-              unoptimized
-              className="object-contain"
-            />
+          {/* Realistic coded 4-phone showcase (pure CSS + SVG + Lucide icons) */}
+          <div
+            className="relative z-10 hidden h-48 w-80 shrink-0 items-end justify-center md:flex"
+            aria-hidden="true"
+          >
+            {/* Phone 1 (far left, tilted) */}
+            <div className="relative -mr-3 h-32 w-16 -rotate-12 overflow-hidden rounded-[14px] border border-white/25 bg-[#090d24] p-1 shadow-2xl transition-transform duration-500 group-hover:-translate-y-1">
+              <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[10px] bg-gradient-to-b from-[#2e026d] via-[#7e22ce] to-[#0f172a] p-1.5">
+                <span className="mx-auto h-1 w-5 rounded-full bg-black/70" />
+                <div className="text-center">
+                  <p className="text-[9px] font-bold tracking-tight text-white">10:08</p>
+                  <p className="text-[5px] text-white/70">Wed, Jan 29</p>
+                </div>
+                <div className="h-6 rounded-t-lg bg-gradient-to-t from-[#1e1b4b] to-transparent" />
+              </div>
+            </div>
+
+            {/* Phone 2 (mid left) */}
+            <div className="relative -mr-3 z-10 h-40 w-20 -rotate-6 overflow-hidden rounded-[16px] border border-white/30 bg-[#090d24] p-1 shadow-2xl transition-transform duration-500 group-hover:-translate-y-1.5">
+              <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[12px] bg-gradient-to-b from-[#4a044e] via-[#be185d] to-[#1e1b4b] p-1.5">
+                <div className="flex items-center justify-between px-1">
+                  <span className="text-[5px] font-semibold text-white/80">5G</span>
+                  <span className="h-1.5 w-6 rounded-full bg-black/80" />
+                  <span className="h-1 w-2 rounded-sm bg-emerald-400" />
+                </div>
+                <div className="text-center">
+                  <p className="text-[11px] font-bold tracking-tight text-white">10:08</p>
+                  <p className="text-[6px] text-pink-100/80">Neon Pulse</p>
+                </div>
+                <div className="grid grid-cols-3 gap-1 rounded-lg bg-black/30 p-1 backdrop-blur-sm">
+                  <span className="grid h-3.5 place-items-center rounded bg-[#852bff]/80 text-white"><Palette size={7} /></span>
+                  <span className="grid h-3.5 place-items-center rounded bg-[#00d9ff]/70 text-white"><ImageIcon size={7} /></span>
+                  <span className="grid h-3.5 place-items-center rounded bg-[#ed16e9]/75 text-white"><Music2 size={7} /></span>
+                </div>
+              </div>
+            </div>
+
+            {/* Phone 3 (hero center) */}
+            <div className="relative z-20 h-48 w-24 overflow-hidden rounded-[18px] border-2 border-white/35 bg-[#070b1e] p-1 shadow-[0_20px_45px_rgba(0,0,0,0.75)] transition-transform duration-500 group-hover:-translate-y-2">
+              <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[13px] bg-gradient-to-b from-[#1e1b4b] via-[#7c3aed] to-[#ec4899] p-2">
+                <div className="flex items-center justify-between px-0.5">
+                  <span className="text-[6px] font-semibold text-white/85">10:08</span>
+                  <span className="h-2 w-7 rounded-full bg-black/85" />
+                  <span className="h-1.5 w-2.5 rounded-sm bg-white/80" />
+                </div>
+                <div className="text-center">
+                  <p className="text-[15px] font-extrabold leading-none tracking-tight text-white drop-shadow">10:08</p>
+                  <p className="mt-0.5 text-[6px] font-medium text-white/85">Wed, Jan 29</p>
+                </div>
+                <div className="space-y-1.5">
+                  <div className="grid grid-cols-3 gap-1">
+                    <span className="grid h-4 place-items-center rounded-md bg-white/20 text-white backdrop-blur"><ImageIcon size={8} /></span>
+                    <span className="grid h-4 place-items-center rounded-md bg-[#00d9ff]/45 text-white backdrop-blur"><Palette size={8} /></span>
+                    <span className="grid h-4 place-items-center rounded-md bg-[#ed16e9]/50 text-white backdrop-blur"><Layers size={8} /></span>
+                  </div>
+                  <div className="flex items-center justify-around rounded-lg bg-black/35 py-1 backdrop-blur-md">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#00d9ff]/80" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#ed16e9]/80" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-white/80" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Phone 4 (right, tilted) */}
+            <div className="relative -ml-3 z-10 h-40 w-20 rotate-6 overflow-hidden rounded-[16px] border border-white/25 bg-[#090d24] p-1 shadow-2xl transition-transform duration-500 group-hover:-translate-y-1.5">
+              <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[12px] bg-gradient-to-b from-[#0f172a] via-[#4c1d95] to-[#db2777] p-1.5">
+                <span className="mx-auto h-1.5 w-6 rounded-full bg-black/80" />
+                <div className="text-center">
+                  <p className="text-[11px] font-bold text-white">10:08</p>
+                  <p className="text-[5.5px] text-cyan-200/80">Glass Icons</p>
+                </div>
+                <div className="grid grid-cols-3 gap-1 rounded-lg bg-white/10 p-1 backdrop-blur">
+                  <span className="h-2.5 rounded bg-white/30" />
+                  <span className="h-2.5 rounded bg-cyan-300/50" />
+                  <span className="h-2.5 rounded bg-pink-300/50" />
+                  <span className="h-2.5 rounded bg-purple-300/50" />
+                  <span className="h-2.5 rounded bg-white/30" />
+                  <span className="h-2.5 rounded bg-cyan-300/50" />
+                </div>
+              </div>
+            </div>
           </div>
 
           <button
             type="button"
             aria-label="Next slide"
             onClick={() => setSlideIndex((i) => (i + 1) % featuredSlides.length)}
-            className="absolute right-3 top-1/2 z-10 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/35 text-white transition hover:bg-black/60 sm:inline-flex"
+            className="relative z-10 hidden h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/20 bg-black/35 text-white backdrop-blur-md transition hover:bg-black/60 sm:inline-flex"
           >
             <ChevronRight size={16} />
           </button>
