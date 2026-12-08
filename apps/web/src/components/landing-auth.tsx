@@ -22,7 +22,7 @@ import {
   WalletCards,
 } from "lucide-react";
 import { createClient } from "@vignify/supabase/client";
-import { VignitiLogo } from "@vignify/ui";
+import { VignifyLogo } from "@vignify/ui";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 
 type AuthMode = "login" | "signup" | "forgot" | "reset";
@@ -105,9 +105,11 @@ function getLandingUser(user: {
 export function LandingAuthProvider({
   children,
   initialMode,
+  nextPath = null,
 }: {
   children: ReactNode;
   initialMode: AuthMode | null;
+  nextPath?: string | null;
 }) {
   const router = useRouter();
   const [user, setUser] = useState<LandingUser | null>(null);
@@ -121,10 +123,51 @@ export function LandingAuthProvider({
       return;
     }
 
+    let unsubscribe: (() => void) | undefined;
+
     try {
       const supabase = createClient();
+
+      // Exchange PKCE auth code (e.g. from password reset or email confirmation links).
+      const url = new URL(window.location.href);
+      const code = url.searchParams.get("code");
+      if (code) {
+        void supabase.auth.exchangeCodeForSession(code).then(({ error }) => {
+          if (error) {
+            console.error("Auth code exchange failed:", error.message);
+            return;
+          }
+          url.searchParams.delete("code");
+          window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+          void supabase.auth.getUser().then(({ data }) => {
+            if (data.user) setUser(getLandingUser(data.user));
+          });
+        });
+      }
+
+      const {
+        data: { subscription },
+      } = supabase.auth.onAuthStateChange((event, session) => {
+        if (event === "PASSWORD_RECOVERY") {
+          setMode("reset");
+        }
+        if (session?.user) {
+          setUser(getLandingUser(session.user));
+        } else if (event === "SIGNED_OUT") {
+          setUser(null);
+        }
+      });
+      unsubscribe = () => subscription.unsubscribe();
+
       void supabase.auth.getUser().then(({ data, error }) => {
         if (error) {
+          if (
+            error.name === "AuthSessionMissingError" ||
+            error.message === "Auth session missing!"
+          ) {
+            setUser(null);
+            return;
+          }
           console.error("Unable to load the signed-in user:", error.message);
           return;
         }
@@ -133,6 +176,10 @@ export function LandingAuthProvider({
     } catch (error) {
       console.error("Unable to initialize account status:", error);
     }
+
+    return () => {
+      unsubscribe?.();
+    };
   }, []);
 
   return (
@@ -146,6 +193,11 @@ export function LandingAuthProvider({
           onSignedIn={(signedInUser) => {
             setUser(signedInUser);
             setMode(null);
+            if (nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//")) {
+              router.push(nextPath);
+            } else {
+              router.push("/explore");
+            }
             router.refresh();
           }}
         />
@@ -194,7 +246,7 @@ export function LandingAuthActions() {
           type="button"
           onClick={() => openAuth("signup")}
         >
-          Sign up
+          Login
         </button>
       </>
     );
@@ -515,7 +567,7 @@ function LandingAuthModal({
           <div className="v-auth-orb v-auth-orb-two" />
           <div className="v-auth-orbit" />
           <Link href="/" className="landing-auth-brand" onClick={onClose}>
-            <VignitiLogo size={40} />
+            <VignifyLogo size={40} />
             <span className="text-2xl font-bold tracking-tight">
               <span className="text-[#00D9FF]">Vignify</span>
             </span>

@@ -26,10 +26,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const colors = themes[theme];
 
-  if (!mounted) {
-    return <>{children}</>;
-  }
-
   return (
     <ThemeContext.Provider value={{ theme, setTheme, colors }}>
       {children}

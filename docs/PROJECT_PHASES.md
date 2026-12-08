@@ -53,8 +53,27 @@ When a phase/subphase is finished, update its status, task statuses, test eviden
 
 - **Supabase integration:** the inspected workspace contains only example environment files. Configure local Web/Admin/Mobile values before live auth, storage, RLS, and moderation tests. Never paste credentials into chat or documentation.
 - **Android native validation:** no Android SDK environment variable or `android/local.properties` was found. Native APK/device verification is blocked until the SDK is installed/configured.
-- **Payment provider:** selection is intentionally `DEFERRED` until the product owner chooses a provider. No payment integration should be started before that decision.
+- **Payment provider:** selection is intentionally `DEFERRED` until the product owner chooses a provider. No payment integration should be started before that decision. Monetization is outside the three delivery waves below.
 - **Root validation orchestration:** root Turbo lint/typecheck commands fail with `spawn UNKNOWN` on this Windows environment. Direct workspace checks work; see the audit and known-issues records.
+- **Approved delivery order (2026-12-08):** finish the web application end to end and production-ready, then finish the Android APK end to end, then build out the admin panel. Do not start the next wave until the previous wave's acceptance evidence is logged in this file.
+
+## Delivery order
+
+| Wave | Surface | Start rule | Production gate |
+|---|---|---|---|
+| 1 | Web application | Current wave | Public site, auth, catalog, creator upload, downloads, and account flows work against Supabase and the web deployment checklist passes |
+| 2 | Android APK | Starts after wave 1 is `COMPLETED` | Auth, live catalog, creator flows, native downloads, and a signed install pass on target devices |
+| 3 | Admin panel | Starts after wave 2 is `COMPLETED` | Trusted admin access, moderation, operations, and admin analytics are persisted, authorized, and deployed |
+
+Shared database, storage, and authorization work required by the web app belongs to wave 1. The existing wallpaper review API may be called during wave 1 only to approve or reject rows so the public site can be verified. New admin screens, navigation modules, and admin hosting wait until wave 3.
+
+Phases 13, 14, and 15 are applied at the end of each wave for that surface: web security, web QA, and web production launch before Android work; Android security, device QA, and signed release before admin work; admin security, admin QA, and admin deployment last. Phase 07 stays `DEFERRED` until a payment provider is approved.
+
+```mermaid
+flowchart LR
+  Web["Wave 1: Web production"] --> Android["Wave 2: Android APK"]
+  Android --> Admin["Wave 3: Admin panel"]
+```
 
 ## Dependency overview
 
@@ -66,18 +85,18 @@ flowchart LR
   P02 --> P04["04 Public marketplace"]
   P03 --> P05["05 Content and downloads"]
   P05 --> P06["06 Creator studio"]
-  P00 --> P07["07 Monetization (deferred)"]
   P03 --> P08["08 User accounts"]
-  P02 --> P09["09 Android"]
-  P03 --> P10["10 Admin"]
-  P08 --> P11["11 Notifications"]
-  P05 --> P12["12 Analytics"]
-  P02 --> P13["13 Security and performance"]
-  P03 --> P14["14 QA and UAT"]
-  P14 --> P15["15 Production launch"]
+  P04 --> WebGate["Wave 1 web production"]
+  P06 --> WebGate
+  P08 --> WebGate
+  WebGate --> P09["09 Android"]
+  P09 --> ApkGate["Wave 2 signed APK"]
+  ApkGate --> P10["10 Admin"]
+  P10 --> P12["12 Analytics"]
+  P00 --> P07["07 Monetization (deferred)"]
 ```
 
-Dependencies are planning prerequisites, not a claim that every phase must be strictly serialized. Product decisions and safe schema/access control work should precede dependent integrations.
+Within a wave, schema and access-control work still come before the features that depend on them. Waves themselves run in order: web, then Android, then admin.
 
 ## Task register
 
@@ -85,7 +104,8 @@ Each task has a stable ID, phase/subphase, description, platform, priority, depe
 
 ### PHASE 00 — Product Planning & Requirements
 
-**Phase status: `IN_PROGRESS`**
+**Phase status: `IN_PROGRESS`**  
+**Delivery wave:** 1. Scope for the web production gate is settled in this wave. Android and admin scope stay recorded here and are implemented in waves 2 and 3.
 
 #### Subphase 00A — Product scope and audit
 
@@ -115,7 +135,8 @@ Each task has a stable ID, phase/subphase, description, platform, priority, depe
 
 ### PHASE 01 — Complete UI/UX Design
 
-**Phase status: `IN_PROGRESS`**
+**Phase status: `IN_PROGRESS`**  
+**Delivery wave:** 1 for web screens. Android screen approval is wave 2. Admin screen approval is wave 3.
 
 #### Subphase 01A — Design system and themes
 
@@ -145,7 +166,8 @@ Each task has a stable ID, phase/subphase, description, platform, priority, depe
 
 ### PHASE 02 — Technical Architecture & Environment
 
-**Phase status: `BLOCKED`**
+**Phase status: `BLOCKED`**  
+**Delivery wave:** 1 for the web app and the shared Supabase schema it needs. Mobile and admin environment setup wait for waves 2 and 3.
 
 #### Subphase 02A — Monorepo and app foundations
 
@@ -175,7 +197,8 @@ Each task has a stable ID, phase/subphase, description, platform, priority, depe
 
 ### PHASE 03 — Authentication & User Management
 
-**Phase status: `BLOCKED`**
+**Phase status: `BLOCKED`**  
+**Delivery wave:** 1 for web guest, sign-up, sign-in, recovery, and sessions. Android auth is wave 2. Admin role enforcement for the panel is wave 3. The trusted role claim still has to exist in wave 1 so creator actions on the web cannot be self-assigned.
 
 #### Subphase 03A — Guest and authentication flows
 
@@ -205,7 +228,8 @@ Each task has a stable ID, phase/subphase, description, platform, priority, depe
 
 ### PHASE 04 — Public Marketplace
 
-**Phase status: `IN_PROGRESS`**
+**Phase status: `IN_PROGRESS`**  
+**Delivery wave:** 1. This is a web production requirement. The Android catalog is phase 09 in wave 2.
 
 #### Subphase 04A — Public discovery and catalog
 
@@ -235,7 +259,8 @@ Each task has a stable ID, phase/subphase, description, platform, priority, depe
 
 ### PHASE 05 — Content Management & Download System
 
-**Phase status: `IN_PROGRESS`**
+**Phase status: `IN_PROGRESS`**  
+**Delivery wave:** 1 for web upload, storage, public delivery, and download history. Native download behavior is wave 2. The admin moderation UI is wave 3; wave 1 may call the existing review API only to publish or reject rows for web verification.
 
 #### Subphase 05A — Content schema, upload, and moderation assets
 
@@ -265,7 +290,8 @@ Each task has a stable ID, phase/subphase, description, platform, priority, depe
 
 ### PHASE 06 — Creator Studio
 
-**Phase status: `IN_PROGRESS`**
+**Phase status: `IN_PROGRESS`**  
+**Delivery wave:** 1 for the web creator studio. Mobile creator flows are wave 2.
 
 #### Subphase 06A — Onboarding and creator publishing
 
@@ -295,7 +321,8 @@ Each task has a stable ID, phase/subphase, description, platform, priority, depe
 
 ### PHASE 07 — Monetization & Earnings
 
-**Phase status: `DEFERRED`**
+**Phase status: `DEFERRED`**  
+**Delivery wave:** Outside waves 1–3 until a payment provider and business rules are approved. Web production does not wait on this phase, and payout screens stay labeled as not connected.
 
 #### Subphase 07A — Catalog pricing and business rules
 
@@ -325,7 +352,8 @@ Each task has a stable ID, phase/subphase, description, platform, priority, depe
 
 ### PHASE 08 — User Profile & Account Settings
 
-**Phase status: `IN_PROGRESS`**
+**Phase status: `IN_PROGRESS`**  
+**Delivery wave:** 1 for web profile, preferences, favorites, and account lifecycle. The Android account surfaces are wave 2. Earnings views stay deferred with phase 07.
 
 #### Subphase 08A — Profile and preferences
 
@@ -355,7 +383,8 @@ Each task has a stable ID, phase/subphase, description, platform, priority, depe
 
 ### PHASE 09 — Android APK Development
 
-**Phase status: `BLOCKED`**
+**Phase status: `BLOCKED`**  
+**Delivery wave:** 2. Do not start this phase until the wave 1 web production gate is logged complete. SDK and `local.properties` are still required before device verification.
 
 #### Subphase 09A — Capacitor app foundation and marketplace
 
@@ -364,7 +393,7 @@ Each task has a stable ID, phase/subphase, description, platform, priority, depe
 - **Description:** Connect Android onboarding/auth, public content catalog, search, item details, profile, and creator flows to shared services.
 - **Platform:** Android, Backend, Shared
 - **Priority:** P0
-- **Dependencies:** P02-A01, P01-B01
+- **Dependencies:** Wave 1 web production gate, P02-A01, P01-B01
 - **Acceptance criteria:** Guest browsing and authenticated account flows use live, permissioned content and preserve state safely.
 - **Testing requirements:** Android emulator/device flow tests, offline/error cases, deep links, and auth persistence tests.
 - **Status:** `UNDER_REVIEW`
@@ -385,7 +414,8 @@ Each task has a stable ID, phase/subphase, description, platform, priority, depe
 
 ### PHASE 10 — Admin Panel
 
-**Phase status: `IN_PROGRESS`**
+**Phase status: `IN_PROGRESS`**  
+**Delivery wave:** 3. Existing wallpaper review code stays as-is for wave 1 publication checks. Do not expand admin screens, modules, or deployment until the wave 2 Android gate is logged complete.
 
 #### Subphase 10A — Admin access and moderation
 
@@ -394,7 +424,7 @@ Each task has a stable ID, phase/subphase, description, platform, priority, depe
 - **Description:** Complete trusted admin authentication, user/content moderation, audit logging, and dashboard error/empty states.
 - **Platform:** Admin, Backend
 - **Priority:** P0
-- **Dependencies:** P02-B01, P03-B01
+- **Dependencies:** Wave 2 Android end-to-end gate, P02-B01, P03-B01
 - **Acceptance criteria:** Only trusted admins can access protected pages/actions; moderation is auditable and failures are surfaced safely.
 - **Testing requirements:** Admin/non-admin/anonymous matrix, RPC authorization, audit record verification, and route tests.
 - **Status:** `UNDER_REVIEW`
@@ -415,7 +445,8 @@ Each task has a stable ID, phase/subphase, description, platform, priority, depe
 
 ### PHASE 11 — Notifications & Communication
 
-**Phase status: `NOT_STARTED`**
+**Phase status: `NOT_STARTED`**  
+**Delivery wave:** Web transactional email required for sign-up and password reset is wave 1. Android push is wave 2. Admin notification operations are wave 3.
 
 #### Subphase 11A — Email and event notifications
 
@@ -445,7 +476,8 @@ Each task has a stable ID, phase/subphase, description, platform, priority, depe
 
 ### PHASE 12 — Analytics & Reporting
 
-**Phase status: `IN_PROGRESS`**
+**Phase status: `IN_PROGRESS`**  
+**Delivery wave:** 3, with the admin panel. Creator-facing metrics that the web studio must show before launch stay with phase 06 in wave 1. Export and operational reports wait for wave 3.
 
 #### Subphase 12A — Event tracking and dashboards
 
@@ -475,7 +507,8 @@ Each task has a stable ID, phase/subphase, description, platform, priority, depe
 
 ### PHASE 13 — Security & Performance
 
-**Phase status: `UNDER_REVIEW`**
+**Phase status: `UNDER_REVIEW`**  
+**Delivery wave:** Applied before each surface ships. Web security is part of the wave 1 production gate, Android security is part of wave 2, and admin security is part of wave 3. The script credential fallback was removed on 2026-12-08. Rotate the previously embedded password if that account is real.
 
 #### Subphase 13A — App, API, data, and payment security
 
@@ -505,7 +538,8 @@ Each task has a stable ID, phase/subphase, description, platform, priority, depe
 
 ### PHASE 14 — QA, Automation & UAT
 
-**Phase status: `IN_PROGRESS`**
+**Phase status: `IN_PROGRESS`**  
+**Delivery wave:** Web automated tests and UAT close wave 1. Android device tests close wave 2. Admin workflow tests close wave 3. Direct app lint, typecheck, and build checks already recorded under P14-A01 stay in force for every wave.
 
 #### Subphase 14A — Existing build and static validation
 
@@ -524,28 +558,29 @@ Each task has a stable ID, phase/subphase, description, platform, priority, depe
 
 **P14-B01 — Add unit/API/database/browser/device/performance/UAT suites**
 - **Phase/Subphase:** 14 / 14B
-- **Description:** Establish test frameworks and automated coverage for critical public, auth, creator, Admin, payment, and Android flows.
+- **Description:** Establish test frameworks and automated coverage in delivery order: web public, auth, and creator flows first; Android flows second; admin flows third. Payment tests stay deferred with phase 07.
 - **Platform:** Web, Admin, Android, Backend
 - **Priority:** P0
-- **Dependencies:** P14-A01, P03-B01, P04-A01, P05-A01, P10-A01
-- **Acceptance criteria:** Release-critical workflows have repeatable tests, defects are tracked/resolved, and UAT approval is recorded.
+- **Dependencies:** P14-A01; wave 1 also needs P03-B01, P04-A01, and P05-A01. Android coverage waits for phase 09. Admin coverage waits for P10-A01.
+- **Acceptance criteria:** Each wave's release-critical workflows have repeatable tests, defects are tracked, and that wave's UAT approval is recorded before the next wave starts.
 - **Testing requirements:** Unit, integration, DB/RLS, API, Playwright, Android, accessibility, performance, security, regression, and UAT checks as applicable.
 - **Status:** `NOT_STARTED`
 - **Completed:** — — no automated test framework or app test scripts were found.
 
 ### PHASE 15 — Deployment & Production Launch
 
-**Phase status: `BLOCKED`**
+**Phase status: `BLOCKED`**  
+**Delivery wave:** Web hosting and production smoke tests close wave 1. The signed Android release closes wave 2. Admin hosting closes wave 3.
 
 #### Subphase 15A — Production infrastructure and CI/CD
 
 **P15-A01 — Provision production environments and deployment automation**
 - **Phase/Subphase:** 15 / 15A
-- **Description:** Configure domains/SSL, Web/Admin hosting, backend/database/storage, CI/CD, environment secrets, logging, and monitoring.
+- **Description:** Configure domains/SSL, backend/database/storage, CI/CD, secrets, logging, and monitoring. Ship web hosting in wave 1. Add admin hosting in wave 3, after the Android gate.
 - **Platform:** Backend, Web, Admin, Shared
 - **Priority:** P0
-- **Dependencies:** P14-B01, P02-B01
-- **Acceptance criteria:** Staging/production are reproducible; migrations are controlled; secrets are environment-managed; rollback and monitoring are documented.
+- **Dependencies:** Wave 1 web QA, P02-B01. Admin hosting also depends on the wave 2 Android gate.
+- **Acceptance criteria:** The web staging/production path is reproducible before Android work starts. Admin hosting meets the same bar in wave 3. Migrations are controlled, secrets stay in the environment, and rollback and monitoring are documented for each launch.
 - **Testing requirements:** CI pipeline, deployment smoke tests, secret scanning, migration dry run, and rollback rehearsal.
 - **Status:** `NOT_STARTED`
 - **Completed:** —
@@ -557,7 +592,7 @@ Each task has a stable ID, phase/subphase, description, platform, priority, depe
 - **Description:** Sign APK/AAB, prepare store materials, run production smoke tests, verify backups/alerts, and assign post-launch support.
 - **Platform:** Android, Backend, Web, Admin
 - **Priority:** P0
-- **Dependencies:** P15-A01, P09-B01
+- **Dependencies:** Wave 1 web production launch, P09-B01
 - **Acceptance criteria:** Approved signed build and production launch checklist are verified; support, incident, backup, and rollback owners are assigned.
 - **Testing requirements:** Signature/install, store validation, production smoke test, monitoring/backup verification, and rollback exercise.
 - **Status:** `BLOCKED`

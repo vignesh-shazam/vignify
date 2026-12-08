@@ -18,6 +18,7 @@
       "@/*": ["./src/*"],
       "@vignify/shared": ["../../packages/shared/src/index.ts"],
       "@vignify/shared/*": ["../../packages/shared/src/*"],
+      "@vignify/supabase/types": ["../../packages/supabase/src/types/database.ts"],
       "@vignify/supabase/*": ["../../packages/supabase/src/clients/*"],
       "@vignify/ui": ["../../packages/ui/src/index.ts"],
       "@vignify/ui/*": ["../../packages/ui/src/*"]

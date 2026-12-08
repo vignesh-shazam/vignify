@@ -4,19 +4,26 @@ import { Suspense } from "react";
 import {
   ArrowRight,
   Camera,
-  CloudDownload,
   Crown,
+  Download,
   Gem,
-  Image as ImageIcon,
+  Layers,
   Layers3,
+  LayoutGrid,
   MessageCircle,
+  Music2,
+  Palette,
   Play,
+  PlayCircle,
   RefreshCw,
   Search,
   ShieldCheck,
+  SlidersHorizontal,
+  Sparkles,
+  Star,
+  Users,
   UsersRound,
   Zap,
-  type LucideIcon,
 } from "lucide-react";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { LandingWallpaperGallery } from "@/components/landing-wallpaper-gallery";
@@ -25,7 +32,7 @@ import {
   LandingAuthButton,
   LandingAuthProvider,
 } from "@/components/landing-auth";
-import VignitiLogo from "@vignify/ui/components/VignitiLogo";
+import { VignifyLogo } from "@vignify/ui";
 
 const categories: {
   name: string;
@@ -71,42 +78,28 @@ const categories: {
   },
 ];
 
-const highlights: {
-  title: string;
-  description: string;
-  icon: LucideIcon;
-}[] = [
-  {
-    title: "Curated Collections",
-    description: "Handpicked by experts",
-    icon: Zap,
-  },
-  {
-    title: "Safe & Secure",
-    description: "Verified and malware-free",
-    icon: ShieldCheck,
-  },
-  {
-    title: "Easy to Use",
-    description: "Download and apply in seconds",
-    icon: CloudDownload,
-  },
-  {
-    title: "Creator Friendly",
-    description: "Share, grow and earn",
-    icon: UsersRound,
-  },
-  {
-    title: "Premium Quality",
-    description: "High-resolution, optimized",
-    icon: Crown,
-  },
-];
+const heroCategoryStrip = [
+  { name: "Wallpapers", sub: "Stunning 4K & HD", href: "/explore/wallpapers", Icon: Zap },
+  { name: "Themes", sub: "Complete UI themes", href: "/explore/themes", Icon: Palette },
+  { name: "Icons", sub: "Unique icon packs", href: "/explore/icon-packs", Icon: LayoutGrid },
+  { name: "Ringtones", sub: "Custom ringtones", href: "/explore/ringtones", Icon: Music2 },
+  { name: "Widgets", sub: "Useful & stylish", href: "/explore/widgets", Icon: Layers },
+  { name: "Live Wallpapers", sub: "Dynamic & animated", href: "/explore/live-wallpapers", Icon: PlayCircle },
+  { name: "Controls", sub: "Personalize your system", href: "/explore/setups", Icon: SlidersHorizontal },
+] as const;
+
+const featuredCollections = [
+  { name: "Nature Vibes", count: "120+ items", href: "/explore/wallpapers", image: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=600&q=85" },
+  { name: "Dark Setups", count: "85+ items", href: "/explore/setups", image: "/images/landing/category-wallpapers.png" },
+  { name: "Minimal Icons", count: "300+ items", href: "/explore/icon-packs", image: "/images/landing/category-icons.png" },
+  { name: "HyperOS Style", count: "90+ items", href: "/explore/themes", image: "/images/landing/category-themes.png" },
+  { name: "Anime World", count: "150+ items", href: "/explore/live-wallpapers", image: "/images/landing/category-live-wallpapers.png" },
+] as const;
 
 function Brand() {
   return (
     <Link href="/" className="landing-brand" aria-label="Vignify home">
-      <VignitiLogo size={32} ariaLabel="Vignify mark" />
+      <VignifyLogo size={32} ariaLabel="Vignify mark" />
       <span>Vignify</span>
     </Link>
   );
@@ -115,10 +108,20 @@ function Brand() {
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ auth?: string | string[] }>;
+  searchParams: Promise<{
+    auth?: string | string[];
+    next?: string | string[];
+  }>;
 }) {
-  const { auth } = await searchParams;
+  const { auth, next } = await searchParams;
   const requestedMode = Array.isArray(auth) ? auth[0] : auth;
+  const requestedNext = Array.isArray(next) ? next[0] : next;
+  const nextPath =
+    typeof requestedNext === "string" &&
+    requestedNext.startsWith("/") &&
+    !requestedNext.startsWith("//")
+      ? requestedNext
+      : null;
   const initialMode =
     requestedMode === "login" ||
     requestedMode === "signup" ||
@@ -128,7 +131,7 @@ export default async function HomePage({
       : null;
 
   return (
-    <LandingAuthProvider initialMode={initialMode}>
+    <LandingAuthProvider initialMode={initialMode} nextPath={nextPath}>
     <main className="landing-page">
       <div className="landing-ambient" aria-hidden="true">
         <span className="landing-ambient__glow landing-ambient__glow--one" />
@@ -177,40 +180,53 @@ export default async function HomePage({
               Android Customization Marketplace
             </p>
             <h1>
-              Make Your Android
+              Make Your <span className="text-gradient">Android</span>
               <br />
-              <span>Uniquely Yours.</span>
+              Truly <span>Yours</span>
             </h1>
             <p className="landing-hero__description">
-              Discover premium wallpapers, themes, icon packs, widgets, and more
-              to personalize Android like never before.
+              Discover premium wallpapers, themes, icon packs, ringtones,
+              widgets, live wallpapers and more — from talented creators around
+              the world.
             </p>
             <div className="landing-hero__actions">
               <Link className="landing-button" href="/explore">
-                Explore Marketplace
+                Explore Now
                 <ArrowRight size={17} aria-hidden="true" />
               </Link>
-              <Link className="landing-button landing-button--outline" href="#wallpapers">
-                <ImageIcon size={15} aria-hidden="true" />
-                Browse Wallpapers
-              </Link>
+              <LandingAuthButton className="landing-button landing-button--outline">
+                <Crown size={15} aria-hidden="true" />
+                Become a Creator
+              </LandingAuthButton>
             </div>
             <div className="landing-stats" aria-label="Vignify marketplace stats">
-              <div>
-                <strong>10K+</strong>
-                <span>Wallpapers</span>
+              <div className="vignify-hero-stat">
+                <Download size={16} className="text-[#c084fc]" aria-hidden="true" />
+                <div>
+                  <strong>1M+</strong>
+                  <span>Downloads</span>
+                </div>
               </div>
-              <div>
-                <strong>200+</strong>
-                <span>Themes</span>
+              <div className="vignify-hero-stat">
+                <Users size={16} className="text-[#c084fc]" aria-hidden="true" />
+                <div>
+                  <strong>50K+</strong>
+                  <span>Creators</span>
+                </div>
               </div>
-              <div>
-                <strong>1K+</strong>
-                <span>Icon Packs</span>
+              <div className="vignify-hero-stat">
+                <Layers size={16} className="text-[#c084fc]" aria-hidden="true" />
+                <div>
+                  <strong>100K+</strong>
+                  <span>Customizations</span>
+                </div>
               </div>
-              <div>
-                <strong>500+</strong>
-                <span>Creators</span>
+              <div className="vignify-hero-stat">
+                <Star size={16} className="text-[#facc15]" aria-hidden="true" />
+                <div>
+                  <strong>4.8 ★</strong>
+                  <span>User Rating</span>
+                </div>
               </div>
             </div>
             <div className="landing-hero__social-proof">
@@ -237,19 +253,59 @@ export default async function HomePage({
         </div>
       </section>
 
-      <section className="landing-highlights" aria-label="Why Vignify">
-        <div className="landing-container landing-highlights__grid">
-          {highlights.map(({ title, description, icon: Icon }) => (
-            <div className="landing-highlight" key={title}>
-              <span className="landing-highlight__icon">
-                <Icon size={19} aria-hidden="true" />
-              </span>
+      {/* 7-Category Strip */}
+      <section className="vignify-hero-strip" aria-label="Customization categories">
+        <div className="landing-container">
+          <div className="vignify-hero-strip__grid">
+            {heroCategoryStrip.map(({ name, sub, href, Icon }) => (
+              <Link href={href} className="vignify-strip-card" key={name}>
+                <span className="vignify-strip-card__icon">
+                  <Icon size={20} aria-hidden="true" />
+                </span>
+                <strong>{name}</strong>
+                <small>{sub}</small>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Collections */}
+      <section className="landing-section vignify-featured-section" aria-label="Featured Collections">
+        <div className="landing-container">
+          <div className="landing-section__heading">
+            <div className="landing-trending__title">
+              <Sparkles size={20} className="text-[#ed16e9]" aria-hidden="true" />
               <span>
-                <strong>{title}</strong>
-                <small>{description}</small>
+                <h2>Featured Collections</h2>
+                <small>Handpicked collections to transform your device.</small>
               </span>
             </div>
-          ))}
+            <Link className="landing-text-link" href="/categories">
+              View All <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="vignify-featured-grid">
+            {featuredCollections.map((col) => (
+              <Link href={col.href} className="vignify-featured-card" key={col.name}>
+                <div className="vignify-featured-card__media">
+                  <Image
+                    src={col.image}
+                    alt={col.name}
+                    fill
+                    unoptimized
+                    sizes="(max-width: 640px) 46vw, 19vw"
+                    className="vignify-showcase-img"
+                  />
+                </div>
+                <div className="vignify-featured-card__info">
+                  <strong>{col.name}</strong>
+                  <small>{col.count}</small>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -258,9 +314,9 @@ export default async function HomePage({
           <div className="landing-section__heading">
             <div className="landing-trending__title">
               <span>
-                <h2>All Wallpapers</h2>
+                <h2>Trending &amp; Community Showcase</h2>
                 <small>
-                  Browse every published community wallpaper, no account required
+                  Wallpapers, themes, icon packs, ringtones &amp; controls for every device
                 </small>
               </span>
             </div>
@@ -283,7 +339,7 @@ export default async function HomePage({
           <div className="landing-promo__card">
             <div className="landing-promo__content">
               <div className="landing-promo__brand">
-                <VignitiLogo size={58} ariaLabel="Vignify mark" />
+                <VignifyLogo size={58} ariaLabel="Vignify mark" />
               </div>
               <div>
                 <h2>Become a Creator &amp; Earn</h2>

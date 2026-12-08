@@ -13,7 +13,7 @@ export async function getAdminSession() {
 
 export async function requireAdmin() {
   const result = await getAdminSession();
-  if (!result.user) redirect("/admin/login");
-  if (!result.isAdmin) redirect("/home?admin_error=unauthorized");
+  if (!result.user) redirect("/login");
+  if (!result.isAdmin) redirect("/unauthorized");
   return result;
 }

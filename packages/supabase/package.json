@@ -5,7 +5,9 @@
   "exports": {
     "./client": "./src/clients/client.ts",
     "./server": "./src/clients/server.ts",
-    "./mobile": "./src/clients/mobile.ts"
+    "./mobile": "./src/clients/mobile.ts",
+    "./proxy": "./src/clients/proxy.ts",
+    "./types": "./src/types/database.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

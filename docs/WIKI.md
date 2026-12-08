@@ -15,7 +15,7 @@
 11. [Troubleshooting](#troubleshooting)
 12. [Architecture Rules](#architecture-rules)
 13. [Web Landing and Account Flow](#web-landing-and-account-flow)
-14. [Project Phases](PROJECT_PHASES.md)
+14. [Project documentation](#project-documentation)
 
 ---
 
@@ -74,17 +74,22 @@ vignify/
 │
 ├── supabase/
 │   ├── migrations/         ← SQL migrations (version controlled)
-│   ├── baseline-schema.sql
 │   └── config.toml
 │
 ├── scripts/
-│   └── build/
-│       ├── build.ps1       ← Full APK pipeline (PowerShell)
-│       └── build-all.sh    ← Full build script (bash/WSL)
+│   ├── android/
+│   │   └── sync-and-build.sh  ← Vite build, Capacitor sync, debug APK
+│   ├── setup-admin.js
+│   └── test-admin-login.js    ← local diagnostic; requires email and password arguments
 │
 ├── docs/
-│   ├── WIKI.md             ← Developer wiki
-│   └── PROJECT_PHASES.md   ← Delivery phases and completion tracker
+│   ├── WIKI.md
+│   ├── PROJECT_PHASES.md
+│   ├── VIGNIFY_PROJECT_AUDIT.md
+│   ├── VIGNIFY_FEATURE_MATRIX.md
+│   ├── VIGNIFY_TECHNICAL_ROADMAP.md
+│   ├── VIGNIFY_RELEASE_CHECKLIST.md
+│   └── VIGNIFY_KNOWN_ISSUES.md
 │
 ├── package.json            ← Workspace root
 ├── turbo.json              ← Turborepo pipeline
@@ -117,8 +122,7 @@ java --version       # should be 17+
 ## First-Time Setup
 
 ```powershell
-# 1. Navigate to the repo root
-cd "D:\New Things\p\vignify\vignify"
+# 1. Open a terminal at the monorepo root (the directory that contains package.json)
 
 # 2. Install all workspace dependencies (single command, single lockfile)
 npm install
@@ -157,7 +161,7 @@ Copy-Item apps\mobile\.env.example apps\mobile\.env.local
 
 ## Development Commands
 
-Run these from `D:\New Things\p\vignify\vignify\`:
+Run these from the monorepo root:
 
 ```powershell
 # Start the public website (http://localhost:3000)
@@ -182,11 +186,22 @@ npm run build:web
 npm run build:admin
 npm run build:mobile
 
-# Type check all apps
+# Type check all apps (root Turbo command)
 npm run typecheck
 
-# Lint all apps
+# Lint all apps (root Turbo command)
 npm run lint
+```
+
+On this Windows environment, the root Turbo `lint` and `typecheck` commands can fail with `spawn UNKNOWN` before tasks start. Until that is fixed, validate each app directly:
+
+```powershell
+npm run lint --workspace @vignify/web
+npm run typecheck --workspace @vignify/web
+npm run lint --workspace @vignify/admin
+npm run typecheck --workspace @vignify/admin
+npm run lint --workspace @vignify/mobile
+npm run typecheck --workspace @vignify/mobile
 ```
 
 ---
@@ -195,14 +210,25 @@ npm run lint
 
 The mobile app uses **Vite** to produce a web bundle, then **Capacitor** syncs it into the Android project, then **Gradle** compiles the APK.
 
-### Quick way — use the PowerShell script
+### Quick way — use the Android script
 
-```powershell
-cd "D:\New Things\p\vignify\vignify"
-.\scripts\build\build.ps1
+From the monorepo root, in Git Bash or WSL:
+
+```bash
+bash scripts/android/sync-and-build.sh
 ```
 
-This runs all three steps automatically and tells you where the APK is.
+This builds the Vite bundle, syncs Capacitor, and runs the debug Gradle build. There is no `scripts/build/build.ps1` or `scripts/build/build-all.sh` in this repository. On Windows PowerShell, run the manual steps below and use `gradlew.bat`.
+
+Equivalent root commands:
+
+```powershell
+npm run build:mobile
+npm run android:sync
+npm run android:build
+```
+
+`android:build` calls `./gradlew`. If that fails in PowerShell, run `.\gradlew.bat assembleDebug` from `apps\mobile\android`.
 
 ---
 
@@ -211,7 +237,6 @@ This runs all three steps automatically and tells you where the APK is.
 **Step 1 — Build the Vite web bundle**
 
 ```powershell
-cd "D:\New Things\p\vignify\vignify"
 npm run build:mobile
 ```
 
@@ -222,8 +247,7 @@ Output goes to: `apps\mobile\capacitor-web\`
 **Step 2 — Sync Capacitor assets to Android**
 
 ```powershell
-cd "D:\New Things\p\vignify\vignify\apps\mobile"
-npx cap sync android
+npm run android:sync
 ```
 
 This copies `capacitor-web\` into the Android project.
@@ -233,7 +257,7 @@ This copies `capacitor-web\` into the Android project.
 **Step 3 — Build the APK**
 
 ```powershell
-cd "D:\New Things\p\vignify\vignify\apps\mobile\android"
+cd apps\mobile\android
 .\gradlew.bat assembleDebug
 ```
 
@@ -250,7 +274,7 @@ apps\mobile\android\app\build\outputs\apk\debug\app-debug.apk
 ### Release APK
 
 ```powershell
-cd "D:\New Things\p\vignify\vignify\apps\mobile\android"
+cd apps\mobile\android
 .\gradlew.bat assembleRelease
 ```
 
@@ -261,8 +285,7 @@ cd "D:\New Things\p\vignify\vignify\apps\mobile\android"
 ### Open in Android Studio
 
 ```powershell
-cd "D:\New Things\p\vignify\vignify\apps\mobile"
-npx cap open android
+npm run android:open --workspace=apps/mobile
 ```
 
 ---
@@ -272,7 +295,6 @@ npx cap open android
 ### Apply migrations
 
 ```powershell
-cd "D:\New Things\p\vignify\vignify"
 supabase db push
 ```
 
@@ -307,7 +329,6 @@ For Vercel, set environment variables in the Vercel dashboard — do not commit 
 Make sure you are running `npm install` from the **repo root** (`vignify/`), not from inside an app folder.
 
 ```powershell
-cd "D:\New Things\p\vignify\vignify"
 npm install
 ```
 
@@ -357,7 +378,8 @@ sdk.dir=C\:\\Users\\YOUR_NAME\\AppData\\Local\\Android\\Sdk
 The Vite bundle in `capacitor-web\` may be outdated. Re-run the full pipeline:
 
 ```powershell
-.\scripts\build\build.ps1
+npm run build:mobile
+npm run android:sync
 ```
 
 ---
@@ -409,3 +431,17 @@ The web app uses one public landing page at `/` as its home and marketplace entr
 
 - The earnings account screen is a placeholder. Payout setup and storing bank/payment details require payment-provider integration.
 - Working authentication requires the web app’s Supabase environment variables to be configured.
+
+---
+
+## Project documentation
+
+Phase status, acceptance criteria, and completion evidence live in [PROJECT_PHASES.md](PROJECT_PHASES.md). Supporting records:
+
+- [Repository audit](VIGNIFY_PROJECT_AUDIT.md)
+- [Feature matrix](VIGNIFY_FEATURE_MATRIX.md)
+- [Technical roadmap](VIGNIFY_TECHNICAL_ROADMAP.md)
+- [Release checklist](VIGNIFY_RELEASE_CHECKLIST.md)
+- [Known issues](VIGNIFY_KNOWN_ISSUES.md)
+
+Do not mark a phase complete from UI presence alone. Update the tracker only after its acceptance checks pass. Release rollback is a deployment procedure plus version control; this repository does not keep a separate copy of an original app.

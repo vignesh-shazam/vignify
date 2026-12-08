@@ -15,7 +15,7 @@ function StandaloneApp() {
 const rootElement = document.getElementById("root");
 
 if (!rootElement) {
-  throw new Error("Vigniti root element was not found.");
+  throw new Error("Vignify root element was not found.");
 }
 
 createRoot(rootElement).render(

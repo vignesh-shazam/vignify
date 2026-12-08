@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { checkRateLimit, isValidUuid } from "@vignify/shared";
 import { getAdminSession } from "@/lib/auth";
 
 const moderationActions: ReadonlySet<string> = new Set([
@@ -34,7 +35,19 @@ export async function POST(
     return NextResponse.json({ error: "Forbidden." }, { status: 403 });
   }
 
+  const rate = checkRateLimit(`admin:review:${user.id}`, 60, 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Too many moderation requests. Please slow down." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+    );
+  }
+
   const { id } = await params;
+  if (!isValidUuid(id)) {
+    return NextResponse.json({ error: "Invalid wallpaper ID." }, { status: 400 });
+  }
+
   let body: unknown;
 
   try {

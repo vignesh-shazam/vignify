@@ -1,17 +1,22 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Bell,
   Check,
   CheckCircle2,
+  Download,
+  Heart,
   Layers,
   LogOut,
   Menu,
   Moon,
   Plus,
   Search,
+  Smartphone,
   Sun,
+  Upload,
+  UserRound,
   X,
 } from "lucide-react";
 
@@ -24,7 +29,9 @@ import MobileBottomNav, {
 import MobileHome from "@/features/mobile/components/MobileHome";
 import OnboardingFlow from "@/features/mobile/components/OnboardingFlow";
 import SplashScreen from "@/features/mobile/components/screens/SplashScreen";
-import type { MobileWallpaper } from "@/features/mobile/components/MobileWallpaperCard";
+import MobileWallpaperCard, {
+  type MobileWallpaper,
+} from "@/features/mobile/components/MobileWallpaperCard";
 import VignifyLogo from "@/features/mobile/components/VignifyLogo";
 import MobileAuth, {
   type MobileAuthScreen,
@@ -34,6 +41,20 @@ import MobilePasswordRecovery, {
 } from "@/features/mobile/components/auth/MobilePasswordRecovery";
 import { GlassyThemeDemo } from "@/features/mobile/screens/GlassyThemeDemo";
 import { createMobileSupabaseClient } from "@/lib/supabase";
+import {
+  fetchMobileWallpapers,
+  fetchUserFavoriteIds,
+  recordWallpaperDownload,
+  recordWallpaperView,
+  toggleFavoriteWallpaper,
+  type LiveWallpaper,
+} from "@/lib/wallpapers";
+import {
+  downloadWallpaperImage,
+  isNativeAndroid,
+  setDeviceWallpaper,
+  type WallpaperTarget,
+} from "@/lib/native-wallpaper";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { parseTheme, type VignitiThemeV1 } from "@/features/mobile/themes/types";
 import { applyTheme, removeCustomTheme, restoreCustomTheme, getSavedCustomThemeId } from "@/features/mobile/themes/engine";
@@ -115,8 +136,27 @@ export default function MobileApp() {
 
   const [activeTab, setActiveTab] = useState<MobileTab>("home");
   const [selectedWallpaper, setSelectedWallpaper] =
-    useState<MobileWallpaper | null>(null);
+    useState<LiveWallpaper | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [liveWallpapers, setLiveWallpapers] = useState<LiveWallpaper[]>([]);
+  const [wallpapersLoading, setWallpapersLoading] = useState(false);
+  const [savedIds, setSavedIds] = useState<string[]>(() => {
+    try {
+      const cached = window.localStorage.getItem("vignify-saved-wallpapers");
+      return cached ? (JSON.parse(cached) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [libraryFilter, setLibraryFilter] = useState<
+    "All" | "Wallpaper" | "Theme" | "Icons" | "Ringtone"
+  >("All");
+  const [exploreCategory, setExploreCategory] = useState<string>("All");
+  const [detailBusyAction, setDetailBusyAction] = useState<string | null>(null);
+  const [detailStatus, setDetailStatus] = useState<{
+    ok: boolean;
+    message: string;
+  } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
@@ -343,6 +383,7 @@ export default function MobileApp() {
 
   function selectTab(tab: MobileTab) {
     setSelectedWallpaper(null);
+    setDetailStatus(null);
     setUploadFlowOpen(false);
     setLastUploadedContent(null); // always clear success screen when changing tab
     setActiveTab(tab);
@@ -352,10 +393,155 @@ export default function MobileApp() {
   }
 
   function handleSelectWallpaper(wallpaper: MobileWallpaper) {
-    setSelectedWallpaper(wallpaper);
+    setSelectedWallpaper(wallpaper as LiveWallpaper);
+    setDetailStatus(null);
     setUploadFlowOpen(false);
     setLastUploadedContent(null);
+    void recordWallpaperView(wallpaper.id);
   }
+
+  // Load live published wallpapers from Supabase after auth resolves
+  useEffect(() => {
+    if (!authStatusLoaded || !session) return;
+    let cancelled = false;
+
+    async function loadWallpapers() {
+      setWallpapersLoading(true);
+      const result = await fetchMobileWallpapers(40);
+      if (!cancelled && result.items.length > 0) {
+        setLiveWallpapers(result.items);
+      }
+      if (!cancelled) {
+        setWallpapersLoading(false);
+      }
+    }
+
+    void loadWallpapers();
+    return () => {
+      cancelled = true;
+    };
+  }, [authStatusLoaded, session]);
+
+  // Sync saved/favorite wallpaper IDs from Supabase for the signed-in user
+  useEffect(() => {
+    const userId = session?.user?.id;
+    if (!userId) return;
+    let cancelled = false;
+
+    async function loadFavorites(activeUserId: string) {
+      const remoteIds = await fetchUserFavoriteIds(activeUserId);
+      if (!cancelled && remoteIds.length > 0) {
+        setSavedIds((prev) => {
+          const merged = Array.from(new Set([...remoteIds, ...prev]));
+          try {
+            window.localStorage.setItem(
+              "vignify-saved-wallpapers",
+              JSON.stringify(merged),
+            );
+          } catch {
+            /* ignore */
+          }
+          return merged;
+        });
+      }
+    }
+
+    void loadFavorites(userId);
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.user?.id]);
+
+  function handleToggleSave(wallpaperId: string) {
+    const currentlySaved = savedIds.includes(wallpaperId);
+    const nextSaved = !currentlySaved;
+    const updated = nextSaved
+      ? [...savedIds, wallpaperId]
+      : savedIds.filter((id) => id !== wallpaperId);
+
+    setSavedIds(updated);
+    try {
+      window.localStorage.setItem(
+        "vignify-saved-wallpapers",
+        JSON.stringify(updated),
+      );
+    } catch {
+      /* ignore */
+    }
+
+    if (session?.user?.id) {
+      void toggleFavoriteWallpaper(session.user.id, wallpaperId, nextSaved);
+    }
+  }
+
+  async function handleDownloadWallpaper(wallpaper: LiveWallpaper) {
+    if (detailBusyAction) return;
+    setDetailBusyAction("download");
+    setDetailStatus(null);
+    try {
+      const res = await downloadWallpaperImage(
+        wallpaper.imageUrl,
+        wallpaper.title,
+      );
+      setDetailStatus({ ok: res.ok, message: res.message });
+      if (res.ok) {
+        void recordWallpaperDownload(wallpaper.id);
+      }
+    } finally {
+      setDetailBusyAction(null);
+    }
+  }
+
+  async function handleApplyDeviceWallpaper(
+    wallpaper: LiveWallpaper,
+    target: WallpaperTarget,
+  ) {
+    if (detailBusyAction) return;
+    setDetailBusyAction(target);
+    setDetailStatus(null);
+    try {
+      const res = await setDeviceWallpaper(wallpaper.imageUrl, target);
+      setDetailStatus({ ok: res.ok, message: res.message });
+      if (res.ok) {
+        void recordWallpaperDownload(wallpaper.id);
+      }
+    } finally {
+      setDetailBusyAction(null);
+    }
+  }
+
+  const exploreCategories = useMemo(() => {
+    const unique = new Set<string>(["All"]);
+    for (const item of liveWallpapers) {
+      if (item.category) unique.add(item.category);
+    }
+    return Array.from(unique);
+  }, [liveWallpapers]);
+
+  const exploreFiltered = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return liveWallpapers.filter((item) => {
+      const catOk =
+        exploreCategory === "All" ||
+        item.category.toLowerCase() === exploreCategory.toLowerCase();
+      const queryOk =
+        !q ||
+        item.title.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q);
+      return catOk && queryOk;
+    });
+  }, [exploreCategory, liveWallpapers, searchQuery]);
+
+  const searchFiltered = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return liveWallpapers;
+    return liveWallpapers.filter(
+      (item) =>
+        item.title.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q) ||
+        (item.description?.toLowerCase().includes(q) ?? false),
+    );
+  }, [liveWallpapers, searchQuery]);
 
   function handleOpenUpload() {
     setSelectedWallpaper(null);
@@ -447,7 +633,7 @@ export default function MobileApp() {
       <div
         className="vignify-mobile-root"
         role="status"
-        aria-label="Preparing Vigniti"
+        aria-label="Preparing Vignify"
       />
     );
   }
@@ -520,16 +706,16 @@ export default function MobileApp() {
         <a
           className="mobile-brand"
           href="/mobile"
-          aria-label="Vigniti home"
+          aria-label="Vignify home"
           onClick={(event) => {
             event.preventDefault();
             selectTab("home");
           }}
         >
           <span className="mobile-brand-mark" aria-hidden="true">
-            <VignifyLogo size={30} ariaLabel="Vigniti logo" />
+            <VignifyLogo size={30} ariaLabel="Vignify logo" />
           </span>
-          <span className="mobile-brand-name">Vigniti</span>
+          <span className="mobile-brand-name">Vignify</span>
         </a>
 
         <div className="mobile-theme-actions">
@@ -602,6 +788,9 @@ export default function MobileApp() {
           </button>
           <button type="button" onClick={() => selectTab("profile")}>
             Profile
+          </button>
+          <button type="button" onClick={() => selectTab("demo")}>
+            Theme Preview
           </button>
           <button type="button" onClick={handleOpenUpload}>
             Upload content
@@ -688,7 +877,10 @@ export default function MobileApp() {
           <button
             type="button"
             className="mobile-text-link"
-            onClick={() => setSelectedWallpaper(null)}
+            onClick={() => {
+              setSelectedWallpaper(null);
+              setDetailStatus(null);
+            }}
           >
             ← Back to collection
           </button>
@@ -703,7 +895,99 @@ export default function MobileApp() {
           />
 
           <h1>{selectedWallpaper.title}</h1>
-          <p className="mobile-intro">{selectedWallpaper.category}</p>
+          <p className="mobile-intro">
+            {selectedWallpaper.category}
+            {selectedWallpaper.resolution
+              ? ` • ${selectedWallpaper.resolution}`
+              : ""}
+            {typeof selectedWallpaper.downloadsCount === "number" &&
+            selectedWallpaper.isLive
+              ? ` • ${selectedWallpaper.downloadsCount} downloads`
+              : ""}
+          </p>
+          {selectedWallpaper.description && (
+            <p className="mobile-detail-description">
+              {selectedWallpaper.description}
+            </p>
+          )}
+
+          <div className="mobile-detail-actions">
+            <button
+              type="button"
+              className={`mobile-detail-btn mobile-detail-btn-secondary${savedIds.includes(selectedWallpaper.id) ? " is-saved" : ""}`}
+              onClick={() => handleToggleSave(selectedWallpaper.id)}
+            >
+              <Heart
+                size={17}
+                fill={
+                  savedIds.includes(selectedWallpaper.id)
+                    ? "currentColor"
+                    : "none"
+                }
+              />
+              <span>
+                {savedIds.includes(selectedWallpaper.id) ? "Saved" : "Save"}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className="mobile-detail-btn mobile-detail-btn-primary"
+              disabled={detailBusyAction !== null}
+              onClick={() => void handleDownloadWallpaper(selectedWallpaper)}
+            >
+              <Download size={17} />
+              <span>
+                {detailBusyAction === "download"
+                  ? "Saving..."
+                  : "Download"}
+              </span>
+            </button>
+          </div>
+
+          <div className="mobile-detail-wallpaper-apply">
+            <span className="mobile-detail-apply-label">
+              <Smartphone size={14} /> Set device wallpaper
+            </span>
+            <div className="mobile-detail-apply-row">
+              {(
+                [
+                  { id: "home", label: "Home Screen" },
+                  { id: "lock", label: "Lock Screen" },
+                  { id: "both", label: "Both" },
+                ] as const
+              ).map((target) => (
+                <button
+                  key={target.id}
+                  type="button"
+                  className="mobile-detail-chip-btn"
+                  disabled={detailBusyAction !== null}
+                  onClick={() =>
+                    void handleApplyDeviceWallpaper(
+                      selectedWallpaper,
+                      target.id,
+                    )
+                  }
+                >
+                  {detailBusyAction === target.id ? "Applying..." : target.label}
+                </button>
+              ))}
+            </div>
+            {!isNativeAndroid() && (
+              <p className="mobile-detail-hint">
+                Direct apply works in the Android app. On browser, use Download.
+              </p>
+            )}
+          </div>
+
+          {detailStatus && (
+            <p
+              className={`mobile-detail-status${detailStatus.ok ? " is-ok" : " is-error"}`}
+              role="status"
+            >
+              {detailStatus.message}
+            </p>
+          )}
         </section>
       ) : activeTab === "home" ? (
         <MobileHome
@@ -711,6 +995,9 @@ export default function MobileApp() {
           onExplore={() => selectTab("explore")}
           onSelectWallpaper={handleSelectWallpaper}
           onUploadContent={handleOpenUpload}
+          wallpapers={liveWallpapers}
+          savedIds={savedIds}
+          onToggleSave={handleToggleSave}
           uploadedItems={library}
         />
       ) : activeTab === "demo" ? (
@@ -720,17 +1007,36 @@ export default function MobileApp() {
           <div className="mobile-library-header">
             <h1>Library</h1>
             <div className="mobile-library-tabs">
-              {["Wallpapers","Themes","Icons","Ringtones"].map((cat) => (
-                <button key={cat} type="button" className={`mobile-library-tab${cat === "Wallpapers" ? " active" : ""}`}>
-                  {cat}
+              {(
+                [
+                  { label: "All", value: "All" },
+                  { label: "Wallpapers", value: "Wallpaper" },
+                  { label: "Themes", value: "Theme" },
+                  { label: "Icons", value: "Icons" },
+                  { label: "Ringtones", value: "Ringtone" },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.value}
+                  type="button"
+                  className={`mobile-library-tab${libraryFilter === tab.value ? " active" : ""}`}
+                  onClick={() => setLibraryFilter(tab.value)}
+                >
+                  {tab.label}
                 </button>
               ))}
             </div>
           </div>
 
-          {library.length === 0 ? (
+          {library.filter(
+            (item) => libraryFilter === "All" || item.category === libraryFilter,
+          ).length === 0 ? (
             <div className="mobile-library-empty">
-              <p>No uploads yet.</p>
+              <p>
+                {libraryFilter === "All"
+                  ? "No uploads yet."
+                  : `No ${libraryFilter.toLowerCase()} uploads yet.`}
+              </p>
               <button type="button" className="mobile-library-upload-btn" onClick={handleOpenUpload}>
                 + Upload content
               </button>
@@ -738,7 +1044,8 @@ export default function MobileApp() {
           ) : (
             <>
               {/* Theme items */}
-              {library.filter((i) => i.category === "Theme").length > 0 && (
+              {(libraryFilter === "All" || libraryFilter === "Theme") &&
+                library.filter((i) => i.category === "Theme").length > 0 && (
                 <div className="mobile-library-section">
                   <p className="mobile-library-section-title">Themes</p>
                   <div className="mobile-library-themes-grid">
@@ -783,11 +1090,22 @@ export default function MobileApp() {
               )}
 
               {/* Non-theme items — wallpapers, icons, ringtones */}
-              {library.filter((i) => i.category !== "Theme").length > 0 && (
+              {library.filter(
+                (i) =>
+                  i.category !== "Theme" &&
+                  (libraryFilter === "All" || i.category === libraryFilter),
+              ).length > 0 && (
                 <div className="mobile-library-section">
                   <p className="mobile-library-section-title">Uploads</p>
                   <div className="mobile-library-grid">
-                    {library.filter((i) => i.category !== "Theme").map((item) => (
+                    {library
+                      .filter(
+                        (i) =>
+                          i.category !== "Theme" &&
+                          (libraryFilter === "All" ||
+                            i.category === libraryFilter),
+                      )
+                      .map((item) => (
                       <div key={item.id} className="mobile-library-card">
                         {item.previewUrl ? (
                           <img src={item.previewUrl} alt={item.title} className="mobile-library-card-img" />
@@ -808,39 +1126,132 @@ export default function MobileApp() {
             </>
           )}
         </section>
-      ) : (
-        <section className="mobile-content" key={activeTab}>
-          <h1>
-            {activeTab === "explore"
-              ? "Explore"
-              : activeTab === "search"
-                ? "Search"
-                : "Profile"}
-          </h1>
+      ) : activeTab === "explore" ? (
+        <section className="mobile-content" key="explore">
+          <h1>Explore</h1>
+          <p className="mobile-intro">
+            Browse live community wallpapers from Vignify.
+          </p>
 
-          {activeTab === "search" ? (
-            <p className="mobile-intro">
-              Search for wallpapers, icon packs, and themes.
-            </p>
-          ) : activeTab === "profile" ? (
-            <>
-              <p className="mobile-intro">
-                Your account and creator tools.
-              </p>
+          <div className="mobile-library-tabs mobile-explore-chips">
+            {exploreCategories.map((cat) => (
               <button
+                key={cat}
                 type="button"
-                className="mobile-text-link"
-                onClick={() => void handleSignOut()}
+                className={`mobile-library-tab${exploreCategory === cat ? " active" : ""}`}
+                onClick={() => setExploreCategory(cat)}
               >
-                <LogOut size={16} />
-                Sign out
+                {cat}
               </button>
-            </>
-          ) : (
-            <p className="mobile-intro">
-              Discover wallpapers and customization collections.
+            ))}
+          </div>
+
+          {wallpapersLoading && liveWallpapers.length === 0 ? (
+            <p className="mobile-empty-state">Loading live wallpapers...</p>
+          ) : exploreFiltered.length === 0 ? (
+            <p className="mobile-empty-state">
+              No wallpapers found for this filter yet.
             </p>
+          ) : (
+            <div className="mobile-wallpaper-grid mobile-explore-grid">
+              {exploreFiltered.map((wallpaper) => (
+                <MobileWallpaperCard
+                  key={wallpaper.id}
+                  wallpaper={wallpaper}
+                  isSaved={savedIds.includes(wallpaper.id)}
+                  onToggleSave={handleToggleSave}
+                  onSelect={handleSelectWallpaper}
+                />
+              ))}
+            </div>
           )}
+        </section>
+      ) : activeTab === "search" ? (
+        <section className="mobile-content" key="search">
+          <h1>Search</h1>
+          <p className="mobile-intro">
+            {searchQuery.trim()
+              ? `Results for "${searchQuery.trim()}" (${searchFiltered.length})`
+              : `Showing ${searchFiltered.length} community wallpapers.`}
+          </p>
+
+          {searchFiltered.length === 0 ? (
+            <p className="mobile-empty-state">
+              No matching wallpapers found. Try another keyword.
+            </p>
+          ) : (
+            <div className="mobile-wallpaper-grid mobile-explore-grid">
+              {searchFiltered.map((wallpaper) => (
+                <MobileWallpaperCard
+                  key={wallpaper.id}
+                  wallpaper={wallpaper}
+                  isSaved={savedIds.includes(wallpaper.id)}
+                  onToggleSave={handleToggleSave}
+                  onSelect={handleSelectWallpaper}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+      ) : (
+        <section className="mobile-content mobile-profile-view" key="profile">
+          <h1>Profile</h1>
+
+          <div className="mobile-profile-card">
+            <div className="mobile-profile-avatar" aria-hidden="true">
+              <UserRound size={24} />
+            </div>
+            <div className="mobile-profile-meta">
+              <strong>
+                {(session?.user?.user_metadata?.full_name as string | undefined) ||
+                  session?.user?.email?.split("@")[0] ||
+                  "Vignify Creator"}
+              </strong>
+              <span>{session?.user?.email || "Signed in"}</span>
+            </div>
+          </div>
+
+          <div className="mobile-profile-stats">
+            <div className="mobile-profile-stat">
+              <strong>{savedIds.length}</strong>
+              <span>Saved</span>
+            </div>
+            <div className="mobile-profile-stat">
+              <strong>{library.length}</strong>
+              <span>Uploads</span>
+            </div>
+            <div className="mobile-profile-stat">
+              <strong>{liveWallpapers.length}</strong>
+              <span>Live Feed</span>
+            </div>
+          </div>
+
+          <div className="mobile-profile-actions">
+            <button
+              type="button"
+              className="mobile-detail-btn mobile-detail-btn-primary"
+              onClick={handleOpenUpload}
+            >
+              <Upload size={17} />
+              <span>Upload Wallpaper</span>
+            </button>
+            <button
+              type="button"
+              className="mobile-detail-btn mobile-detail-btn-secondary"
+              onClick={() => selectTab("demo")}
+            >
+              <Layers size={17} />
+              <span>Theme Studio Preview</span>
+            </button>
+            <button
+              type="button"
+              className="mobile-text-link"
+              onClick={() => void handleSignOut()}
+            >
+              <LogOut size={16} />
+              Sign out
+            </button>
+          </div>
         </section>
       )}
 

@@ -1,6 +1,6 @@
-# Vigniti Monorepo
+# Vignify Monorepo
 
-Vigniti is a premium digital customization marketplace for Android — wallpapers, themes, icon packs, ringtones, and more.
+Vignify is a premium digital customization marketplace for Android — wallpapers, themes, icon packs, ringtones, and more.
 
 ---
 
@@ -98,11 +98,7 @@ npm run build:web
 npm run build:mobile
 ```
 
-Or build all at once:
-
-```bash
-bash scripts/build/build-all.sh
-```
+There is no combined all-apps build script. Run the three commands above. The Android debug pipeline is `bash scripts/android/sync-and-build.sh` from the monorepo root.
 
 ---
 
@@ -112,6 +108,8 @@ bash scripts/build/build-all.sh
 npm run typecheck    # TypeScript check across all apps
 npm run lint         # ESLint across all apps
 ```
+
+If the root Turbo commands fail on Windows with `spawn UNKNOWN`, run `lint` and `typecheck` with `--workspace` for `@vignify/web`, `@vignify/admin`, and `@vignify/mobile`. Direct app checks are the current validation path. See [known issues](docs/VIGNIFY_KNOWN_ISSUES.md).
 
 ---
 

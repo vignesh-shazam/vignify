@@ -1,5 +1,6 @@
 
 import { NextResponse } from "next/server";
+import { checkRateLimit, getClientIp } from "@vignify/shared";
 import { createClient } from "@vignify/supabase/server";
 
 export const runtime = "nodejs";
@@ -11,6 +12,15 @@ type RegisterBody = {
 };
 
 export async function POST(request: Request) {
+  const clientIp = getClientIp(request.headers);
+  const rate = checkRateLimit(`web:auth:register:${clientIp}`, 5, 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Too many registration attempts. Please try again shortly." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+    );
+  }
+
   let body: RegisterBody;
 
   try {
@@ -61,16 +71,21 @@ export async function POST(request: Request) {
     );
   }
 
+  if (
+    !process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ||
+    !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim()
+  ) {
+    return NextResponse.json(
+      {
+        error:
+          "Authentication is unavailable because Supabase is not configured. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY to apps/web/.env.local and restart the dev server.",
+      },
+      { status: 503 }
+    );
+  }
+
   try {
     const supabase = await createClient();
-    console.log("Registration diagnostics:", {
-      url: process.env.NEXT_PUBLIC_SUPABASE_URL?.trim(),
-      keyPrefix: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-        ?.trim()
-        .slice(0, 15),
-      keyLength:
-        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim().length,
-    });
 
     const { data, error } = await supabase.auth.signUp({
       email,

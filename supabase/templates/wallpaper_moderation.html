@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:0;background-color:#030817;color:#ffffff;font-family:Arial,Helvetica,sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:32px 16px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background-color:#071329;border:1px solid #243b67;border-radius:18px;padding:32px;">
+            <tr>
+              <td>
+                <p style="margin:0 0 8px;font-size:12px;letter-spacing:0.2em;text-transform:uppercase;color:#b9f56b;font-weight:bold;">
+                  VIGNIFY CREATOR STUDIO
+                </p>
+                <h1 style="margin:0 0 14px;font-size:24px;line-height:1.25;color:#ffffff;">
+                  Wallpaper review update: {{ .Status }}
+                </h1>
+                <p style="margin:0 0 16px;font-size:14px;line-height:1.65;color:#c2cde6;">
+                  Your wallpaper submission <strong>{{ .WallpaperTitle }}</strong> has been reviewed by the Vignify moderation team.
+                </p>
+                <p style="margin:0 0 24px;font-size:13px;line-height:1.6;color:#8797b8;">
+                  {{ .ReviewNote }}
+                </p>
+                <a
+                  href="{{ .ProfileURL }}"
+                  style="display:inline-block;padding:12px 24px;border-radius:999px;background:#b9f56b;color:#0b1307;font-size:14px;font-weight:bold;text-decoration:none;"
+                >
+                  View My Uploads
+                </a>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

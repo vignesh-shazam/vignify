@@ -13,11 +13,13 @@ import {
   Trash2,
   Eye,
   Heart,
-  ArrowUpRight,
 } from "lucide-react";
 
+import { isValidUuid } from "@vignify/shared";
 import { createClient } from "@vignify/supabase/server";
 import { WallpaperModerationActions } from "@/components/wallpaper-moderation-actions";
+
+const PAGE_SIZE = 24;
 
 type WallpaperStatus = "pending" | "published" | "rejected";
 
@@ -29,11 +31,13 @@ type Wallpaper = {
   status: WallpaperStatus;
   created_at: string;
   creator_id: string;
+  deleted_at: string | null;
 };
 
 type SearchParams = Promise<{
   q?: string;
   status?: string;
+  page?: string;
 }>;
 
 const tabs = [
@@ -83,9 +87,12 @@ export default async function AdminWallpapersPage({
 }) {
   const params = await searchParams;
   const query = params.q?.trim() ?? "";
+  const rawPage = Number(params.page ?? "1");
+  const currentPage = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
 
-  const activeStatus = tabs.some((tab) => tab.value === params.status)
-    ? params.status!
+  const matchedTab = tabs.find((tab) => tab.value === params.status);
+  const activeStatus: (typeof tabs)[number]["value"] = matchedTab
+    ? matchedTab.value
     : "all";
 
   const supabase = await createClient();
@@ -97,51 +104,96 @@ export default async function AdminWallpapersPage({
   } = await supabase.auth.getUser();
 
   if (authError || !user) {
-    redirect("/admin/login");
+    redirect("/login");
   }
 
   // Admin access must come from trusted Supabase App Metadata.
   if (user.app_metadata?.role !== "admin") {
-    redirect("/home?admin_error=unauthorized");
+    redirect("/unauthorized");
   }
 
-  // Load wallpapers using the authenticated Supabase client.
-  const { data: wallpaperData, error } = await supabase
+  const from = (currentPage - 1) * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
+
+  let listQuery = supabase
     .from("wallpapers")
     .select(
-      "id, title, description, image_path, status, created_at, creator_id",
+      "id, title, description, image_path, status, created_at, creator_id, deleted_at",
+      { count: "exact" },
     )
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .range(from, to);
+
+  if (activeStatus === "deleted") {
+    listQuery = listQuery.not("deleted_at", "is", null);
+  } else {
+    listQuery = listQuery.is("deleted_at", null);
+    if (activeStatus !== "all") {
+      listQuery = listQuery.eq("status", activeStatus);
+    }
+  }
+
+  if (query) {
+    const escaped = query.replace(/[%_\\]/g, "\\$&");
+    if (isValidUuid(query)) {
+      listQuery = listQuery.or(
+        `id.eq.${query},creator_id.eq.${query},title.ilike.%${escaped}%`,
+      );
+    } else {
+      listQuery = listQuery.ilike("title", `%${escaped}%`);
+    }
+  }
+
+  const [
+    listResult,
+    allCountResult,
+    pendingCountResult,
+    publishedCountResult,
+    rejectedCountResult,
+    deletedCountResult,
+  ] = await Promise.all([
+    listQuery,
+    supabase
+      .from("wallpapers")
+      .select("id", { count: "exact", head: true })
+      .is("deleted_at", null),
+    supabase
+      .from("wallpapers")
+      .select("id", { count: "exact", head: true })
+      .is("deleted_at", null)
+      .eq("status", "pending"),
+    supabase
+      .from("wallpapers")
+      .select("id", { count: "exact", head: true })
+      .is("deleted_at", null)
+      .eq("status", "published"),
+    supabase
+      .from("wallpapers")
+      .select("id", { count: "exact", head: true })
+      .is("deleted_at", null)
+      .eq("status", "rejected"),
+    supabase
+      .from("wallpapers")
+      .select("id", { count: "exact", head: true })
+      .not("deleted_at", "is", null),
+  ]);
+
+  const { data: wallpaperData, error, count: filteredTotalCount } = listResult;
 
   if (error) {
     console.error("Admin wallpaper query failed:", error.message);
   }
 
-  const wallpapers = (wallpaperData ?? []) as Wallpaper[];
-
-  // Search and status filtering are applied to the loaded results.
-  const filteredWallpapers = wallpapers.filter((wallpaper) => {
-    const normalizedQuery = query.toLowerCase();
-
-    const matchesSearch =
-      !normalizedQuery ||
-      (wallpaper.title ?? "").toLowerCase().includes(normalizedQuery) ||
-      wallpaper.id.toLowerCase().includes(normalizedQuery) ||
-      wallpaper.creator_id.toLowerCase().includes(normalizedQuery);
-
-    const matchesStatus =
-      activeStatus === "all" || wallpaper.status === activeStatus;
-
-    return matchesSearch && matchesStatus;
-  });
+  const filteredWallpapers = (wallpaperData ?? []) as Wallpaper[];
+  const totalMatching = filteredTotalCount ?? filteredWallpapers.length;
+  const totalPages = Math.max(1, Math.ceil(totalMatching / PAGE_SIZE));
 
   const counts = {
-    all: wallpapers.length,
-    pending: wallpapers.filter((item) => item.status === "pending").length,
-    published: wallpapers.filter((item) => item.status === "published").length,
-    rejected: wallpapers.filter((item) => item.status === "rejected").length,
-    // Soft deletion is not implemented in the current database schema.
-    deleted: 0,
+    all: allCountResult.count ?? 0,
+    pending: pendingCountResult.count ?? 0,
+    published: publishedCountResult.count ?? 0,
+    rejected: rejectedCountResult.count ?? 0,
+    deleted: deletedCountResult.count ?? 0,
   };
 
   const stats = [
@@ -200,15 +252,6 @@ export default async function AdminWallpapersPage({
               <Download size={16} />
               Export
             </button>
-
-            <Link
-              href="/creator/upload"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#B9F56B] px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-[#cbff8c]"
-            >
-              <ImageIcon size={16} />
-              Upload Wallpaper
-              <ArrowUpRight size={15} />
-            </Link>
           </div>
         </header>
 
@@ -270,8 +313,8 @@ export default async function AdminWallpapersPage({
                     key={tab.value}
                     href={
                       tab.value === "all"
-                        ? "/admin/wallpapers"
-                        : `/admin/wallpapers?status=${tab.value}`
+                        ? "/wallpapers"
+                        : `/wallpapers?status=${tab.value}`
                     }
                     aria-current={isActive ? "page" : undefined}
                     className={`inline-flex shrink-0 items-center gap-2 rounded-xl border px-4 py-2.5 text-sm transition ${isActive
@@ -287,7 +330,7 @@ export default async function AdminWallpapersPage({
             </nav>
 
             <form
-              action="/admin/wallpapers"
+              action="/wallpapers"
               method="GET"
               className="flex flex-col gap-3 sm:flex-row"
             >
@@ -345,13 +388,13 @@ export default async function AdminWallpapersPage({
                   : query
                     ? "Try a different search term."
                     : activeStatus === "deleted"
-                      ? "Soft-delete and recovery support has not been implemented yet."
+                      ? "No soft-deleted wallpapers found."
                       : "Wallpapers matching this status will appear here."}
               </p>
 
               {(query || activeStatus !== "all") && (
                 <Link
-                  href="/admin/wallpapers"
+                  href="/wallpapers"
                   className="mt-5 inline-flex rounded-lg border border-[#263537] px-4 py-2 text-sm text-white/80 transition hover:border-[#55E6DC]/50 hover:text-white"
                 >
                   Clear filters
@@ -385,7 +428,7 @@ export default async function AdminWallpapersPage({
                     />
 
                     <div className="absolute left-3 top-3 z-10">
-                      <StatusBadge status={wallpaper.status} />
+                      <StatusBadge status={wallpaper.deleted_at ? "deleted" : wallpaper.status} />
                     </div>
                   </div>
 
@@ -435,7 +478,7 @@ export default async function AdminWallpapersPage({
                       )}
 
                       <Link
-                        href={`/admin/wallpapers/${wallpaper.id}`}
+                        href={`/wallpapers/${wallpaper.id}`}
                         className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#263537] px-3 py-2 text-xs text-white/75 transition hover:border-[#55E6DC]/40 hover:text-white"
                       >
                         <Eye size={14} />
@@ -459,10 +502,33 @@ export default async function AdminWallpapersPage({
           )}
         </section>
 
-        {/* Results summary */}
-        <footer className="text-xs text-[#68777A]">
-          Showing {filteredWallpapers.length.toLocaleString("en-IN")} of{" "}
-          {wallpapers.length.toLocaleString("en-IN")} wallpapers
+        {/* Results summary & pagination */}
+        <footer className="flex flex-wrap items-center justify-between gap-4 text-xs text-[#68777A]">
+          <span>
+            Showing {filteredWallpapers.length.toLocaleString("en-IN")} of{" "}
+            {totalMatching.toLocaleString("en-IN")} wallpapers (Page {currentPage} of {totalPages})
+          </span>
+
+          {totalPages > 1 && (
+            <nav className="flex items-center gap-2" aria-label="Pagination">
+              {currentPage > 1 && (
+                <Link
+                  href={`/wallpapers?status=${activeStatus}${query ? `&q=${encodeURIComponent(query)}` : ""}&page=${currentPage - 1}`}
+                  className="rounded-lg border border-[#263537] px-3 py-1.5 text-white/80 transition hover:border-[#55E6DC]/50 hover:text-white"
+                >
+                  Previous
+                </Link>
+              )}
+              {currentPage < totalPages && (
+                <Link
+                  href={`/wallpapers?status=${activeStatus}${query ? `&q=${encodeURIComponent(query)}` : ""}&page=${currentPage + 1}`}
+                  className="rounded-lg border border-[#263537] px-3 py-1.5 text-white/80 transition hover:border-[#55E6DC]/50 hover:text-white"
+                >
+                  Next
+                </Link>
+              )}
+            </nav>
+          )}
         </footer>
       </div>
     </main>

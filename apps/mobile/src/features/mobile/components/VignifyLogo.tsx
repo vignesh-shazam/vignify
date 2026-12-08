@@ -2,17 +2,17 @@
 
 import type { CSSProperties } from "react";
 
-type VignitiLogoProps = {
+type VignifyLogoProps = {
   size?: number;
   className?: string;
   ariaLabel?: string;
 };
 
-export default function VignitiLogo({
+export default function VignifyLogo({
   size = 36,
   className,
-  ariaLabel = "Vigniti",
-}: VignitiLogoProps) {
+  ariaLabel = "Vignify",
+}: VignifyLogoProps) {
   const style: CSSProperties = {
     width: size,
     height: size,

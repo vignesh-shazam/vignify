@@ -5,10 +5,10 @@ import "./admin.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Vigniti Admin Panel",
-    template: "%s | Vigniti Admin",
+    default: "Vignify Admin Panel",
+    template: "%s | Vignify Admin",
   },
-  description: "Vigniti platform administration.",
+  description: "Vignify platform administration.",
   robots: { index: false, follow: false },
 };
 

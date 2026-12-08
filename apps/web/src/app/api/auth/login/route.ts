@@ -1,9 +1,19 @@
 import { NextResponse } from "next/server";
+import { checkRateLimit, getClientIp } from "@vignify/shared";
 import { createClient } from "@vignify/supabase/server";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
+  const clientIp = getClientIp(request.headers);
+  const rate = checkRateLimit(`web:auth:login:${clientIp}`, 10, 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Too many sign-in attempts. Please wait a minute and try again." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+    );
+  }
+
   let body: { email?: unknown; password?: unknown };
 
   try {
@@ -24,6 +34,19 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { error: "Enter a valid email and password." },
       { status: 400 },
+    );
+  }
+
+  if (
+    !process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ||
+    !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim()
+  ) {
+    return NextResponse.json(
+      {
+        error:
+          "Authentication is unavailable because Supabase is not configured. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY to apps/web/.env.local and restart the dev server.",
+      },
+      { status: 503 },
     );
   }
 

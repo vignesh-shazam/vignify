@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@vignify/supabase/server";
 import CreatorUploadClient from "./upload-client";
 
-export const metadata = { title: "My Uploads | Vigniti" };
+export const metadata = { title: "My Uploads | Vignify" };
 
 export default async function CreatorUploadPage() {
   const supabase = await createClient();

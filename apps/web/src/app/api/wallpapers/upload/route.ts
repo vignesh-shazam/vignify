@@ -1,59 +1,26 @@
 
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
+import {
+  CONTENT_STYLES,
+  WALLPAPER_DESCRIPTION_MAX_LENGTH,
+  WALLPAPER_TEXT_PATTERN,
+  WALLPAPER_TITLE_MAX_LENGTH,
+  checkRateLimit,
+  slugify,
+  type ContentStyle,
+} from "@vignify/shared";
 import { createClient } from "@vignify/supabase/server";
+
+import {
+  ALLOWED_IMAGE_MIME_TYPES,
+  detectImageType,
+  extensionForImageType,
+} from "@/lib/upload-validation";
 
 export const runtime = "nodejs";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
-const TITLE_MAX_LENGTH = 25;
-const DESCRIPTION_MAX_LENGTH = 500;
-
-const ALLOWED_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-]);
-
-const ALLOWED_TEXT_PATTERN = /^[A-Za-z\s\p{P}\p{S}]*$/u;
-
-function detectImageType(bytes: Uint8Array): string | null {
-  // JPEG
-  if (
-    bytes.length >= 3 &&
-    bytes[0] === 0xff &&
-    bytes[1] === 0xd8 &&
-    bytes[2] === 0xff
-  ) {
-    return "image/jpeg";
-  }
-
-  // PNG
-  if (
-    bytes.length >= 8 &&
-    bytes[0] === 0x89 &&
-    bytes[1] === 0x50 &&
-    bytes[2] === 0x4e &&
-    bytes[3] === 0x47 &&
-    bytes[4] === 0x0d &&
-    bytes[5] === 0x0a &&
-    bytes[6] === 0x1a &&
-    bytes[7] === 0x0a
-  ) {
-    return "image/png";
-  }
-
-  // WebP: RIFF....WEBP
-  if (
-    bytes.length >= 12 &&
-    String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
-    String.fromCharCode(...bytes.slice(8, 12)) === "WEBP"
-  ) {
-    return "image/webp";
-  }
-
-  return null;
-}
 
 function errorResponse(message: string, status: number) {
   return NextResponse.json({ error: message }, { status });
@@ -75,9 +42,23 @@ export async function POST(request: Request) {
       return errorResponse("Please log in to upload wallpapers.", 401);
     }
 
+    const rate = checkRateLimit(`web:wallpapers:upload:${user.id}`, 10, 60 * 60_000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Upload limit reached. Please try again later." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rate.retryAfterSeconds) },
+        },
+      );
+    }
+
     const formData = await request.formData();
     const titleValue = formData.get("title");
     const descriptionValue = formData.get("description");
+    const styleValue = formData.get("style");
+    const resolutionValue = formData.get("resolution");
+    const tagsValue = formData.get("tags");
     const imageValue = formData.get("image");
 
     if (
@@ -98,26 +79,26 @@ export async function POST(request: Request) {
       return errorResponse("Please provide a wallpaper title.", 400);
     }
 
-    if (title.length > TITLE_MAX_LENGTH) {
+    if (title.length > WALLPAPER_TITLE_MAX_LENGTH) {
       return errorResponse(
-        `Title cannot exceed ${TITLE_MAX_LENGTH} characters.`,
+        `Title cannot exceed ${WALLPAPER_TITLE_MAX_LENGTH} characters.`,
         400,
       );
     }
 
-    if (description.length > DESCRIPTION_MAX_LENGTH) {
+    if (description.length > WALLPAPER_DESCRIPTION_MAX_LENGTH) {
       return errorResponse(
-        `Description cannot exceed ${DESCRIPTION_MAX_LENGTH} characters.`,
+        `Description cannot exceed ${WALLPAPER_DESCRIPTION_MAX_LENGTH} characters.`,
         400,
       );
     }
 
     if (
-      !ALLOWED_TEXT_PATTERN.test(title) ||
-      !ALLOWED_TEXT_PATTERN.test(description)
+      !WALLPAPER_TEXT_PATTERN.test(title) ||
+      !WALLPAPER_TEXT_PATTERN.test(description)
     ) {
       return errorResponse(
-        "Title and description may contain English letters, spaces, and special characters only. Numbers are not allowed.",
+        "Title and description may contain letters, numbers, spaces, and special characters only.",
         400,
       );
     }
@@ -129,7 +110,7 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!ALLOWED_TYPES.has(imageValue.type)) {
+    if (!ALLOWED_IMAGE_MIME_TYPES.has(imageValue.type)) {
       return errorResponse(
         "Only JPEG, PNG, and WebP images are allowed.",
         400,
@@ -146,14 +127,12 @@ export async function POST(request: Request) {
       );
     }
 
-    const extensionByType: Record<string, string> = {
-      "image/jpeg": "jpg",
-      "image/png": "png",
-      "image/webp": "webp",
-    };
+    const ext = extensionForImageType(detectedType);
+    if (!ext) {
+      return errorResponse("Unsupported image type.", 400);
+    }
 
-    const imagePath =
-      `${user.id}/${randomUUID()}.${extensionByType[detectedType]}`;
+    const imagePath = `${user.id}/${randomUUID()}.${ext}`;
 
     const { error: uploadError } = await supabase.storage
       .from("wallpapers")
@@ -177,6 +156,16 @@ export async function POST(request: Request) {
 
     uploadedImagePath = imagePath;
 
+    const requestedStyle =
+      typeof styleValue === "string" &&
+      (CONTENT_STYLES as readonly string[]).includes(styleValue.trim())
+        ? (styleValue.trim() as ContentStyle)
+        : null;
+    const requestedResolution =
+      typeof resolutionValue === "string" && resolutionValue.trim().length <= 40
+        ? resolutionValue.trim() || null
+        : null;
+
     const { data: wallpaper, error: databaseError } = await supabase
       .from("wallpapers")
       .insert({
@@ -185,6 +174,10 @@ export async function POST(request: Request) {
         description,
         image_path: imagePath,
         status: "pending",
+        style: requestedStyle,
+        resolution: requestedResolution,
+        file_size: bytes.byteLength,
+        mime_type: detectedType,
       })
       .select("id, title, description, image_path, status, created_at")
       .single();
@@ -215,6 +208,33 @@ export async function POST(request: Request) {
     }
 
     uploadedImagePath = null;
+
+    if (typeof tagsValue === "string" && tagsValue.trim() && wallpaper?.id) {
+      const tagNames = Array.from(
+        new Set(
+          tagsValue
+            .split(",")
+            .map((t) => t.trim())
+            .filter((t) => t.length >= 1 && t.length <= 40),
+        ),
+      ).slice(0, 10);
+
+      for (const tagName of tagNames) {
+        const tagSlug = slugify(tagName);
+        if (!tagSlug) continue;
+        const { data: tagRow } = await supabase
+          .from("tags")
+          .upsert({ slug: tagSlug, name: tagName }, { onConflict: "slug" })
+          .select("id")
+          .maybeSingle();
+
+        if (tagRow?.id) {
+          await supabase
+            .from("content_tags")
+            .insert({ wallpaper_id: wallpaper.id, tag_id: tagRow.id });
+        }
+      }
+    }
 
     return NextResponse.json(
       {

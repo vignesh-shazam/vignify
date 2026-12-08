@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Star, Heart, Settings, Bell, User, Plus, Search, Menu, X } from 'lucide-react';
+import { Star, Heart, Settings, Bell, User, Menu } from 'lucide-react';
 
 export function GlassyThemeDemo() {
   const [toggleState, setToggleState] = useState({

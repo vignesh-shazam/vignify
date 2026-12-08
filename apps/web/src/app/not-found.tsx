@@ -13,7 +13,7 @@ import {
   UsersRound,
 } from "lucide-react";
 import { ThemeSwitcher } from "@/components/theme-switcher";
-import VignitiLogo from "@vignify/ui/components/VignitiLogo";
+import { VignifyLogo } from "@vignify/ui";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -34,7 +34,7 @@ export default function NotFound() {
     <main className="vignify-not-found">
       <header className="vignify-not-found__header">
         <Link href="/" className="vignify-not-found__brand" aria-label="Vignify home">
-          <VignitiLogo size={30} ariaLabel="Vignify mark" />
+          <VignifyLogo size={30} ariaLabel="Vignify mark" />
           <span>Vignify</span>
         </Link>
 

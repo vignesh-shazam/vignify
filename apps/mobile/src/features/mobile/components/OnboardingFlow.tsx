@@ -5,7 +5,6 @@ import { useState } from "react";
 import {
     ArrowLeft,
     ArrowRight,
-    ChevronRight,
     Smartphone,
     Sparkles,
 } from "lucide-react";
@@ -17,10 +16,6 @@ type OnboardingFlowProps = {
 };
 
 type SlideType = "discover" | "personalize" | "safe";
-
-type VideoArtworkProps = {
-    variant: SlideType | "welcome";
-};
 
 const slides: {
     eyebrow: string;
@@ -51,21 +46,6 @@ const slides: {
         },
     ];
 
-const videoSources: Record<SlideType | "welcome", string> = {
-    discover: "/videos/vignify-onboarding-1.mp4",
-    personalize: "/videos/vignify-onboarding-2.mp4",
-    safe: "/videos/vignify-onboarding-3.mp4",
-    welcome: "/videos/vignify-welcome-hero.mp4",
-};
-
-const videoLabels: Record<SlideType | "welcome", string> = {
-    discover: "Discover premium wallpapers and customization",
-    personalize: "Personalize your Android device",
-    safe: "Vigniti security and compatibility animation",
-    welcome: "Vigniti welcome hero animation",
-};
-
-
 function PhoneArtwork({
     variant,
 }: {
@@ -81,8 +61,8 @@ function PhoneArtwork({
     const videoLabels = {
         discover: "Discover wallpapers and customization",
         personalize: "Personalize your Android device",
-        safe: "Vigniti security and compatibility",
-        welcome: "Vigniti welcome hero animation",
+        safe: "Vignify security and compatibility",
+        welcome: "Vignify welcome hero animation",
     } as const;
 
     return (
@@ -169,7 +149,7 @@ export default function OnboardingFlow({
     return (
         <main
             className="ob-screen"
-            aria-label="Vigniti onboarding"
+            aria-label="Vignify onboarding"
             onTouchStart={(event) =>
                 setTouchStart(event.touches[0]?.clientX ?? null)
             }
@@ -193,11 +173,11 @@ export default function OnboardingFlow({
                 <a
                     className="ob-brand"
                     href="#welcome"
-                    aria-label="Vigniti"
+                    aria-label="Vignify"
                     onClick={(event) => event.preventDefault()}
                 >
                     <BrandMark />
-                    <span>Vigniti</span>
+                    <span>Vignify</span>
                 </a>
 
                 {!isWelcome && (
@@ -212,7 +192,7 @@ export default function OnboardingFlow({
                     <div className="ob-welcome-brand">
                         <BrandMark />
 
-                        <h1>Vigniti</h1>
+                        <h1>Vignify</h1>
 
                         <p className="ob-welcome-ready">
                             Ready to Customize?

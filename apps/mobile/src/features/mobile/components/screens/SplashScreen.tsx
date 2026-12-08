@@ -22,7 +22,7 @@ export default function SplashScreen({
   }, [onComplete]);
 
   useEffect(() => {
-    console.log("[Vigniti Debug] Splash effect started");
+    console.log("[Vignify Debug] Splash effect started");
 
     const startedAt = Date.now();
     let completed = false;
@@ -34,7 +34,7 @@ export default function SplashScreen({
         Math.round((elapsed / SPLASH_DURATION) * 100),
       );
 
-      console.log("[Vigniti Debug] Progress:", nextProgress);
+      console.log("[Vignify Debug] Progress:", nextProgress);
 
       setProgress(nextProgress);
 
@@ -42,7 +42,7 @@ export default function SplashScreen({
         completed = true;
         window.clearInterval(intervalId);
 
-        console.log("[Vigniti Debug] Splash completed");
+        console.log("[Vignify Debug] Splash completed");
         onCompleteRef.current?.();
       }
     };
@@ -55,14 +55,14 @@ export default function SplashScreen({
     return () => {
       window.clearInterval(intervalId);
 
-      console.log("[Vigniti Debug] Splash effect cleaned up");
+      console.log("[Vignify Debug] Splash effect cleaned up");
     };
   }, []);
 
   return (
     <main
       className="vignify-splash"
-      aria-label="Vigniti loading"
+      aria-label="Vignify loading"
     >
       {/* Background glow effects */}
       <div className="vignify-splash-glow vignify-splash-glow-pink" />
@@ -75,7 +75,7 @@ export default function SplashScreen({
         </div>
 
         <h1 className="vignify-splash-wordmark">
-          Vigniti
+          Vignify
         </h1>
 
         <p className="vignify-splash-tagline">

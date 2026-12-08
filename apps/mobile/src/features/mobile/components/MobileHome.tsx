@@ -1,7 +1,6 @@
-﻿"use client";
+"use client";
 
-import { useMemo, useState } from "react";
-import ThreeDPhoneHero from "./ThreeDPhoneHero";
+import { Suspense, lazy, useCallback, useMemo, useState } from "react";
 import {
   ArrowRight,
   Grid2X2,
@@ -14,6 +13,9 @@ import {
 import MobileWallpaperCard, {
   type MobileWallpaper,
 } from "@/features/mobile/components/MobileWallpaperCard";
+import type { LiveWallpaper } from "@/lib/wallpapers";
+
+const ThreeDPhoneHero = lazy(() => import("./ThreeDPhoneHero"));
 
 const categories = [
   { name: "Wallpapers", Icon: ImageIcon, color: "wallpapers" },
@@ -116,6 +118,9 @@ type MobileHomeProps = {
   onUploadContent?: () => void;
   onExplore?: () => void;
   onSelectWallpaper?: (wallpaper: MobileWallpaper) => void;
+  wallpapers?: LiveWallpaper[];
+  savedIds?: string[];
+  onToggleSave?: (id: string) => void;
   /** Items uploaded this session — shown in Recently Added */
   uploadedItems?: import("@/features/mobile/components/UploadContentFlow").UploadedContent[];
 };
@@ -125,10 +130,14 @@ export default function MobileHome({
   onExplore,
   onSelectWallpaper,
   onUploadContent,
+  wallpapers = [],
+  savedIds: controlledSavedIds,
+  onToggleSave,
   uploadedItems = [],
 }: MobileHomeProps) {
   const [activeCategory, setActiveCategory] = useState("Wallpapers");
-  const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [localSavedIds, setLocalSavedIds] = useState<string[]>([]);
+  const savedIds = controlledSavedIds ?? localSavedIds;
   const [dailyIndex] = useState(() => {
     const now = new Date();
     const dayNumber = Math.floor(
@@ -139,28 +148,50 @@ export default function MobileHome({
     return dayNumber % dailyWallpapers.length;
   });
 
-  const dailyWallpaper = dailyWallpapers[dailyIndex];
+  const liveTrendingPool = useMemo(() => {
+    if (wallpapers.length === 0) return trendingWallpapers;
+    return [...wallpapers]
+      .sort(
+        (a, b) =>
+          (b.downloadsCount ?? 0) + (b.likesCount ?? 0) -
+          ((a.downloadsCount ?? 0) + (a.likesCount ?? 0)),
+      )
+      .slice(0, 6);
+  }, [wallpapers]);
 
-  const filterWallpapers = (items: MobileWallpaper[]) => {
-    const query = searchQuery.trim().toLowerCase();
+  const liveRecentPool = useMemo(() => {
+    if (wallpapers.length === 0) return recentWallpapers;
+    return wallpapers.slice(0, 6);
+  }, [wallpapers]);
 
-    return items.filter((wallpaper) => {
-      const matchesSearch =
-        !query ||
-        wallpaper.title.toLowerCase().includes(query) ||
-        wallpaper.category.toLowerCase().includes(query);
+  const dailyWallpaper =
+    wallpapers.length > 0
+      ? wallpapers[dailyIndex % wallpapers.length]
+      : dailyWallpapers[dailyIndex];
 
-      const matchesCategory =
-        activeCategory === "Wallpapers" ||
-        wallpaper.category.toLowerCase() === activeCategory.toLowerCase();
+  const filterWallpapers = useCallback(
+    (items: MobileWallpaper[]) => {
+      const query = searchQuery.trim().toLowerCase();
 
-      return matchesSearch && matchesCategory;
-    });
-  };
+      return items.filter((wallpaper) => {
+        const matchesSearch =
+          !query ||
+          wallpaper.title.toLowerCase().includes(query) ||
+          wallpaper.category.toLowerCase().includes(query);
+
+        const matchesCategory =
+          activeCategory === "Wallpapers" ||
+          wallpaper.category.toLowerCase() === activeCategory.toLowerCase();
+
+        return matchesSearch && matchesCategory;
+      });
+    },
+    [activeCategory, searchQuery],
+  );
 
   const trending = useMemo(
-    () => filterWallpapers(trendingWallpapers),
-    [activeCategory, searchQuery],
+    () => filterWallpapers(liveTrendingPool),
+    [filterWallpapers, liveTrendingPool],
   );
 
   const recent = useMemo(() => {
@@ -174,11 +205,15 @@ export default function MobileHome({
         imageUrl: item.previewUrl,
         rating: "New",
       }));
-    return [...uploaded, ...filterWallpapers(recentWallpapers)];
-  }, [activeCategory, searchQuery, uploadedItems]);
+    return [...uploaded, ...filterWallpapers(liveRecentPool)];
+  }, [filterWallpapers, liveRecentPool, uploadedItems]);
 
   function toggleSaved(id: string) {
-    setSavedIds((current) =>
+    if (onToggleSave) {
+      onToggleSave(id);
+      return;
+    }
+    setLocalSavedIds((current) =>
       current.includes(id)
         ? current.filter((savedId) => savedId !== id)
         : [...current, id],
@@ -216,9 +251,18 @@ export default function MobileHome({
         </div>
 
         {items.length === 0 && (
-          <p className="mobile-empty-state">
-            No matching wallpapers found.
-          </p>
+          <div className="mobile-empty-state">
+            <p>No matching wallpapers found.</p>
+            {onUploadContent && (
+              <button
+                type="button"
+                className="mobile-text-link"
+                onClick={onUploadContent}
+              >
+                + Upload {activeCategory}
+              </button>
+            )}
+          </div>
         )}
       </section>
     );
@@ -264,7 +308,9 @@ export default function MobileHome({
         <div className="mobile-hero-art" aria-hidden="true">
           <div className="mobile-hero-ring" />
 
-          <ThreeDPhoneHero />
+          <Suspense fallback={<div className="mobile-hero-phone-fallback" />}>
+            <ThreeDPhoneHero />
+          </Suspense>
 
           <Sparkles
             className="mobile-hero-sparkle mobile-hero-sparkle-one"

@@ -1,26 +1,24 @@
 "use client";
 
 import {
-Compass,
-House,
-Library,
-Palette,
-UserRound,
+  Compass,
+  House,
+  Library,
+  UserRound,
 } from "lucide-react";
 
 export type MobileTab = "home" | "explore" | "saved" | "profile" | "search" | "demo";
 
 type MobileBottomNavProps = {
-activeTab: MobileTab;
-onTabChange: (tab: MobileTab) => void;
+  activeTab: MobileTab;
+  onTabChange: (tab: MobileTab) => void;
 };
 
 const tabs = [
-{ id: "home", label: "Home", Icon: House },
-{ id: "explore", label: "Explore", Icon: Compass },
-{ id: "saved", label: "Library", Icon: Library },
-{ id: "demo", label: "Demo", Icon: Palette },
-{ id: "profile", label: "Profile", Icon: UserRound },
+  { id: "home", label: "Home", Icon: House },
+  { id: "explore", label: "Explore", Icon: Compass },
+  { id: "saved", label: "Library", Icon: Library },
+  { id: "profile", label: "Profile", Icon: UserRound },
 ] as const;
 
 export default function MobileBottomNav({

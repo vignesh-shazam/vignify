@@ -12,8 +12,14 @@
 const { createClient } = require('@supabase/supabase-js');
 
 async function setupAdmin() {
-  const email = process.argv[2] || 'vigneshazam2@gmail.com';
-  
+  const email = process.argv[2];
+
+  if (!email) {
+    console.error('Usage: node scripts/setup-admin.js <email>');
+    console.error('Pass the existing user email as an argument. This script has no default account.');
+    process.exit(1);
+  }
+
   const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -52,14 +58,14 @@ async function setupAdmin() {
     }
 
     console.log(`✅ Found user: ${user.email} (ID: ${user.id})`);
-    console.log(`   Current app_metadata:`, user.user_metadata);
+    console.log(`   Current app_metadata:`, user.app_metadata);
 
-    // Update user metadata to add admin role
+    // Update trusted app_metadata to add admin role
     const { data: updatedUser, error: updateError } = await supabase.auth.admin.updateUserById(
       user.id,
       {
-        user_metadata: {
-          ...user.user_metadata,
+        app_metadata: {
+          ...user.app_metadata,
           role: 'admin'
         }
       }
@@ -71,8 +77,8 @@ async function setupAdmin() {
     }
 
     console.log(`✅ Successfully set admin role for ${email}`);
-    console.log(`   Updated app_metadata:`, updatedUser.user.user_metadata);
-    console.log(`\n🎉 You can now log in to the admin panel at http://localhost:3001/admin/login`);
+    console.log(`   Updated app_metadata:`, updatedUser.user.app_metadata);
+    console.log(`\n🎉 You can now log in to the admin panel at http://localhost:3001/login`);
 
   } catch (error) {
     console.error('❌ Unexpected error:', error.message);

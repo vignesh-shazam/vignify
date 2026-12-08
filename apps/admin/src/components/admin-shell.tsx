@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import { AnimeNightEffects } from "@/app/anime-night-effects";
-import VignitiLogo from "@vignify/ui/components/VignitiLogo";
+import { VignifyLogo } from "@vignify/ui";
 import {
   House,
   Image as ImageIcon,
@@ -50,24 +50,24 @@ type NavGroup = {
 const groups: NavGroup[] = [
   {
     label: "",
-    items: [{ label: "Dashboard", href: "/admin", icon: House }],
+    items: [{ label: "Dashboard", href: "/", icon: House }],
   },
   {
     label: "CONTENT",
     items: [
-      { label: "Wallpapers", href: "/admin/wallpapers", icon: ImageIcon },
-      { label: "Categories & Tags", href: "/admin/categories", icon: Tags },
-      { label: "Homepage & Featured", href: "/admin/featured", icon: PanelsTopLeft },
-      { label: "Collections", href: "/admin/collections", icon: GalleryVerticalEnd },
+      { label: "Wallpapers", href: "/wallpapers", icon: ImageIcon },
+      { label: "Categories & Tags", href: "/categories", icon: Tags },
+      { label: "Homepage & Featured", href: "/featured", icon: PanelsTopLeft },
+      { label: "Collections", href: "/collections", icon: GalleryVerticalEnd },
     ],
   },
   {
     label: "COMMUNITY",
     items: [
-      { label: "Users & Creators", href: "/admin/users", icon: UsersRound },
-      { label: "Reports & Moderation", href: "/admin/reports", icon: ShieldAlert },
-      { label: "Support & Feedback", href: "/admin/support", icon: MessageCircle },
-      { label: "Notifications", href: "/admin/notifications", icon: Bell, notice: true },
+      { label: "Users & Creators", href: "/users", icon: UsersRound },
+      { label: "Reports & Moderation", href: "/reports", icon: ShieldAlert },
+      { label: "Support & Feedback", href: "/support", icon: MessageCircle },
+      { label: "Notifications", href: "/notifications", icon: Bell, notice: true },
     ],
   },
   {
@@ -75,18 +75,18 @@ const groups: NavGroup[] = [
     items: [
       {
         label: "Analytics & Reports",
-        href: "/admin/analytics",
+        href: "/analytics",
         icon: ChartNoAxesColumnIncreasing,
       },
       {
         label: "Revenue & Monetization",
-        href: "/admin/revenue",
+        href: "/revenue",
         icon: ChartNoAxesCombined,
         soon: true,
       },
       {
         label: "Subscriptions & Plans",
-        href: "/admin/subscriptions",
+        href: "/subscriptions",
         icon: BadgeCheck,
         soon: true,
       },
@@ -95,14 +95,14 @@ const groups: NavGroup[] = [
   {
     label: "PLATFORM",
     items: [
-      { label: "SEO & Content Pages", href: "/admin/seo", icon: Wrench, soon: true },
+      { label: "SEO & Content Pages", href: "/seo", icon: Wrench, soon: true },
     ],
   },
   {
     label: "SYSTEM",
     items: [
-      { label: "Audit Logs", href: "/admin/audit-logs", icon: ShieldCheck },
-      { label: "Settings & Security", href: "/admin/settings", icon: Settings },
+      { label: "Audit Logs", href: "/audit-logs", icon: ShieldCheck },
+      { label: "Settings & Security", href: "/settings", icon: Settings },
     ],
   },
 ];
@@ -152,7 +152,7 @@ export function AdminShell({
 
       if (!response.ok) throw new Error("Logout failed");
 
-      router.replace("/admin/login");
+      router.replace("/login");
       router.refresh();
     } catch {
       setLogoutError("Unable to sign out. Please try again.");
@@ -195,14 +195,14 @@ export function AdminShell({
       >
         <div className="admin-brand-row">
           <Link
-            href="/admin"
+            href="/"
             className="brand"
-            aria-label="Vigniti Admin Dashboard"
+            aria-label="Vignify Admin Dashboard"
             onClick={() => setMobileOpen(false)}
           >
-            <span className="brand-mark"><VignitiLogo size={26} ariaLabel="Vigniti logo" /></span>
+            <span className="brand-mark"><VignifyLogo size={26} ariaLabel="Vignify logo" /></span>
             <span className="brand-copy">
-              <strong>Vigniti</strong>
+              <strong>Vignify</strong>
               <small>Admin Panel</small>
             </span>
           </Link>
@@ -231,8 +231,8 @@ export function AdminShell({
               {group.items.map((item) => {
                 const Icon = item.icon;
                 const active =
-                  item.href === "/admin"
-                    ? path === "/admin"
+                  item.href === "/"
+                    ? path === "/"
                     : path === item.href || path.startsWith(`${item.href}/`);
 
                 return (
@@ -269,7 +269,7 @@ export function AdminShell({
           <div className="owner-card">
             <div className="owner-avatar">V</div>
             <div className="owner-meta">
-              <strong>Vigniti Owner</strong>
+              <strong>Vignify Owner</strong>
               <span>Owner</span>
             </div>
             <ChevronDown size={16} className="owner-chevron" />
@@ -357,7 +357,7 @@ export function AdminShell({
             </button>
 
             <Link
-              href="/admin/notifications"
+              href="/notifications"
               className="icon-button notification-button"
               aria-label="Notifications"
             >

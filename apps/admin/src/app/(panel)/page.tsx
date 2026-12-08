@@ -289,11 +289,11 @@ export default async function AdminPage() {
   } = await supabase.auth.getUser();
 
   if (authError || !user) {
-    redirect("/admin/login");
+    redirect("/login");
   }
 
   if (user.app_metadata?.role !== "admin") {
-    redirect("/home?admin_error=unauthorized");
+    redirect("/unauthorized");
   }
 
   const [
@@ -518,7 +518,7 @@ export default async function AdminPage() {
             </div>
 
             <Link
-              href="/admin/wallpapers"
+              href="/wallpapers"
               className="mt-8 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#b9f56b] px-4 py-3 text-sm font-bold text-[#081006] shadow-[0_0_30px_rgba(185,245,107,0.16)] transition hover:-translate-y-0.5 hover:brightness-105"
             >
               Review wallpapers <ArrowRight size={17} />
@@ -550,7 +550,7 @@ export default async function AdminPage() {
             </div>
 
             <Link
-              href="/admin/wallpapers"
+              href="/wallpapers"
               className="flex items-center gap-2 text-xs font-semibold text-cyan-300 transition hover:text-white"
             >
               Manage all <ArrowRight size={15} />
@@ -641,7 +641,7 @@ export default async function AdminPage() {
                         <td className="px-5 py-3">
                           <div className="flex justify-end gap-2">
                             <Link
-                              href="/admin/wallpapers"
+                              href={`/wallpapers/${wallpaper.id}`}
                               aria-label={`View ${wallpaper.title || "wallpaper"}`}
                               title="View wallpaper"
                               className="grid h-9 w-9 place-items-center rounded-lg border border-cyan-300/20 bg-cyan-400/[0.07] text-cyan-200 transition hover:bg-cyan-400/15"
@@ -651,7 +651,7 @@ export default async function AdminPage() {
 
                             {status === "pending" ? (
                               <Link
-                                href="/admin/wallpapers"
+                                href="/wallpapers?status=pending"
                                 aria-label={`Review ${wallpaper.title || "wallpaper"}`}
                                 title="Review wallpaper"
                                 className="grid h-9 w-9 place-items-center rounded-lg border border-green-400/20 bg-green-400/[0.07] text-green-300 transition hover:bg-green-400/15"
@@ -685,7 +685,7 @@ export default async function AdminPage() {
         </section>
 
         <footer className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] py-4 text-[10px] text-slate-500">
-          <span>Vigniti Admin Panel</span>
+          <span>Vignify Admin Panel</span>
 
           <span className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-[#b9f56b] shadow-[0_0_10px_rgba(185,245,107,.6)]" />

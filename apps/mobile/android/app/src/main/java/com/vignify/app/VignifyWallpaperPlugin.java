@@ -1,0 +1,244 @@
+package com.vignify.app;
+
+import android.app.WallpaperManager;
+import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.media.MediaScannerConnection;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.MediaStore;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+@CapacitorPlugin(name = "VignifyWallpaper")
+public class VignifyWallpaperPlugin extends Plugin {
+
+    private static final int CONNECT_TIMEOUT_MS = 15000;
+    private static final int READ_TIMEOUT_MS = 20000;
+    private static final int MAX_IMAGE_BYTES = 25 * 1024 * 1024;
+    private final ExecutorService executor = Executors.newCachedThreadPool();
+
+    @PluginMethod
+    public void downloadWallpaper(PluginCall call) {
+        String rawUrl = call.getString("url", "");
+        String rawFilename = call.getString("filename", "vignify-wallpaper.jpg");
+
+        if (!isAllowedHttpUrl(rawUrl)) {
+            call.reject("Invalid wallpaper URL.");
+            return;
+        }
+
+        String safeFilename = sanitizeFilename(rawFilename);
+
+        executor.execute(() -> {
+            try {
+                ImagePayload payload = fetchImageBytes(rawUrl);
+                String savedTo = saveToGallery(getContext(), payload.bytes, safeFilename, payload.mimeType);
+                JSObject result = new JSObject();
+                result.put("savedTo", savedTo);
+                call.resolve(result);
+            } catch (Exception ex) {
+                call.reject("Unable to download wallpaper: " + ex.getMessage(), ex);
+            }
+        });
+    }
+
+    @PluginMethod
+    public void setWallpaper(PluginCall call) {
+        String rawUrl = call.getString("url", "");
+        String target = call.getString("target", "both");
+
+        if (!isAllowedHttpUrl(rawUrl)) {
+            call.reject("Invalid wallpaper URL.");
+            return;
+        }
+
+        final int flags;
+        if ("home".equals(target)) {
+            flags = WallpaperManager.FLAG_SYSTEM;
+        } else if ("lock".equals(target)) {
+            flags = WallpaperManager.FLAG_LOCK;
+        } else {
+            flags = WallpaperManager.FLAG_SYSTEM | WallpaperManager.FLAG_LOCK;
+            target = "both";
+        }
+
+        final String finalTarget = target;
+
+        executor.execute(() -> {
+            Bitmap bitmap = null;
+            try {
+                ImagePayload payload = fetchImageBytes(rawUrl);
+                bitmap = BitmapFactory.decodeByteArray(payload.bytes, 0, payload.bytes.length);
+                if (bitmap == null) {
+                    call.reject("Unable to decode wallpaper image.");
+                    return;
+                }
+
+                WallpaperManager manager = WallpaperManager.getInstance(getContext());
+                manager.setBitmap(bitmap, null, true, flags);
+
+                JSObject result = new JSObject();
+                result.put("appliedTo", finalTarget);
+                call.resolve(result);
+            } catch (Exception ex) {
+                call.reject("Unable to set wallpaper: " + ex.getMessage(), ex);
+            } finally {
+                if (bitmap != null && !bitmap.isRecycled()) {
+                    bitmap.recycle();
+                }
+            }
+        });
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        executor.shutdownNow();
+        super.handleOnDestroy();
+    }
+
+    private static boolean isAllowedHttpUrl(String value) {
+        if (value == null) return false;
+        String lower = value.trim().toLowerCase(Locale.US);
+        return lower.startsWith("https://") || lower.startsWith("http://");
+    }
+
+    private static String sanitizeFilename(String input) {
+        String cleaned = input == null ? "" : input.replaceAll("[^a-zA-Z0-9._-]", "-");
+        if (cleaned.isEmpty()) {
+            cleaned = "vignify-wallpaper.jpg";
+        }
+        if (!cleaned.toLowerCase(Locale.US).matches(".*\\.(jpg|jpeg|png|webp|avif)$")) {
+            cleaned = cleaned + ".jpg";
+        }
+        return cleaned;
+    }
+
+    private static ImagePayload fetchImageBytes(String urlStr) throws IOException {
+        HttpURLConnection connection = null;
+        try {
+            URL url = new URL(urlStr);
+            connection = (HttpURLConnection) url.openConnection();
+            connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
+            connection.setReadTimeout(READ_TIMEOUT_MS);
+            connection.setInstanceFollowRedirects(true);
+            connection.connect();
+
+            int status = connection.getResponseCode();
+            if (status < 200 || status >= 300) {
+                throw new IOException("HTTP " + status);
+            }
+
+            String contentType = connection.getContentType();
+            String mimeType = (contentType != null && contentType.startsWith("image/"))
+                ? contentType.split(";")[0].trim()
+                : "image/jpeg";
+
+            try (InputStream input = connection.getInputStream();
+                 ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+                byte[] buffer = new byte[8192];
+                int total = 0;
+                int read;
+                while ((read = input.read(buffer)) != -1) {
+                    total += read;
+                    if (total > MAX_IMAGE_BYTES) {
+                        throw new IOException("Image exceeds 25 MB limit.");
+                    }
+                    output.write(buffer, 0, read);
+                }
+                return new ImagePayload(output.toByteArray(), mimeType);
+            }
+        } finally {
+            if (connection != null) {
+                connection.disconnect();
+            }
+        }
+    }
+
+    private static String saveToGallery(
+        Context context,
+        byte[] bytes,
+        String filename,
+        String mimeType
+    ) throws IOException {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ContentResolver resolver = context.getContentResolver();
+            ContentValues values = new ContentValues();
+            values.put(MediaStore.Images.Media.DISPLAY_NAME, filename);
+            values.put(MediaStore.Images.Media.MIME_TYPE, mimeType);
+            values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Vignify");
+            values.put(MediaStore.Images.Media.IS_PENDING, 1);
+
+            Uri uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+            if (uri == null) {
+                throw new IOException("Failed to create MediaStore entry.");
+            }
+
+            try (OutputStream out = resolver.openOutputStream(uri)) {
+                if (out == null) {
+                    throw new IOException("Failed to open output stream.");
+                }
+                out.write(bytes);
+            }
+
+            values.clear();
+            values.put(MediaStore.Images.Media.IS_PENDING, 0);
+            resolver.update(uri, values, null, null);
+            return "Pictures/Vignify/" + filename;
+        }
+
+        File picturesDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES);
+        File targetDir = new File(picturesDir, "Vignify");
+        if (!targetDir.exists() && !targetDir.mkdirs()) {
+            File appPictures = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES);
+            if (appPictures == null) {
+                throw new IOException("External storage unavailable.");
+            }
+            targetDir = new File(appPictures, "Vignify");
+            if (!targetDir.exists() && !targetDir.mkdirs()) {
+                throw new IOException("Unable to create destination directory.");
+            }
+        }
+
+        File outFile = new File(targetDir, filename);
+        try (FileOutputStream fos = new FileOutputStream(outFile)) {
+            fos.write(bytes);
+        }
+
+        MediaScannerConnection.scanFile(
+            context,
+            new String[] { outFile.getAbsolutePath() },
+            new String[] { mimeType },
+            null
+        );
+        return outFile.getAbsolutePath();
+    }
+
+    private static final class ImagePayload {
+        final byte[] bytes;
+        final String mimeType;
+
+        ImagePayload(byte[] bytes, String mimeType) {
+            this.bytes = bytes;
+            this.mimeType = mimeType;
+        }
+    }
+}

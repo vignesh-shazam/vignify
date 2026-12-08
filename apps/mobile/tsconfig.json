@@ -19,6 +19,6 @@
       "@vignify/shared/*": ["../../packages/shared/src/*"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "vite.config.ts"],
+  "include": ["src/**/*.ts", "src/**/*.tsx", "vite.config.mts"],
   "exclude": ["node_modules", "android", "capacitor-web"]
 }

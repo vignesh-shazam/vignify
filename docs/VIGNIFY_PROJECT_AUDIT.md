@@ -46,7 +46,7 @@ The project is **not end-to-end complete**. Only the wallpaper data model is rep
 
 | ID | Priority | Finding | Impact / recommended action |
 |---|---|---|---|
-| AUD-01 | P0 | `scripts/test-admin-login.js` contains a hard-coded credential-like fallback. | Do not run the script with defaults. Remove the fallback and use environment-only test credentials; rotate the credential if it was real or reused. The value is intentionally not reproduced in this report. |
+| AUD-01 | P0 | `scripts/test-admin-login.js` and `scripts/setup-admin.js` contained hard-coded account fallbacks. | Remediated 2026-12-08. Both scripts require explicit arguments and exit when those arguments are missing. The credential value is not recorded here. Rotate that password if the account is real, because it may remain in git history. |
 | AUD-02 | P1 | Admin authorization redirects to `/admin/login` and `/home`, but the Admin app exposes `/login` and has no `/home` route. | Anonymous/non-admin navigation can land on missing routes. Align redirects with actual Admin routes and an explicit forbidden page. |
 | AUD-03 | P1 | The inspected root and app directories contain only `.env.example` files; the local landing page reports Supabase as unconfigured. | Live authentication, gallery, storage, and moderation behavior cannot be validated until environment values are configured locally. Do not put credentials in docs or chat. |
 | AUD-04 | P1 | Admin moderation cards link to `/admin/wallpapers/[id]`, but no wallpaper detail route exists. | The Details action is a dead route and needs either a real detail page or a corrected destination. |
@@ -58,7 +58,7 @@ The project is **not end-to-end complete**. Only the wallpaper data model is rep
 | AUD-10 | P1 | The registered database model covers wallpapers only; no payment, subscription, favorites, download-history, notification, or category/content-type model was found. | Requirements depending on these models cannot be implemented end-to-end without approved schema and RLS design. |
 | AUD-11 | P2 | Supabase config enables seed loading from `./seed.sql`, but no seed file exists. Storage bucket provisioning is not present in the inspected migrations/config. | Verify local reset behavior and provision the required private `wallpapers` bucket through a versioned, reproducible process. |
 | AUD-12 | P2 | Admin registration diagnostics log the Supabase URL and publishable-key prefix. | The publishable key is intended for clients, but this diagnostic logging is unnecessary; remove it and keep logs free of credentials/config data. |
-| AUD-13 | P2 | `docs/WIKI.md` references `supabase/baseline-schema.sql` and `scripts/build/build.ps1`; those paths are absent. It also describes the nested `vignify/` tree as the original app, but that tree contains theme assets only. | Correct setup/build/rollback documentation to match the repository. The available Android automation is `scripts/android/sync-and-build.sh`. |
+| AUD-13 | P2 | Documentation previously referenced `supabase/baseline-schema.sql`, `scripts/build/build.ps1`, and `scripts/build/build-all.sh`, which are absent, and used a machine-specific checkout path. | Remediated 2026-12-08 in `docs/WIKI.md` and `README.md`. Android automation is `scripts/android/sync-and-build.sh`. Releases use version control and the deployment rollback procedure; this repository has no separate original-app copy. |
 | AUD-14 | P2 | Android Vite build emits CSS at-rule and large-chunk warnings; lint emits 13 warnings, including an unused prop and hook dependency warnings. | Track bundle splitting, CSS build pipeline, and lint cleanup before mobile release. |
 | AUD-15 | P2 | Root `npm run lint` and `npm run typecheck` fail in this Windows environment with Turbo `spawn UNKNOWN`, while direct app commands run. | Keep direct app commands as a temporary validation path and investigate the root Turbo/Windows process issue. |
 | AUD-16 | P2 | Terms and privacy routes are placeholders. Supabase redirect allow-list and actual local origins also need end-to-end verification. | Complete legal copy and verify email/reset redirect URLs before production. |
@@ -80,5 +80,5 @@ The project is **not end-to-end complete**. Only the wallpaper data model is rep
 
 ## Recommended next development phase
 
-Resolve the P0 credential hygiene finding, configure Supabase through local environment files, and verify the existing wallpaper workflow as anon, creator, and admin. Then complete the live public catalog and creator-to-moderation vertical slice before expanding to other content types or payments.
+The P0 credential fallback is removed from the admin scripts. Configure Supabase through a local web environment file, then verify the wallpaper workflow as a guest, a creator, and through the existing review API. Complete the live public catalog before expanding to other content types, Android, or the admin panel. Payments stay deferred.
 

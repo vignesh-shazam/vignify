@@ -73,7 +73,7 @@ function createScreenTexture(variant: "purple" | "orange") {
 
     context.fillStyle = "rgba(255,255,255,0.9)";
     context.font = "bold 26px Arial";
-    context.fillText("VIGNITI", 34, 62);
+    context.fillText("VIGNIFY", 34, 62);
 
     context.fillStyle = "rgba(255,255,255,0.72)";
     context.font = "20px Arial";
@@ -288,7 +288,7 @@ export default function ThreeDPhoneHero() {
         <div
             className="three-d-phone-hero"
             role="img"
-            aria-label="Interactive three-dimensional Vigniti smartphones"
+            aria-label="Interactive three-dimensional Vignify smartphones"
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
@@ -303,7 +303,7 @@ export default function ThreeDPhoneHero() {
                 gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
                 fallback={
                     <div className="three-d-phone-fallback">
-                        Vigniti
+                        Vignify
                     </div>
                 }
             >

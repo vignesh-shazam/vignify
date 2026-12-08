@@ -22,11 +22,13 @@ export default function AdminLoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
+    setInfo("");
     setBusy(true);
 
     try {
@@ -58,7 +60,7 @@ export default function AdminLoginForm() {
       // continues to be controlled by the existing Supabase client.
       void rememberMe;
 
-      router.replace("/admin");
+      router.replace("/");
       router.refresh();
     } catch {
       setError("Unable to sign in right now. Please try again.");
@@ -72,14 +74,14 @@ export default function AdminLoginForm() {
       <div className="admin-login-ambient admin-login-ambient-one" aria-hidden="true" />
       <div className="admin-login-ambient admin-login-ambient-two" aria-hidden="true" />
 
-      <section className="admin-login-layout" aria-label="Vigniti administrator sign in">
+      <section className="admin-login-layout" aria-label="Vignify administrator sign in">
         <aside className="admin-login-visual">
           <div className="admin-login-image" aria-hidden="true" />
           <div className="admin-login-image-shade" aria-hidden="true" />
           <div className="admin-login-visual-content">
-            <Link href="/" className="admin-login-visual-brand" aria-label="Vigniti home">
+            <Link href="/" className="admin-login-visual-brand" aria-label="Vignify home">
               <span className="admin-login-brand-mark">V</span>
-              <span>Vigniti</span>
+              <span>Vignify</span>
             </Link>
 
             <div className="admin-login-story">
@@ -93,7 +95,7 @@ export default function AdminLoginForm() {
                 for Every Screen
               </h2>
               <p className="admin-login-description">
-                Discover, create and share stunning wallpapers with the Vigniti community.
+                Discover, create and share stunning wallpapers with the Vignify community.
               </p>
             </div>
           </div>
@@ -102,8 +104,8 @@ export default function AdminLoginForm() {
             <div className="admin-login-avatar" aria-hidden="true">V</div>
             <div className="admin-login-owner-copy">
               <strong>Vignesh Durai</strong>
-              <span>Owner <span className="admin-login-owner-separator">ΓÇó</span> Vigniti</span>
-              <em>ΓÇ£Turning imagination into beautiful screens.ΓÇ¥</em>
+              <span>Owner <span className="admin-login-owner-separator">•</span> Vignify</span>
+              <em>“Turning imagination into beautiful screens.”</em>
             </div>
             <ChevronDown
               size={16}
@@ -116,17 +118,17 @@ export default function AdminLoginForm() {
 
         <section className="admin-login-content">
           <div className="admin-login-content-inner">
-            <Link href="/" className="admin-login-brand" aria-label="Vigniti home">
+            <Link href="/" className="admin-login-brand" aria-label="Vignify home">
               <span className="admin-login-brand-mark" aria-hidden="true">V</span>
               <span className="admin-login-brand-copy">
-                <strong>Vigniti</strong>
+                <strong>Vignify</strong>
                 <small>Admin Panel</small>
               </span>
             </Link>
 
             <header className="admin-login-heading">
               <h1>Sign in to Admin Panel</h1>
-              <p>Access your Vigniti admin dashboard</p>
+              <p>Access your Vignify admin dashboard</p>
             </header>
 
             <form className="admin-login-form" onSubmit={submit}>
@@ -189,10 +191,24 @@ export default function AdminLoginForm() {
                   <span>Remember me</span>
                 </label>
 
-                <Link href="/forgot-password" className="admin-login-forgot">
+                <button
+                  type="button"
+                  className="admin-login-forgot"
+                  onClick={() =>
+                    setInfo(
+                      "Admin password resets are managed in Supabase Authentication or via your platform owner."
+                    )
+                  }
+                >
                   Forgot password?
-                </Link>
+                </button>
               </div>
+
+              {info && (
+                <p className="text-xs leading-5 text-cyan-300" role="status">
+                  {info}
+                </p>
+              )}
 
               {error && (
                 <p className="admin-login-error" role="alert">
@@ -211,7 +227,7 @@ export default function AdminLoginForm() {
 
             <Link href="/" className="admin-login-back">
               <ArrowLeft size={16} strokeWidth={1.8} />
-              <span>Back to Vigniti</span>
+              <span>Back to Vignify</span>
             </Link>
 
             <p className="admin-login-security-note">
@@ -223,14 +239,8 @@ export default function AdminLoginForm() {
       </section>
 
       <footer className="admin-login-footer">
-        <span>┬⌐ {new Date().getFullYear()} Vignify. All rights reserved.</span>
-        <nav aria-label="Footer">
-          <Link href="/privacy">Privacy</Link>
-          <span aria-hidden="true">/</span>
-          <Link href="/terms">Terms</Link>
-          <span aria-hidden="true">/</span>
-          <Link href="/help">Help</Link>
-        </nav>
+        <span>© {new Date().getFullYear()} Vignify. All rights reserved.</span>
+        <span className="text-xs text-slate-400">Authorized administrators only</span>
       </footer>
     </main>
   );

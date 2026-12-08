@@ -41,10 +41,12 @@ export default function MobileAuth({
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  function changeScreen(next: MobileAuthScreen) {
+  function changeScreen(next: MobileAuthScreen, preserveMessage = false) {
     setScreen(next);
     setError("");
-    setMessage("");
+    if (!preserveMessage) {
+      setMessage("");
+    }
     onScreenChange(next);
   }
 
@@ -130,7 +132,7 @@ export default function MobileAuth({
           setMessage(
             "Your account was created. Check your email to confirm it, then sign in."
           );
-          changeScreen("login");
+          changeScreen("login", true);
         }
       }
     } catch (cause) {
@@ -174,7 +176,7 @@ export default function MobileAuth({
             </span>
           )}
 
-          <span className="vignify-auth-brand">VIGNITI</span>
+          <span className="vignify-auth-brand">VIGNIFY</span>
           <span className="vignify-auth-secure">
             <ShieldCheck size={14} /> SECURE
           </span>
@@ -390,8 +392,8 @@ export default function MobileAuth({
 
           <p className="vignify-auth-footer">
             {screen === "login"
-              ? "New to Vigniti? "
-              : "Already part of Vigniti? "}
+              ? "New to Vignify? "
+              : "Already part of Vignify? "}
             <button
               type="button"
               onClick={() =>

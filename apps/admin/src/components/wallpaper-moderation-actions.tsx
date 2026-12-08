@@ -198,7 +198,7 @@ export function WallpaperModerationActions({
 
                   <div>
                     <p className="text-sm font-bold tracking-wide text-white">
-                      Vigniti Moderation
+                      Vignify Moderation
                     </p>
                     <p className="mt-1 text-[10px] tracking-[0.16em] text-slate-500">
                       CONTENT REVIEW SYSTEM

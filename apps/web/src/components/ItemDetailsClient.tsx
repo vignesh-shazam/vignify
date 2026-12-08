@@ -52,7 +52,7 @@ function Brand() {
   return (
     <Link
       href="/"
-      aria-label="Vigniti home"
+      aria-label="Vignify home"
       className="inline-flex items-center gap-2.5"
     >
       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#B9F56B] text-lg font-black text-[#10160b] transition-transform duration-300 hover:rotate-[-8deg]">
@@ -312,7 +312,7 @@ export default function ItemDetailsClient({ item }: Props) {
               )}
 
               <p className="mt-4 text-[11px] leading-5 text-white/35">
-                Vigniti MVP preview. Downloads and checkout are demonstrations
+                Vignify MVP preview. Downloads and checkout are demonstrations
                 until the asset storage and payment services are connected.
               </p>
             </div>
@@ -391,7 +391,7 @@ export default function ItemDetailsClient({ item }: Props) {
         <div className="container-vignify flex flex-col gap-4 py-7 sm:flex-row sm:items-center sm:justify-between">
           <Brand />
           <p className="text-xs text-white/35">
-            © {new Date().getFullYear()} Vigniti
+            © {new Date().getFullYear()} Vignify
           </p>
         </div>
       </footer>

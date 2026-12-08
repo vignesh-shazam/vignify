@@ -2335,3 +2335,209 @@ img {
 .vignify-mobile-root .mobile-app[data-mobile-theme="custom"] .mobile-upload-content-cta {
   backdrop-filter: var(--mobile-backdrop, none);
 }
+
+/* Lazy 3D phone hero placeholder */
+.vignify-mobile-root .mobile-hero-phone-fallback {
+  width: 118px;
+  height: 176px;
+  border-radius: 22px;
+  background: radial-gradient(circle at 35% 30%, rgba(168, 85, 247, 0.35), rgba(15, 23, 42, 0.5));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+/* Wallpaper detail description & native action bar */
+.vignify-mobile-root .mobile-detail-description {
+  margin-top: 8px;
+  color: var(--mobile-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.vignify-mobile-root .mobile-detail-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.vignify-mobile-root .mobile-detail-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid var(--mobile-border);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vignify-mobile-root .mobile-detail-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.vignify-mobile-root .mobile-detail-btn-primary {
+  background: linear-gradient(135deg, #852bff 0%, #ed16e9 100%);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.vignify-mobile-root .mobile-detail-btn-secondary {
+  background: var(--mobile-surface);
+  color: var(--mobile-text);
+}
+
+.vignify-mobile-root .mobile-detail-btn-secondary.is-saved {
+  border-color: rgba(237, 22, 233, 0.5);
+  color: #f472b6;
+}
+
+.vignify-mobile-root .mobile-detail-wallpaper-apply {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--mobile-border);
+  background: var(--mobile-surface);
+}
+
+.vignify-mobile-root .mobile-detail-apply-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mobile-muted);
+  margin-bottom: 10px;
+}
+
+.vignify-mobile-root .mobile-detail-apply-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.vignify-mobile-root .mobile-detail-chip-btn {
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1px solid var(--mobile-border);
+  background: rgba(133, 43, 255, 0.14);
+  color: var(--mobile-text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vignify-mobile-root .mobile-detail-hint {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--mobile-muted);
+}
+
+.vignify-mobile-root .mobile-detail-status {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.vignify-mobile-root .mobile-detail-status.is-ok {
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+}
+
+.vignify-mobile-root .mobile-detail-status.is-error {
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+}
+
+.vignify-mobile-root .mobile-explore-chips {
+  margin-top: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.vignify-mobile-root .mobile-explore-grid {
+  margin-top: 10px;
+}
+
+/* Profile view */
+.vignify-mobile-root .mobile-profile-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--mobile-border);
+  background: var(--mobile-surface);
+}
+
+.vignify-mobile-root .mobile-profile-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #852bff 0%, #ed16e9 100%);
+  color: #ffffff;
+}
+
+.vignify-mobile-root .mobile-profile-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.vignify-mobile-root .mobile-profile-meta strong {
+  font-size: 15px;
+  color: var(--mobile-text);
+}
+
+.vignify-mobile-root .mobile-profile-meta span {
+  font-size: 12px;
+  color: var(--mobile-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vignify-mobile-root .mobile-profile-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.vignify-mobile-root .mobile-profile-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 8px;
+  border-radius: 14px;
+  border: 1px solid var(--mobile-border);
+  background: var(--mobile-surface);
+}
+
+.vignify-mobile-root .mobile-profile-stat strong {
+  font-size: 18px;
+  color: var(--mobile-text);
+}
+
+.vignify-mobile-root .mobile-profile-stat span {
+  font-size: 11px;
+  color: var(--mobile-muted);
+}
+
+.vignify-mobile-root .mobile-profile-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}

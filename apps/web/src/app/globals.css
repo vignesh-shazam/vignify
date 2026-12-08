@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  /* Vigniti Design Tokens - Dark Mode (Reference) */
+  /* Vignify Design Tokens - Dark Mode (Reference) */
   --vignify-bg: #030817;
   --vignify-surface: #071329;
   --vignify-surface-raised: #0b1831;
@@ -11,6 +11,8 @@
   --vignify-magenta: #f000e8;
   --vignify-cyan: #00d9ff;
   --vignify-blue: #176dff;
+  --lime: #a855f7;
+  --cyan: var(--vignify-cyan);
 
   --vignify-text: #ffffff;
   --vignify-text-secondary: #c2cde6;
@@ -55,6 +57,8 @@
   --vignify-magenta: #f000e8;
   --vignify-cyan: #00d9ff;
   --vignify-blue: #176dff;
+  --lime: #4c8c00;
+  --cyan: var(--vignify-cyan);
 
   --vignify-text: #030817;
   --vignify-text-secondary: #4a5568;
@@ -94,6 +98,8 @@
   --vignify-magenta: #ec4899;
   --vignify-cyan: #22d3ee;
   --vignify-blue: #3b82f6;
+  --lime: #b9f56b;
+  --cyan: var(--vignify-cyan);
 
   --vignify-text: #ffffff;
   --vignify-text-secondary: rgba(255, 255, 255, 0.8);
@@ -175,12 +181,12 @@ button:disabled {
 }
 
 ::selection {
-  color: #10160b;
-  background: var(--lime);
+  color: #ffffff;
+  background: var(--vignify-purple);
 }
 
 :focus-visible {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--vignify-cyan);
   outline-offset: 3px;
 }
 
@@ -202,24 +208,24 @@ select {
 }
 
 .text-gradient {
-  background: linear-gradient(100deg, var(--lime), var(--cyan));
+  background: linear-gradient(100deg, #f378e1 0%, #a855f7 52%, #00d9ff 100%);
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
 }
 
 .surface-card {
-  border: 1px solid var(--border);
+  border: 1px solid rgba(99, 102, 241, 0.25);
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.025);
-  backdrop-filter: blur(16px);
+  background: rgba(7, 19, 41, 0.72);
+  backdrop-filter: blur(18px);
 }
 
 .muted {
   color: var(--muted);
 }
 
-/* Shared Vigniti interactive button and link animation */
+/* Shared Vignify interactive button and link animation */
 
 .vignify-interactive {
   position: relative;
@@ -228,30 +234,30 @@ select {
   justify-content: center;
   gap: 0.5rem;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 0.75rem;
-  background: rgba(255, 255, 255, 0.03);
-  padding: 0.7rem 1rem;
-  color: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(129, 140, 248, 0.28);
+  border-radius: 999px;
+  background: rgba(12, 22, 52, 0.75);
+  padding: 0.68rem 1.2rem;
+  color: rgba(226, 232, 255, 0.88);
   font-size: 0.875rem;
   line-height: 1.25rem;
   font-weight: 500;
   text-align: center;
   transition:
-    transform 300ms ease-out,
-    border-color 300ms ease-out,
-    background-color 300ms ease-out,
-    color 300ms ease-out,
-    box-shadow 300ms ease-out;
+    transform 260ms ease-out,
+    border-color 260ms ease-out,
+    background-color 260ms ease-out,
+    color 260ms ease-out,
+    box-shadow 260ms ease-out;
   -webkit-tap-highlight-color: transparent;
 }
 
 .vignify-interactive:hover:not(:disabled) {
   transform: translateY(-2px);
-  border-color: rgba(185, 245, 107, 0.7);
-  background: rgba(185, 245, 107, 0.1);
-  color: var(--lime);
-  box-shadow: 0 0 20px rgba(185, 245, 107, 0.12);
+  border-color: rgba(168, 85, 247, 0.7);
+  background: rgba(139, 44, 255, 0.16);
+  color: #ffffff;
+  box-shadow: 0 0 22px rgba(139, 44, 255, 0.24);
 }
 
 .vignify-interactive:active:not(:disabled) {
@@ -259,7 +265,7 @@ select {
 }
 
 .vignify-interactive:focus-visible {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--vignify-cyan);
   outline-offset: 3px;
 }
 
@@ -281,25 +287,26 @@ select {
 /* Primary CTA */
 
 .vignify-button-primary {
-  border-color: var(--lime);
-  background: var(--lime);
-  color: #10160b;
+  border-color: rgba(237, 22, 233, 0.45);
+  background: linear-gradient(110deg, #852bff, #ed16e9);
+  color: #ffffff;
   font-weight: 700;
+  box-shadow: 0 0 24px rgba(139, 44, 255, 0.35);
 }
 
 .vignify-button-primary:hover:not(:disabled) {
-  border-color: #caff87;
-  background: #caff87;
-  color: #10160b;
-  box-shadow: 0 0 24px rgba(185, 245, 107, 0.2);
+  border-color: rgba(244, 114, 182, 0.75);
+  background: linear-gradient(110deg, #9333ea, #f000e8);
+  color: #ffffff;
+  box-shadow: 0 0 28px rgba(237, 22, 233, 0.42);
 }
 
 /* Subtle ghost action */
 
 .vignify-button-ghost {
-  border-color: rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.025);
-  color: rgba(255, 255, 255, 0.72);
+  border-color: rgba(129, 140, 248, 0.22);
+  background: rgba(12, 22, 52, 0.5);
+  color: rgba(226, 232, 255, 0.78);
 }
 
 /* Small filter and category chips */
@@ -309,11 +316,11 @@ select {
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(129, 140, 248, 0.25);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.025);
-  padding: 0.55rem 0.9rem;
-  color: rgba(255, 255, 255, 0.65);
+  background: rgba(12, 22, 52, 0.65);
+  padding: 0.5rem 0.95rem;
+  color: rgba(203, 213, 225, 0.8);
   font-size: 0.8125rem;
   transition:
     transform 220ms ease,
@@ -324,24 +331,24 @@ select {
 
 .vignify-chip:hover {
   transform: translateY(-1px);
-  border-color: rgba(185, 245, 107, 0.45);
-  background: rgba(185, 245, 107, 0.07);
-  color: var(--lime);
+  border-color: rgba(168, 85, 247, 0.65);
+  background: rgba(139, 44, 255, 0.16);
+  color: #ffffff;
 }
 
 .vignify-chip-active {
-  border-color: rgba(185, 245, 107, 0.6);
-  background: rgba(185, 245, 107, 0.12);
-  color: var(--lime);
+  border-color: rgba(237, 22, 233, 0.55);
+  background: linear-gradient(110deg, rgba(133, 43, 255, 0.85), rgba(237, 22, 233, 0.85));
+  color: #ffffff;
 }
 
 /* Cards */
 
 .vignify-card {
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(99, 102, 241, 0.22);
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.025);
+  background: rgba(7, 19, 41, 0.78);
   transition:
     transform 300ms ease,
     border-color 300ms ease,
@@ -351,9 +358,9 @@ select {
 
 .vignify-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(185, 245, 107, 0.3);
-  background: rgba(255, 255, 255, 0.04);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+  border-color: rgba(168, 85, 247, 0.55);
+  background: rgba(11, 24, 49, 0.92);
+  box-shadow: 0 16px 40px rgba(139, 44, 255, 0.16);
 }
 
 /* Form controls */
@@ -441,7 +448,7 @@ select {
   }
 }
 
-/* Vigniti authentication experience */
+/* Vignify authentication experience */
 
 .v-auth {
   isolation: isolate;
@@ -4779,4 +4786,868 @@ select {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Interactive Landing Showcase Grid & Animations */
+.vignify-showcase-root {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.vignify-download-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(133, 43, 255, 0.96), rgba(237, 22, 233, 0.96));
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 14px 36px rgba(133, 43, 255, 0.45);
+  animation: vignify-toast-in 0.25s ease-out;
+}
+
+@keyframes vignify-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.vignify-subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.vignify-subhead-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(237, 22, 233, 0.4);
+  background: rgba(133, 43, 255, 0.16);
+  color: #f5d0fe;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.vignify-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.vignify-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(13, 19, 43, 0.72);
+  color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.vignify-filter-pill:hover {
+  border-color: rgba(0, 217, 255, 0.55);
+  color: #ffffff;
+}
+
+.vignify-filter-pill:active {
+  transform: scale(0.95);
+}
+
+.vignify-filter-pill.is-active {
+  border-color: transparent;
+  background: linear-gradient(135deg, #852bff 0%, #ed16e9 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 20px rgba(133, 43, 255, 0.35);
+}
+
+.vignify-trending-scroll {
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  padding-bottom: 8px;
+  scrollbar-width: none;
+}
+
+.vignify-trending-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.vignify-trending-track {
+  display: flex;
+  gap: 10px;
+  width: max-content;
+  animation: vignify-trending-marquee 38s linear infinite;
+}
+
+.vignify-trending-scroll:hover .vignify-trending-track,
+.vignify-trending-scroll:active .vignify-trending-track {
+  animation-play-state: paused;
+}
+
+@keyframes vignify-trending-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.vignify-trending-scroll .vignify-showcase-card.is-trending-only {
+  flex: 0 0 112px;
+  text-decoration: none;
+}
+
+.vignify-trending-scroll .vignify-showcase-card.is-trending-only .vignify-showcase-body {
+  padding: 6px 8px 8px;
+}
+
+.vignify-trending-scroll .vignify-showcase-card.is-trending-only .vignify-showcase-title {
+  font-size: 11px;
+}
+
+.vignify-trending-scroll .vignify-showcase-card.is-trending-only .vignify-creator-pill {
+  top: 5px;
+  left: 5px;
+  padding: 2px 6px;
+  font-size: 9px;
+}
+
+.vignify-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 1200px) {
+  .vignify-showcase-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .vignify-showcase-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .landing-header__actions .theme-switcher {
+    display: inline-flex !important;
+  }
+
+  .vignify-trending-scroll .vignify-showcase-card.is-trending-only {
+    flex: 0 0 96px;
+  }
+
+  .vignify-filter-pills {
+    gap: 6px;
+  }
+
+  .vignify-filter-pill {
+    padding: 5px 10px;
+    font-size: 11px;
+    gap: 5px;
+  }
+
+  .vignify-showcase-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .vignify-showcase-body {
+    padding: 9px 9px 10px;
+    gap: 8px;
+  }
+
+  .vignify-showcase-title {
+    font-size: 12.5px;
+  }
+
+  .vignify-showcase-actions {
+    gap: 4px;
+  }
+
+  .vignify-action-btn {
+    padding: 4px 6px;
+    font-size: 10.5px;
+    gap: 3px;
+  }
+
+  .vignify-download-btn {
+    padding: 4px 7px;
+    font-size: 10.5px;
+    gap: 3px;
+  }
+}
+
+.vignify-showcase-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  border: 1px solid rgba(129, 140, 248, 0.22);
+  background: rgba(11, 18, 42, 0.86);
+  overflow: visible;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.vignify-showcase-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(0, 217, 255, 0.52);
+  box-shadow: 0 18px 38px rgba(11, 18, 42, 0.65), 0 0 24px rgba(133, 43, 255, 0.22);
+}
+
+.vignify-showcase-media {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 19px 19px 0 0;
+  background: #070c1e;
+}
+
+/* Diagonal flash/shimmer sweep on hover */
+.vignify-showcase-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.18) 48%,
+    rgba(0, 217, 255, 0.14) 54%,
+    transparent 75%
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.vignify-showcase-card:hover .vignify-showcase-media::after {
+  animation: vignify-flash-sweep 0.85s ease forwards;
+}
+
+@keyframes vignify-flash-sweep {
+  to {
+    transform: translateX(130%);
+  }
+}
+
+.vignify-showcase-img {
+  object-fit: cover;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vignify-showcase-card:hover .vignify-showcase-img {
+  transform: scale(1.06);
+}
+
+.vignify-creator-pill {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(3, 8, 23, 0.72);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.vignify-creator-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #00d9ff, #ed16e9);
+}
+
+.vignify-price-pill {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.vignify-price-pill.is-free {
+  background: rgba(16, 185, 129, 0.85);
+  color: #ffffff;
+}
+
+.vignify-price-pill.is-paid {
+  background: linear-gradient(135deg, #f59e0b 0%, #ed16e9 100%);
+  color: #ffffff;
+}
+
+.vignify-showcase-title-btn {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+  color: #f8fafc;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.vignify-detail-modal {
+  width: 100%;
+  max-width: 480px;
+  max-height: 88vh;
+  overflow-y: auto;
+  border-radius: 20px;
+  border: 1px solid rgba(129, 140, 248, 0.3);
+  background: #0b122a;
+  padding: 18px;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+}
+
+.vignify-detail-preview-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  background: #070c1e;
+}
+
+.vignify-detail-desc {
+  margin: 0 0 14px;
+  color: #cbd5e1;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.vignify-inline-creator-btn {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #67e8f9;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.vignify-purchase-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 42px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #852bff 0%, #ed16e9 100%);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vignify-purchase-btn.is-paid {
+  background: linear-gradient(135deg, #f59e0b 0%, #ed16e9 100%);
+}
+
+.vignify-detail-comments {
+  margin-top: 16px;
+}
+
+.vignify-creator-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Landing Hero Stats, 7-Category Strip & Featured Collections */
+.vignify-hero-stat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vignify-hero-strip {
+  padding: 10px 0 28px;
+}
+
+.vignify-hero-strip__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 1120px) {
+  .vignify-hero-strip__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .vignify-hero-strip__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+.vignify-strip-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 16px 10px;
+  border-radius: 16px;
+  border: 1px solid rgba(129, 140, 248, 0.22);
+  background: linear-gradient(180deg, rgba(19, 25, 58, 0.85), rgba(10, 14, 34, 0.9));
+  text-decoration: none;
+  overflow: hidden;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.vignify-strip-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(0, 217, 255, 0.55);
+  box-shadow: 0 14px 28px rgba(133, 43, 255, 0.24);
+}
+
+.vignify-strip-card:active {
+  transform: scale(0.96);
+}
+
+.vignify-strip-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: rgba(133, 43, 255, 0.2);
+  color: #67e8f9;
+}
+
+.vignify-strip-card strong {
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.vignify-strip-card small {
+  margin-top: 2px;
+  color: #94a3b8;
+  font-size: 10.5px;
+}
+
+.vignify-featured-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 1024px) {
+  .vignify-featured-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .vignify-featured-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+.vignify-featured-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  border: 1px solid rgba(129, 140, 248, 0.22);
+  background: rgba(11, 18, 42, 0.88);
+  overflow: hidden;
+  text-decoration: none;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.vignify-featured-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(237, 22, 233, 0.55);
+  box-shadow: 0 16px 32px rgba(133, 43, 255, 0.25);
+}
+
+.vignify-featured-card:active {
+  transform: scale(0.97);
+}
+
+.vignify-featured-card__media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+
+.vignify-featured-card__info {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vignify-featured-card__info strong {
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.vignify-featured-card__info small {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+/* Light & Glass theme overrides for Explore + Landing */
+[data-theme="light"] .landing-page h1,
+[data-theme="light"] .landing-page h2 {
+  color: #0f172a;
+}
+
+[data-theme="light"] .landing-page .bg-gradient-to-r h2,
+[data-theme="light"] .landing-page .bg-gradient-to-b h2,
+[data-theme="light"] .landing-page .landing-promo__card h2 {
+  color: #ffffff;
+}
+
+[data-theme="light"] .landing-page p {
+  color: #475569;
+}
+
+[data-theme="light"] .landing-page .bg-gradient-to-r p,
+[data-theme="light"] .landing-page .bg-gradient-to-b p,
+[data-theme="light"] .landing-page .landing-promo__card p {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+[data-theme="glassy"] .landing-page {
+  background: radial-gradient(circle at 20% 10%, rgba(133, 43, 255, 0.28), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(0, 217, 255, 0.2), transparent 45%),
+    #060b1e;
+}
+
+[data-theme="glassy"] .vignify-showcase-card,
+[data-theme="glassy"] .vignify-strip-card,
+[data-theme="glassy"] .vignify-featured-card {
+  background: rgba(18, 25, 58, 0.55);
+  backdrop-filter: blur(18px);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.vignify-audio-preview-btn {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 217, 255, 0.55);
+  background: rgba(3, 8, 23, 0.82);
+  color: #67e8f9;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vignify-showcase-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 14px;
+}
+
+.vignify-showcase-title {
+  color: #f8fafc;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vignify-showcase-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.vignify-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(15, 23, 42, 0.7);
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.vignify-action-btn:active {
+  transform: scale(0.92);
+}
+
+.vignify-action-btn.is-liked {
+  border-color: rgba(237, 22, 233, 0.55);
+  color: #f472b6;
+}
+
+.vignify-action-btn.is-popping {
+  animation: vignify-heart-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes vignify-heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.24);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.vignify-download-wrap {
+  position: relative;
+}
+
+.vignify-download-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 0;
+  background: linear-gradient(135deg, #852bff 0%, #ed16e9 100%);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.2s ease;
+}
+
+.vignify-download-btn:hover {
+  filter: brightness(1.08);
+}
+
+.vignify-download-btn:active {
+  transform: scale(0.94);
+}
+
+.vignify-size-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 30;
+  width: 196px;
+  padding: 8px;
+  border-radius: 14px;
+  border: 1px solid rgba(129, 140, 248, 0.35);
+  background: rgba(7, 12, 30, 0.96);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+}
+
+.vignify-size-menu-title {
+  margin: 2px 6px 6px;
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.vignify-size-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #f1f5f9;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.vignify-size-option:hover {
+  background: rgba(133, 43, 255, 0.22);
+}
+
+.vignify-size-option small {
+  color: #67e8f9;
+  font-size: 11px;
+}
+
+/* Quick Comment Modal */
+.vignify-comment-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(3, 8, 23, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.vignify-comment-modal {
+  width: 100%;
+  max-width: 420px;
+  border-radius: 20px;
+  border: 1px solid rgba(129, 140, 248, 0.3);
+  background: #0b122a;
+  padding: 18px;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+}
+
+.vignify-comment-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.vignify-comment-header strong {
+  display: block;
+  color: #ffffff;
+  font-size: 15px;
+}
+
+.vignify-comment-header small {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.vignify-comment-header button {
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.vignify-comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 240px;
+  overflow-y: auto;
+  margin-bottom: 14px;
+}
+
+.vignify-comment-row {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.vignify-comment-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.vignify-comment-meta strong {
+  color: #67e8f9;
+  font-size: 12px;
+}
+
+.vignify-comment-meta span {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.vignify-comment-row p {
+  margin: 0;
+  color: #e2e8f0;
+  font-size: 13px;
+}
+
+.vignify-comment-form {
+  display: flex;
+  gap: 8px;
+}
+
+.vignify-comment-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.9);
+  color: #ffffff;
+  font-size: 13px;
+}
+
+.vignify-comment-form button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #852bff 0%, #ed16e9 100%);
+  color: #ffffff;
+  cursor: pointer;
 }

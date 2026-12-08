@@ -16,6 +16,12 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import {
+  WALLPAPER_DESCRIPTION_MAX_LENGTH,
+  WALLPAPER_TEXT_PATTERN,
+  WALLPAPER_TITLE_MAX_LENGTH,
+} from "@vignify/shared";
+import { uploadWallpaperToSupabase } from "@/lib/wallpapers";
 import "./UploadContentFlow.css";
 
 export type UploadCategory = "Wallpaper" | "Theme" | "Icons" | "Ringtone";
@@ -75,9 +81,10 @@ const categories: {
 ];
 
 const SUGGESTED_TAGS = ["Nature", "Dark", "Minimal", "Abstract", "4K"];
-const MAX_FILE_SIZE = 25 * 1024 * 1024;
-const MAX_TITLE_LENGTH = 20;
-const MAX_DESCRIPTION_LENGTH = 100;
+const MAX_WALLPAPER_FILE_SIZE = 10 * 1024 * 1024;
+const MAX_PACK_FILE_SIZE = 25 * 1024 * 1024;
+const MAX_TITLE_LENGTH = WALLPAPER_TITLE_MAX_LENGTH;
+const MAX_DESCRIPTION_LENGTH = WALLPAPER_DESCRIPTION_MAX_LENGTH;
 const MAX_TAGS = 10;
 
 export default function UploadContentFlow({
@@ -92,6 +99,7 @@ export default function UploadContentFlow({
   const [tags, setTags] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [dragActive, setDragActive] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const selectedCategory = categories.find((c) => c.name === category);
 
@@ -132,7 +140,16 @@ export default function UploadContentFlow({
 
   function handleFile(nextFile?: File) {
     if (!nextFile || !selectedCategory) return;
-    if (nextFile.size > MAX_FILE_SIZE) { setError("Choose a file smaller than 25 MB."); return; }
+    const maxLimit =
+      selectedCategory.name === "Wallpaper"
+        ? MAX_WALLPAPER_FILE_SIZE
+        : MAX_PACK_FILE_SIZE;
+    if (nextFile.size > maxLimit) {
+      setError(
+        `Choose a file smaller than ${selectedCategory.name === "Wallpaper" ? "10 MB" : "25 MB"}.`,
+      );
+      return;
+    }
     if (selectedCategory.name === "Wallpaper" && !nextFile.type.startsWith("image/")) { setError("Please select an image file."); return; }
     if (selectedCategory.name === "Ringtone" && !nextFile.type.startsWith("audio/")) { setError("Please select an audio file."); return; }
     if ((selectedCategory.name === "Theme" || selectedCategory.name === "Icons") &&
@@ -143,24 +160,69 @@ export default function UploadContentFlow({
     setError("");
   }
 
+  const cleanTitle = title.trim();
+  const cleanDescription = description.trim();
+  const textValid =
+    WALLPAPER_TEXT_PATTERN.test(cleanTitle) &&
+    WALLPAPER_TEXT_PATTERN.test(cleanDescription);
+
   const canSubmit =
     !!category && !!file &&
-    title.trim().length > 0 && title.trim().length <= MAX_TITLE_LENGTH &&
-    description.trim().length > 0 && description.trim().length <= MAX_DESCRIPTION_LENGTH &&
+    cleanTitle.length > 0 && cleanTitle.length <= MAX_TITLE_LENGTH &&
+    cleanDescription.length > 0 && cleanDescription.length <= MAX_DESCRIPTION_LENGTH &&
+    textValid &&
     tags.length > 0 && tags.length <= MAX_TAGS;
 
-  function submitUpload(event: React.FormEvent<HTMLFormElement>) {
+  async function submitUpload(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting) return;
     setError("");
+    if (!textValid) {
+      setError("Use letters, numbers, spaces, and special characters only.");
+      return;
+    }
     if (!canSubmit || !category || !file) {
       setError("Complete every field and add at least one tag.");
       return;
     }
+
+    if (category === "Wallpaper") {
+      setSubmitting(true);
+      try {
+        const uploaded = await uploadWallpaperToSupabase({
+          file,
+          title: cleanTitle,
+          description: cleanDescription,
+          tags,
+        });
+        onSubmitted({
+          id: uploaded.id,
+          category,
+          title: cleanTitle,
+          description: cleanDescription,
+          tags,
+          fileName: file.name,
+          fileType: file.type || "image/jpeg",
+          previewUrl: uploaded.previewUrl || previewUrl,
+          createdAt: new Date().toISOString(),
+        });
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Failed to upload wallpaper to cloud storage.",
+        );
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
     onSubmitted({
       id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       category,
-      title: title.trim(),
-      description: description.trim(),
+      title: cleanTitle,
+      description: cleanDescription,
       tags,
       fileName: file.name,
       fileType: file.type || "application/octet-stream",
@@ -360,14 +422,16 @@ export default function UploadContentFlow({
           <button
             type="submit"
             className="uc-submit"
-            disabled={!canSubmit}
+            disabled={!canSubmit || submitting}
           >
             <Upload size={17} />
-            Submit
+            {submitting ? "Uploading..." : "Submit"}
           </button>
 
           <p className="uc-disclaimer">
-            This prepares a local preview. Cloud publishing connects when storage is enabled.
+            {category === "Wallpaper"
+              ? "Wallpapers upload to your Vignify cloud library for moderation."
+              : "Themes, icons, and ringtones stay saved locally on your device."}
           </p>
         </form>
       )}

@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "vite --config vite.config.ts",
-    "build": "vite build --config vite.config.ts",
-    "preview": "vite preview --config vite.config.ts",
+    "dev": "vite --config vite.config.mts",
+    "build": "vite build --config vite.config.mts",
+    "preview": "vite preview --config vite.config.mts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
     "android:sync": "npx cap sync android",

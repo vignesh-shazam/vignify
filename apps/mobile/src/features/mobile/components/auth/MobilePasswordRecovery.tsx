@@ -127,7 +127,7 @@ export default function MobilePasswordRecovery({
           >
             <ArrowLeft size={19} />
           </button>
-          <span>VIGNITI</span>
+          <span>VIGNIFY</span>
           <ShieldCheck size={18} className="vignify-recovery-shield" />
         </header>
 
@@ -182,7 +182,7 @@ export default function MobilePasswordRecovery({
 
           <p className="vignify-recovery-description">
             {isReset
-              ? "Create a strong password to protect your Vigniti account."
+              ? "Create a strong password to protect your Vignify account."
               : "It happens. Enter your email and we'll send you instructions to get back in."}
           </p>
 

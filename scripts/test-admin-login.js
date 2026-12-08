@@ -8,9 +8,15 @@
 const { createClient } = require('@supabase/supabase-js');
 
 async function testLogin() {
-  const email = process.argv[2] || 'vigneshazam2@gmail.com';
-  const password = process.argv[3] || 'Vignesh@123';
-  
+  const email = process.argv[2];
+  const password = process.argv[3];
+
+  if (!email || !password) {
+    console.error('Usage: node scripts/test-admin-login.js <email> <password>');
+    console.error('Pass the account email and password as arguments. This script has no default credentials.');
+    process.exit(1);
+  }
+
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
