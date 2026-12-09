@@ -41,21 +41,21 @@ const HERO_CATEGORIES = [
   {
     name: "Wallpapers",
     sub: "Stunning 4K & HD",
-    href: "/explore/wallpapers",
+    href: "/wallpapers",
     Icon: Zap,
     iconTone: "v-strip-icon--purple",
   },
   {
     name: "Themes",
     sub: "Complete UI themes",
-    href: "/explore/themes",
+    href: "/themes",
     Icon: Layers,
     iconTone: "v-strip-icon--magenta",
   },
   {
     name: "Icons",
     sub: "Unique icon packs",
-    href: "/explore/icon-packs",
+    href: "/icons",
     Icon: BracketGridIcon,
     iconTone: "v-strip-icon--indigo",
   },
@@ -93,7 +93,7 @@ const FEATURED_COLLECTIONS = [
   {
     name: "Nature Vibes",
     count: "120+ items",
-    href: "/explore/wallpapers",
+    href: "/wallpapers",
     image: "/images/landing/sunset-peaks.jpg",
   },
   {
@@ -105,13 +105,13 @@ const FEATURED_COLLECTIONS = [
   {
     name: "Minimal Icons",
     count: "300+ items",
-    href: "/explore/icon-packs",
+    href: "/icons",
     artworkKind: "minimal-icons-collection" as const,
   },
   {
     name: "HyperOS Style",
     count: "90+ items",
-    href: "/explore/themes",
+    href: "/themes",
     image: "/images/landing/hyperos-theme.jpg",
   },
   {

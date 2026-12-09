@@ -6,6 +6,9 @@ export type PublicWallpaper = {
   title: string;
   description: string;
   creator_id: string;
+  creator_username?: string | null;
+  creator_display_name?: string | null;
+  creator_verified?: boolean;
   created_at: string;
   style: ContentStyle | null;
   resolution: string | null;
@@ -83,6 +86,40 @@ function decodeCursor(cursor: string): { createdAt: string; id: string } | null 
     return { createdAt, id };
   } catch {
     return null;
+  }
+}
+
+async function attachCreatorProfiles(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  items: PublicWallpaper[],
+): Promise<PublicWallpaper[]> {
+  if (items.length === 0) return items;
+
+  const creatorIds = Array.from(new Set(items.map((item) => item.creator_id).filter(Boolean)));
+  if (creatorIds.length === 0) return items;
+
+  try {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("id,username,display_name,is_verified_creator")
+      .in("id", creatorIds);
+
+    if (error || !data) return items;
+
+    const map = new Map(
+      data.map((profile) => [profile.id, profile] as const),
+    );
+    return items.map((item) => {
+      const profile = map.get(item.creator_id);
+      return {
+        ...item,
+        creator_username: profile?.username ?? null,
+        creator_display_name: profile?.display_name || null,
+        creator_verified: Boolean(profile?.is_verified_creator),
+      };
+    });
+  } catch {
+    return items;
   }
 }
 
@@ -211,10 +248,9 @@ export async function getPublishedWallpapers(
     const hasMore = fallbackRows.length > limit;
     const sliced = hasMore ? fallbackRows.slice(0, limit) : fallbackRows;
     const total = fallback.count ?? sliced.length;
-
-    return {
-      status: "ready",
-      wallpapers: sliced.map((row) => ({
+    const enrichedFallback = await attachCreatorProfiles(
+      supabase,
+      sliced.map((row) => ({
         ...row,
         description: row.description ?? "",
         style: null,
@@ -225,6 +261,11 @@ export async function getPublishedWallpapers(
         views_count: 0,
         likes_count: 0,
       })),
+    );
+
+    return {
+      status: "ready",
+      wallpapers: enrichedFallback,
       hasMore,
       nextCursor: null,
       total,
@@ -248,7 +289,8 @@ export async function getPublishedWallpapers(
 
   const rows = data ?? [];
   const hasMore = rows.length > limit;
-  const wallpapers = hasMore ? rows.slice(0, limit) : rows;
+  const slicedRows = hasMore ? rows.slice(0, limit) : rows;
+  const wallpapers = await attachCreatorProfiles(supabase, slicedRows);
   const lastItem = wallpapers[wallpapers.length - 1];
   const nextCursor =
     hasMore && lastItem ? encodeCursor(lastItem.created_at, lastItem.id) : null;

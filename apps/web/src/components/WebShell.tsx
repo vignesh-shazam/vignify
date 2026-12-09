@@ -32,9 +32,9 @@ const navLinks: {
   label: string;
   href: string;
 }[] = [
-  { key: "wallpapers", label: "Wallpapers", href: "/explore/wallpapers" },
-  { key: "themes", label: "Themes", href: "/explore/themes" },
-  { key: "icon-packs", label: "Icons", href: "/explore/icon-packs" },
+  { key: "wallpapers", label: "Wallpapers", href: "/wallpapers" },
+  { key: "themes", label: "Themes", href: "/themes" },
+  { key: "icon-packs", label: "Icons", href: "/icons" },
   { key: "ringtones", label: "Ringtones", href: "/explore/ringtones" },
   { key: "widgets", label: "Widgets", href: "/explore/widgets" },
   { key: "creators", label: "Creators", href: "/creator" },
