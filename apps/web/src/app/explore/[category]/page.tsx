@@ -1,242 +1,193 @@
-
-import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import {
-    getPublishedWallpapers,
-    type PublicWallpaperResult,
-} from "@/lib/public-wallpapers";
-import { WebFooter, WebHeader } from "@/components/WebShell";
+import { ArrowLeft, ChevronRight, Sparkles, Wallpaper } from "lucide-react";
+import { getOptionalExploreViewer } from "@/lib/explore-viewer";
+import { ExploreSidebar, ExploreTopBar } from "../explore-client";
+import "../explore.css";
 
 const categoryMap = {
-    wallpapers: {
-        name: "Wallpapers",
-        description: "Discover wallpapers that make your Android home screen feel like yours.",
-    },
-    "icon-packs": {
-        name: "Icon Packs",
-        description: "Give every app a consistent look with carefully curated icon packs.",
-    },
-    themes: {
-        name: "Themes",
-        description: "Find a complete visual style for your Android device.",
-    },
-    ringtones: {
-        name: "Ringtones",
-        description: "Discover custom ringtones, notification chimes, and alert sounds.",
-    },
-    widgets: {
-        name: "Widgets",
-        description: "Make your home screen useful, personal, and beautiful.",
-    },
-    "live-wallpapers": {
-        name: "Live Wallpapers",
-        description: "Explore smooth animated backgrounds crafted for modern Android screens.",
-    },
-    setups: {
-        name: "Setups",
-        description: "Explore complete Android customization inspiration.",
-    },
+  wallpapers: {
+    name: "Wallpapers",
+    navLabel: "Wallpapers",
+    description:
+      "Discover stunning wallpapers in 4K, HD and more for your Android device.",
+  },
+  themes: {
+    name: "Themes",
+    navLabel: "Themes",
+    description:
+      "Give your Android a brand new look with beautiful, custom themes.",
+  },
+  "icon-packs": {
+    name: "Icons",
+    navLabel: "Icons",
+    description:
+      "Explore crafted adaptive and minimal icon packs from independent Android creators.",
+  },
+  icons: {
+    name: "Icons",
+    navLabel: "Icons",
+    description:
+      "Explore crafted adaptive and minimal icon packs from independent Android creators.",
+  },
+  ringtones: {
+    name: "Ringtones",
+    navLabel: "Ringtones",
+    description:
+      "Crisp ambient chimes, synth loops, and signature ringtones for notifications and calls.",
+  },
+  widgets: {
+    name: "Widgets",
+    navLabel: "Widgets",
+    description:
+      "Useful, stylish clock, weather, and telemetry widgets for KWGT and modern launchers.",
+  },
+  "live-wallpapers": {
+    name: "Live Wallpapers",
+    navLabel: "Live Wallpapers",
+    description:
+      "Fluid motion loops and AMOLED-tuned animated backdrops for Android devices.",
+  },
+  setups: {
+    name: "Controls & Setups",
+    navLabel: "Controls",
+    description:
+      "Quick-settings controls and complete curated home screen setups ready to apply.",
+  },
+  controls: {
+    name: "Controls & Setups",
+    navLabel: "Controls",
+    description:
+      "Quick-settings controls and complete curated home screen setups ready to apply.",
+  },
 } as const;
 
 type CategorySlug = keyof typeof categoryMap;
 
+function getCategory(category: string) {
+  if (category in categoryMap) {
+    return categoryMap[category as CategorySlug];
+  }
+  return null;
+}
+
 type CategoryPageProps = {
-    params: Promise<{ category: string }>;
-    searchParams: Promise<{ page?: string | string[] }>;
+  params: Promise<{ category: string }>;
+  searchParams: Promise<{ page?: string | string[] }>;
 };
 
-function WallpaperResults({
-    result,
-    categorySlug,
-}: {
-    result: PublicWallpaperResult;
-    categorySlug: string;
-}) {
-    if (result.status === "unconfigured") {
-        return (
-            <p className="mt-10 text-sm text-white/65" role="status">
-                Wallpapers are unavailable because Supabase is not configured.
-            </p>
-        );
-    }
-
-    if (result.status === "error") {
-        return (
-            <p className="mt-10 text-sm text-white/65" role="alert">
-                We couldn&apos;t load wallpapers. Please try again later.
-            </p>
-        );
-    }
-
-    if (result.wallpapers.length === 0) {
-        return (
-            <div className="surface-card mt-10 flex min-h-64 flex-col items-center justify-center px-5 py-12 text-center">
-                <h2 className="text-xl font-semibold">No published wallpapers yet</h2>
-                <p className="mt-2 text-sm text-white/45">
-                    Approved community wallpapers will show up here.
-                </p>
-            </div>
-        );
-    }
-
-    return (
-        <>
-            <div className="mb-5 mt-10 flex items-center justify-between gap-4">
-                <p className="text-sm text-white/55">
-                    <span className="font-semibold text-white">{result.total}</span>{" "}
-                    {result.total === 1 ? "wallpaper" : "wallpapers"}
-                </p>
-                <Link href="/search" className="vignify-interactive">
-                    Search wallpapers
-                </Link>
-            </div>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                {result.wallpapers.map((wallpaper) => (
-                    <Link
-                        key={wallpaper.id}
-                        href={`/wallpapers/${wallpaper.id}`}
-                        className="vignify-card group"
-                    >
-                        <div className="relative aspect-3/4 overflow-hidden bg-[#0b1831]">
-                            <Image
-                                src={`/api/wallpapers/${wallpaper.id}/image`}
-                                alt={wallpaper.title}
-                                fill
-                                unoptimized
-                                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                                className="object-cover transition-transform duration-700 group-hover:scale-105"
-                            />
-                        </div>
-                        <div className="p-3.5 sm:p-4">
-                            <h2 className="truncate text-sm font-semibold transition-colors group-hover:text-[#00d9ff]">
-                                {wallpaper.title}
-                            </h2>
-                        </div>
-                    </Link>
-                ))}
-            </div>
-            {result.totalPages > 1 && (
-                <nav className="mt-10 flex items-center justify-center gap-3" aria-label="Category pagination">
-                    {result.page > 1 && (
-                        <Link
-                            href={`/explore/${categorySlug}?page=${result.page - 1}`}
-                            className="vignify-interactive"
-                        >
-                            ← Previous
-                        </Link>
-                    )}
-                    <span className="text-xs text-white/50">
-                        Page {result.page} of {result.totalPages}
-                    </span>
-                    {result.hasMore && (
-                        <Link
-                            href={`/explore/${categorySlug}?page=${result.page + 1}`}
-                            className="vignify-interactive"
-                        >
-                            Next →
-                        </Link>
-                    )}
-                </nav>
-            )}
-        </>
-    );
-}
-
-function getCategory(slug: string) {
-    if (!Object.hasOwn(categoryMap, slug)) {
-        return undefined;
-    }
-
-    return categoryMap[slug as CategorySlug];
-}
-
 export async function generateMetadata({
-    params,
+  params,
 }: CategoryPageProps): Promise<Metadata> {
-    const { category } = await params;
-    const itemCategory = getCategory(category);
+  const { category } = await params;
+  const info = getCategory(category);
 
-    if (!itemCategory) {
-        return { title: "Category not found | Vignify" };
-    }
+  if (!info) {
+    notFound();
+  }
 
-    return {
-        title: `${itemCategory.name} | Vignify`,
-        description: itemCategory.description,
-    };
+  return {
+    title: `${info.name} | Vignify`,
+    description: info.description,
+  };
 }
 
 export default async function CategoryPage({
-    params,
-    searchParams,
+  params,
 }: CategoryPageProps) {
-    const { category } = await params;
-    const rawPageParam = (await searchParams).page;
-    const rawPage = Number(Array.isArray(rawPageParam) ? rawPageParam[0] : rawPageParam);
-    const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
-    const categoryInfo = getCategory(category);
+  const { category } = await params;
 
-    if (!categoryInfo) {
-        notFound();
-    }
+  if (category.toLowerCase() === "wallpapers") {
+    redirect("/wallpapers");
+  }
 
-    const wallpapers =
-        category === "wallpapers"
-            ? await getPublishedWallpapers(undefined, { page, limit: 24 })
-            : null;
+  if (category.toLowerCase() === "themes") {
+    redirect("/themes");
+  }
 
-    return (
-        <div className="landing-page flex min-h-screen flex-col">
-            <div className="landing-ambient" aria-hidden="true">
-                <span className="landing-ambient__glow landing-ambient__glow--one" />
-                <span className="landing-ambient__glow landing-ambient__glow--two" />
-                <span className="landing-ambient__stars" />
+  const normalizedCat = category.toLowerCase();
+  if (normalizedCat === "icons" || normalizedCat === "icon-packs") {
+    redirect("/icons");
+  }
+
+  const categoryInfo = getCategory(category);
+
+  if (!categoryInfo) {
+    notFound();
+  }
+
+  const viewer = await getOptionalExploreViewer();
+
+  return (
+    <div className="v-exp-root flex min-h-screen">
+      <ExploreSidebar activeNav={categoryInfo.navLabel} />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <ExploreTopBar viewer={viewer} activeNav={categoryInfo.navLabel} />
+
+        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-16 pt-5 sm:px-6 lg:px-8">
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-4 flex items-center gap-1.5 text-xs font-medium text-slate-400"
+          >
+            <Link
+              href="/explore"
+              className="v-exp-breadcrumb-link transition-colors hover:text-white"
+            >
+              Explore
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5 text-slate-600" />
+            <span className="v-exp-breadcrumb-current font-semibold text-white">
+              {categoryInfo.name}
+            </span>
+          </nav>
+
+          <header className="mb-8 flex flex-wrap items-center gap-3.5">
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-fuchsia-400/35 bg-gradient-to-br from-violet-600/35 to-fuchsia-600/30 text-fuchsia-300 shadow-[0_0_24px_rgba(192,38,211,0.3)]">
+              <Sparkles className="h-5 w-5" />
+            </span>
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight text-white sm:text-[34px]">
+                {categoryInfo.name}
+              </h1>
+              <p className="mt-1 text-sm text-slate-300/80">
+                {categoryInfo.description}
+              </p>
             </div>
+          </header>
 
-            <WebHeader showMarketplaceBadge />
-
-            <main className="container-vignify relative z-10 flex-1 py-10 sm:py-14">
+          <section className="v-exp-card relative overflow-hidden rounded-[22px] p-8 sm:p-12">
+            <div className="mx-auto max-w-xl text-center">
+              <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-violet-400/30 bg-violet-500/15 text-violet-300 shadow-[0_0_28px_rgba(139,92,246,0.28)]">
+                <Wallpaper className="h-7 w-7" />
+              </div>
+              <h2 className="text-xl font-bold text-white sm:text-2xl">
+                {categoryInfo.name} Catalog Curating Soon
+              </h2>
+              <p className="mt-2.5 text-sm leading-relaxed text-slate-300/80">
+                Creators are actively packaging verified {categoryInfo.name.toLowerCase()} for Vignify. Meanwhile, explore thousands of 4K & AMOLED wallpapers live right now.
+              </p>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                 <Link
-                    href="/explore"
-                    className="vignify-interactive mb-5 inline-flex"
+                  href="/wallpapers"
+                  className="v-exp-flash-btn inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-violet-600 via-fuchsia-500 to-pink-500 px-6 py-2.5 text-sm font-semibold text-white shadow-[0_10px_28px_rgba(192,38,211,0.38)] transition hover:brightness-110 active:scale-[0.98]"
                 >
-                    ← Back to Explore
+                  <Wallpaper className="h-4 w-4" />
+                  Browse Wallpapers
                 </Link>
-
-                <p className="mb-3 text-xs font-semibold tracking-[0.22em] text-[#00d9ff] uppercase">
-                    EXPLORE CATEGORY
-                </p>
-
-
-                <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-                    {categoryInfo.name}
-                    <span className="text-gradient"></span>
-                </h1>
-
-                <p className="mt-4 max-w-2xl text-sm leading-7 text-white/50 sm:text-base">
-                    {categoryInfo.description}
-                </p>
-
-                {wallpapers ? (
-                    <WallpaperResults result={wallpapers} categorySlug={category} />
-                ) : (
-                    <div className="surface-card mt-10 flex min-h-64 flex-col items-center justify-center px-5 py-12 text-center">
-                        <h2 className="text-xl font-semibold">
-                            {categoryInfo.name} are not available yet
-                        </h2>
-                        <p className="mt-2 max-w-md text-sm text-white/45">
-                            Published wallpapers are available now. This category does not have a catalog yet.
-                        </p>
-                        <Link href="/explore/wallpapers" className="vignify-interactive vignify-button-primary mt-6">
-                            Browse wallpapers
-                        </Link>
-                    </div>
-                )}
-            </main>
-
-            <WebFooter />
-        </div>
-    );
+                <Link
+                  href="/explore"
+                  className="inline-flex items-center gap-2 rounded-full border border-indigo-400/25 bg-white/5 px-5 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-violet-400/45 hover:bg-white/10"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                  Back to Explore
+                </Link>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  );
 }

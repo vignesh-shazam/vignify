@@ -21,9 +21,9 @@ export const metadata: Metadata = {
 };
 
 const popularSections = [
-  { label: "Wallpapers", href: "/explore/wallpapers", icon: ImageIcon },
-  { label: "Themes", href: "/explore/themes", icon: Layers3 },
-  { label: "Icon Packs", href: "/explore/icon-packs", icon: LayoutGrid },
+  { label: "Wallpapers", href: "/wallpapers", icon: ImageIcon },
+  { label: "Themes", href: "/themes", icon: Layers3 },
+  { label: "Icon Packs", href: "/icons", icon: LayoutGrid },
   { label: "Ringtones", href: "/explore/ringtones", icon: Music },
   { label: "Widgets", href: "/explore/widgets", icon: Smartphone },
   { label: "Creators", href: "/creator", icon: UsersRound },
@@ -39,9 +39,9 @@ export default function NotFound() {
         </Link>
 
         <nav className="vignify-not-found__nav" aria-label="Main navigation">
-          <Link href="/explore/wallpapers">Wallpapers</Link>
-          <Link href="/explore/themes">Themes</Link>
-          <Link href="/explore/icon-packs">Icons</Link>
+          <Link href="/wallpapers">Wallpapers</Link>
+          <Link href="/themes">Themes</Link>
+          <Link href="/icons">Icons</Link>
           <Link href="/explore/ringtones">Ringtones</Link>
           <Link href="/explore/widgets">Widgets</Link>
           <Link href="/creator">Creators</Link>

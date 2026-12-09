@@ -45,6 +45,7 @@ import {
 import { VignifyLogo } from "@vignify/ui";
 import { createClient as createBrowserSupabaseClient } from "@vignify/supabase/client";
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import { formatCompactCount } from "@/lib/wallpapers-catalog";
 
 export type ExploreWallpaperSummary = {
   id: string;
@@ -76,12 +77,11 @@ const EXPLORE_NAV_ITEMS: readonly {
   label: string;
   href: string;
   Icon: IconComponent;
-  active?: boolean;
 }[] = [
-  { label: "Explore", href: "/explore", Icon: Compass, active: true },
-  { label: "Wallpapers", href: "/explore/wallpapers", Icon: ImageIcon },
-  { label: "Themes", href: "/explore/themes", Icon: Layers },
-  { label: "Icons", href: "/explore/icon-packs", Icon: LayoutGrid },
+  { label: "Explore", href: "/explore", Icon: Compass },
+  { label: "Wallpapers", href: "/wallpapers", Icon: ImageIcon },
+  { label: "Themes", href: "/themes", Icon: Layers },
+  { label: "Icons", href: "/icons", Icon: LayoutGrid },
   { label: "Ringtones", href: "/explore/ringtones", Icon: Music2 },
   { label: "Widgets", href: "/explore/widgets", Icon: Grid2x2 },
   { label: "Live Wallpapers", href: "/explore/live-wallpapers", Icon: PlayCircle },
@@ -105,9 +105,9 @@ const CATEGORY_CHIPS: readonly {
   slideIndex: number;
 }[] = [
   { key: "All", label: "All", href: "/explore", Icon: Layers, slideIndex: 0 },
-  { key: "Wallpapers", label: "Wallpapers", href: "/explore/wallpapers", Icon: ImageIcon, slideIndex: 1 },
-  { key: "Themes", label: "Themes", href: "/explore/themes", Icon: Layers, slideIndex: 0 },
-  { key: "Icons", label: "Icons", href: "/explore/icon-packs", Icon: LayoutGrid, slideIndex: 2 },
+  { key: "Wallpapers", label: "Wallpapers", href: "/wallpapers", Icon: ImageIcon, slideIndex: 1 },
+  { key: "Themes", label: "Themes", href: "/themes", Icon: Layers, slideIndex: 0 },
+  { key: "Icons", label: "Icons", href: "/icons", Icon: LayoutGrid, slideIndex: 2 },
   { key: "Ringtones", label: "Ringtones", href: "/explore/ringtones", Icon: Music2, slideIndex: 3 },
   { key: "Widgets", label: "Widgets", href: "/explore/widgets", Icon: Grid2x2, slideIndex: 3 },
   { key: "Live Wallpapers", label: "Live Wallpapers", href: "/explore/live-wallpapers", Icon: PlayCircle, slideIndex: 1 },
@@ -133,7 +133,7 @@ const FEATURED_SLIDES: readonly FeaturedSlide[] = [
     title: "New Themes Collection",
     description: "Premium themes to give your phone a fresh, stunning look.",
     ctaLabel: "Explore Themes",
-    ctaHref: "/explore/themes",
+    ctaHref: "/themes",
     gradientClass: "from-[#1a0b46] via-[#4a148c] to-[#13296d]",
     waveImage: "/images/landing/hyperos-theme.jpg",
     phones: [
@@ -149,7 +149,7 @@ const FEATURED_SLIDES: readonly FeaturedSlide[] = [
     title: "Aurora & Cosmic Wallpapers",
     description: "Crisp ultra-HD landscapes and OLED gradients crafted by top creators.",
     ctaLabel: "Explore Wallpapers",
-    ctaHref: "/explore/wallpapers",
+    ctaHref: "/wallpapers",
     gradientClass: "from-[#0a143e] via-[#3b1578] to-[#0f4c75]",
     waveImage: "/images/landing/cosmic-waves.jpg",
     phones: [
@@ -165,7 +165,7 @@ const FEATURED_SLIDES: readonly FeaturedSlide[] = [
     title: "Neon & Glass Icon Packs",
     description: "Adaptive glyph packs built for a clean, unified home screen grid.",
     ctaLabel: "Explore Icons",
-    ctaHref: "/explore/icon-packs",
+    ctaHref: "/icons",
     gradientClass: "from-[#130d45] via-[#5b21b6] to-[#1d4ed8]",
     waveImage: "/images/landing/cosmic-waves.jpg",
     phones: [
@@ -309,7 +309,7 @@ const EXPLORE_CATEGORY_TILES: readonly CategoryTile[] = [
   {
     name: "Wallpapers",
     count: "25,600+",
-    href: "/explore/wallpapers",
+    href: "/wallpapers",
     Icon: ImageIcon,
     badgeClass:
       "border-purple-400/35 bg-purple-500/20 text-[#c084fc] shadow-[0_0_18px_rgba(168,85,247,0.22)]",
@@ -317,7 +317,7 @@ const EXPLORE_CATEGORY_TILES: readonly CategoryTile[] = [
   {
     name: "Themes",
     count: "4,800+",
-    href: "/explore/themes",
+    href: "/themes",
     Icon: Layers,
     badgeClass:
       "border-indigo-400/35 bg-indigo-500/20 text-[#818cf8] shadow-[0_0_18px_rgba(99,102,241,0.22)]",
@@ -325,7 +325,7 @@ const EXPLORE_CATEGORY_TILES: readonly CategoryTile[] = [
   {
     name: "Icons",
     count: "12,300+",
-    href: "/explore/icon-packs",
+    href: "/icons",
     Icon: Grid2x2,
     badgeClass:
       "border-cyan-400/35 bg-cyan-500/20 text-[#22d3ee] shadow-[0_0_18px_rgba(34,211,238,0.22)]",
@@ -372,17 +372,7 @@ const EXPLORE_CATEGORY_TILES: readonly CategoryTile[] = [
   },
 ];
 
-function formatCompactCount(value: number): string {
-  if (value >= 1_000_000) {
-    return `${(value / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
-  }
-  if (value >= 1_000) {
-    return `${(value / 1_000).toFixed(1).replace(/\.0$/, "")}K`;
-  }
-  return String(value);
-}
-
-function readLocalClockLabel(): { time: string; date: string } {
+export function readLocalClockLabel(): { time: string; date: string } {
   const now = new Date();
   const time = new Intl.DateTimeFormat(undefined, {
     hour: "2-digit",
@@ -444,47 +434,66 @@ function BecomeCreatorCard({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function SidebarNavLinks({ onNavigate }: { onNavigate?: () => void }) {
+function SidebarNavLinks({
+  activeNav = "Explore",
+  onNavigate,
+}: {
+  activeNav?: string;
+  onNavigate?: () => void;
+}) {
   return (
     <nav className="flex flex-col gap-1" aria-label="Explore sidebar">
-      {EXPLORE_NAV_ITEMS.map(({ label, href, Icon, active }) => (
-        <Link
-          key={label}
-          href={href}
-          title={label}
-          onClick={onNavigate}
-          aria-current={active ? "page" : undefined}
-          className={`v-exp-nav-link ${
-            active ? "v-exp-nav-link--active v-exp-flash-btn" : ""
-          }`}
-        >
-          <Icon size={17} className="shrink-0" aria-hidden="true" />
-          <span className="v-exp-nav-label">{label}</span>
-        </Link>
-      ))}
+      {EXPLORE_NAV_ITEMS.map(({ label, href, Icon }) => {
+        const isActive = activeNav === label;
+        return (
+          <Link
+            key={label}
+            href={href}
+            title={label}
+            onClick={onNavigate}
+            aria-current={isActive ? "page" : undefined}
+            className={`v-exp-nav-link ${
+              isActive ? "v-exp-nav-link--active v-exp-flash-btn" : ""
+            }`}
+          >
+            <Icon size={17} className="shrink-0" aria-hidden="true" />
+            <span className="v-exp-nav-label">{label}</span>
+          </Link>
+        );
+      })}
 
       <div
         className="my-1.5 border-t border-purple-400/15"
         role="separator"
       />
 
-      {EXPLORE_SECONDARY_ITEMS.map(({ label, href, Icon }) => (
-        <Link
-          key={label}
-          href={href}
-          title={label}
-          onClick={onNavigate}
-          className="v-exp-nav-link"
-        >
-          <Icon size={17} className="shrink-0" aria-hidden="true" />
-          <span className="v-exp-nav-label">{label}</span>
-        </Link>
-      ))}
+      {EXPLORE_SECONDARY_ITEMS.map(({ label, href, Icon }) => {
+        const isActive = activeNav === label;
+        return (
+          <Link
+            key={label}
+            href={href}
+            title={label}
+            onClick={onNavigate}
+            aria-current={isActive ? "page" : undefined}
+            className={`v-exp-nav-link ${
+              isActive ? "v-exp-nav-link--active v-exp-flash-btn" : ""
+            }`}
+          >
+            <Icon size={17} className="shrink-0" aria-hidden="true" />
+            <span className="v-exp-nav-label">{label}</span>
+          </Link>
+        );
+      })}
     </nav>
   );
 }
 
-export function ExploreSidebar() {
+export function ExploreSidebar({
+  activeNav = "Explore",
+}: {
+  activeNav?: string;
+}) {
   return (
     <div className="v-exp-sidebar-shell hidden lg:block">
       <aside className="v-exp-sidebar v-exp-sidebar--auto flex flex-col justify-between overflow-hidden">
@@ -498,7 +507,7 @@ export function ExploreSidebar() {
             <span className="v-exp-brand-text">Vignify</span>
           </Link>
 
-          <SidebarNavLinks />
+          <SidebarNavLinks activeNav={activeNav} />
         </div>
 
         <div className="pt-3">
@@ -509,7 +518,11 @@ export function ExploreSidebar() {
   );
 }
 
-export function ExploreMobileNav() {
+export function ExploreMobileNav({
+  activeNav = "Explore",
+}: {
+  activeNav?: string;
+}) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -551,7 +564,10 @@ export function ExploreMobileNav() {
                 </button>
               </div>
 
-              <SidebarNavLinks onNavigate={() => setOpen(false)} />
+              <SidebarNavLinks
+                activeNav={activeNav}
+                onNavigate={() => setOpen(false)}
+              />
             </div>
 
             <div className="pt-4">
@@ -699,18 +715,107 @@ export function ExploreTopActions({ viewer }: { viewer: ExploreViewer }) {
             ))}
 
             <div className="my-1 border-t border-white/10" role="separator" />
-            <button
-              type="button"
-              onClick={() => void handleLogout()}
-              className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/15 hover:text-rose-200 active:scale-[0.98]"
-            >
-              <LogOut size={14} aria-hidden="true" />
-              <span>Log out</span>
-            </button>
+            {viewer.email ? (
+              <button
+                type="button"
+                onClick={() => void handleLogout()}
+                className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/15 hover:text-rose-200 active:scale-[0.98]"
+              >
+                <LogOut size={14} aria-hidden="true" />
+                <span>Log out</span>
+              </button>
+            ) : (
+              <Link
+                href="/?auth=login"
+                onClick={() => setProfileOpen(false)}
+                className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-[#e879f9] transition hover:bg-purple-500/15 hover:text-white active:scale-[0.98]"
+              >
+                <Sparkles size={14} aria-hidden="true" />
+                <span>Sign in to Vignify</span>
+              </Link>
+            )}
           </div>
         )}
       </div>
     </div>
+  );
+}
+
+export function ExploreTopBar({
+  viewer,
+  activeNav = "Explore",
+  searchQuery,
+  onSearchChange,
+  onSearchSubmit,
+}: {
+  viewer: ExploreViewer;
+  activeNav?: string;
+  searchQuery?: string;
+  onSearchChange?: (value: string) => void;
+  onSearchSubmit?: (query: string) => void;
+}) {
+  const router = useRouter();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [localQuery, setLocalQuery] = useState("");
+  const currentValue = searchQuery ?? localQuery;
+
+  useEffect(() => {
+    function handleShortcut(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        inputRef.current?.focus();
+      }
+    }
+    document.addEventListener("keydown", handleShortcut);
+    return () => document.removeEventListener("keydown", handleShortcut);
+  }, []);
+
+  function handleFormSubmit(event: FormEvent) {
+    event.preventDefault();
+    const trimmed = currentValue.trim();
+    if (!trimmed) {
+      inputRef.current?.focus();
+      return;
+    }
+    if (onSearchSubmit) {
+      onSearchSubmit(trimmed);
+    } else {
+      router.push(`/search?q=${encodeURIComponent(trimmed)}`);
+    }
+  }
+
+  return (
+    <header className="v-exp-topbar sticky top-0 z-30 flex h-[68px] items-center justify-between gap-4 px-4 sm:px-7">
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        <ExploreMobileNav activeNav={activeNav} />
+
+        <form
+          onSubmit={handleFormSubmit}
+          className="v-exp-search-shell w-full max-w-[540px]"
+          role="search"
+        >
+          <Search size={16} className="shrink-0 text-slate-400" aria-hidden="true" />
+          <input
+            ref={inputRef}
+            type="search"
+            value={currentValue}
+            onChange={(event) => {
+              const next = event.target.value;
+              if (onSearchChange) {
+                onSearchChange(next);
+              } else {
+                setLocalQuery(next);
+              }
+            }}
+            placeholder="Search wallpapers, themes, icons, ringtones..."
+            aria-label="Search wallpapers, themes, icons, ringtones"
+            className="v-exp-search-input min-w-0 flex-1 bg-transparent text-[13px] text-white placeholder:text-slate-400 focus:outline-none"
+          />
+        </form>
+      </div>
+
+      <ExploreTopActions viewer={viewer} />
+    </header>
   );
 }
 
@@ -721,9 +826,6 @@ export function ExploreDashboard({
   viewer: ExploreViewer;
   trendingWallpapers: ExploreWallpaperSummary[];
 }) {
-  const router = useRouter();
-  const searchInputRef = useRef<HTMLInputElement>(null);
-
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<CategoryFilterKey>("All");
   const [slideIndex, setSlideIndex] = useState(0);
@@ -759,10 +861,7 @@ export function ExploreDashboard({
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        searchInputRef.current?.focus();
-      } else if (event.key === "Escape") {
+      if (event.key === "Escape") {
         setPreviewItem(null);
       }
     }
@@ -775,16 +874,6 @@ export function ExploreDashboard({
     window.setTimeout(() => {
       setToastMessage((prev) => (prev === msg ? null : prev));
     }, 2400);
-  }
-
-  function handleSearchSubmit(event: FormEvent) {
-    event.preventDefault();
-    const trimmed = searchQuery.trim();
-    if (!trimmed) {
-      searchInputRef.current?.focus();
-      return;
-    }
-    router.push(`/search?q=${encodeURIComponent(trimmed)}`);
   }
 
   function handleCategoryClick(chip: (typeof CATEGORY_CHIPS)[number]) {
@@ -881,39 +970,12 @@ export function ExploreDashboard({
 
   return (
     <div className="min-w-0 flex-1 flex flex-col">
-      {/* Top Bar */}
-      <header className="v-exp-topbar sticky top-0 z-30 flex h-[68px] items-center justify-between gap-4 px-4 sm:px-7">
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <ExploreMobileNav />
-
-          <form
-            onSubmit={handleSearchSubmit}
-            className="v-exp-search-shell w-full max-w-[540px]"
-            role="search"
-          >
-            <Search size={16} className="shrink-0 text-slate-400" aria-hidden="true" />
-            <input
-              ref={searchInputRef}
-              type="search"
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Search wallpapers, themes, icons, ringtones..."
-              aria-label="Search wallpapers, themes, icons, ringtones"
-              className="v-exp-search-input min-w-0 flex-1 bg-transparent text-[13px] text-white placeholder:text-slate-400 focus:outline-none"
-            />
-            <button
-              type="button"
-              onClick={() => searchInputRef.current?.focus()}
-              className="hidden shrink-0 items-center gap-1 rounded-md border border-white/10 bg-white/[0.06] px-2 py-0.5 text-[11px] font-medium text-slate-300 transition hover:bg-white/10 active:scale-95 sm:inline-flex"
-              aria-label="Focus search shortcut Ctrl K"
-            >
-              Ctrl K
-            </button>
-          </form>
-        </div>
-
-        <ExploreTopActions viewer={viewer} />
-      </header>
+      <ExploreTopBar
+        viewer={viewer}
+        activeNav="Explore"
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+      />
 
       {/* Main Content Container */}
       <main className="mx-auto w-full max-w-[1380px] flex-1 px-4 pb-10 pt-6 sm:px-7">
