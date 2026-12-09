@@ -78,7 +78,9 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "Authentication is unavailable because Supabase is not configured. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY to apps/web/.env.local and restart the dev server.",
+          process.env.NODE_ENV === "development"
+            ? "Authentication is unavailable because Supabase is not configured. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY to apps/web/.env.local and restart the dev server."
+            : "Authentication is unavailable because Supabase is not configured.",
       },
       { status: 503 }
     );
@@ -86,11 +88,13 @@ export async function POST(request: Request) {
 
   try {
     const supabase = await createClient();
+    const requestOrigin = new URL(request.url).origin;
 
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
+        emailRedirectTo: `${requestOrigin}/auth/callback`,
         data: { full_name: fullName },
       },
     });
@@ -129,7 +133,12 @@ export async function POST(request: Request) {
     console.error("Registration API error:", error);
 
     return NextResponse.json(
-      { error: "A server error occurred. Check the development terminal." },
+      {
+        error:
+          process.env.NODE_ENV === "development"
+            ? "A server error occurred. Check the development terminal."
+            : "A server error occurred. Please try again.",
+      },
       { status: 500 }
     );
   }

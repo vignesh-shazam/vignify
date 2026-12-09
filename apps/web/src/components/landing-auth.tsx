@@ -101,6 +101,30 @@ function getLandingUser(user: {
   return { name, email };
 }
 
+function isMissingOrInvalidSessionError(error: {
+  name?: string;
+  message?: string;
+  code?: string;
+  status?: number;
+}): boolean {
+  return (
+    error.name === "AuthSessionMissingError" ||
+    error.message === "Auth session missing!" ||
+    error.code === "user_not_found" ||
+    error.code === "session_not_found" ||
+    error.status === 401 ||
+    error.status === 403 ||
+    error.status === 404 ||
+    Boolean(error.message?.includes("User from sub claim in JWT does not exist"))
+  );
+}
+
+function navigateImmediately(path: string) {
+  if (typeof window !== "undefined") {
+    window.location.replace(new URL(path, window.location.origin).toString());
+  }
+}
+
 export function LandingAuthProvider({
   children,
   initialMode,
@@ -114,32 +138,34 @@ export function LandingAuthProvider({
   initialUser?: LandingUser | null;
   initialError?: string;
 }) {
-  const router = useRouter();
   const [user, setUser] = useState<LandingUser | null>(initialUser);
   const [mode, setMode] = useState<AuthMode | null>(initialMode);
+  const [authError, setAuthError] = useState(initialError);
   const targetPath =
     nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//")
       ? nextPath
       : "/explore";
 
-  useEffect(() => {
-    if (mode) {
-      router.prefetch(targetPath);
-    }
-  }, [mode, router, targetPath]);
+  function openAuth(nextMode: AuthMode) {
+    setAuthError("");
+    setMode(nextMode);
+  }
 
   function closeModal() {
     setMode(null);
+    setAuthError("");
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
       if (
         url.searchParams.has("auth") ||
         url.searchParams.has("next") ||
-        url.searchParams.has("authError")
+        url.searchParams.has("authError") ||
+        url.searchParams.has("code")
       ) {
         url.searchParams.delete("auth");
         url.searchParams.delete("next");
         url.searchParams.delete("authError");
+        url.searchParams.delete("code");
         const cleanUrl = url.pathname + (url.search || "") + url.hash;
         window.history.replaceState({}, "", cleanUrl);
       }
@@ -163,25 +189,35 @@ export function LandingAuthProvider({
       const url = new URL(window.location.href);
       const code = url.searchParams.get("code");
       if (code) {
-        void supabase.auth.exchangeCodeForSession(code).then(({ error }) => {
-          if (error) {
-            console.error("Auth code exchange failed:", error.message);
-            return;
-          }
-          url.searchParams.delete("code");
-          window.history.replaceState({}, "", url.pathname + url.search + url.hash);
-          void supabase.auth.getUser().then(({ data }) => {
-            if (data.user) {
-              setUser(getLandingUser(data.user));
-              if (initialMode !== "reset") {
-                router.replace(targetPath);
-                router.refresh();
+        void supabase.auth
+          .exchangeCodeForSession(code)
+          .then(({ data, error }) => {
+            url.searchParams.delete("code");
+            window.history.replaceState(
+              {},
+              "",
+              url.pathname + (url.search || "") + url.hash,
+            );
+            if (error || !data.user) {
+              if (error) {
+                console.warn(
+                  "Auth code exchange could not complete:",
+                  error.message,
+                );
               }
-            } else {
               setUser(null);
+              setAuthError(
+                "Your sign-in session expired or started on another origin. Please sign in again.",
+              );
+              setMode(initialMode === "reset" ? "forgot" : "login");
+              return;
+            }
+            setAuthError("");
+            setUser(getLandingUser(data.user));
+            if (initialMode !== "reset") {
+              navigateImmediately(targetPath);
             }
           });
-        });
       }
 
       const {
@@ -200,14 +236,17 @@ export function LandingAuthProvider({
 
       void supabase.auth.getUser().then(({ data, error }) => {
         if (error) {
-          if (
-            error.name === "AuthSessionMissingError" ||
-            error.message === "Auth session missing!"
-          ) {
+          if (isMissingOrInvalidSessionError(error)) {
             setUser(null);
+            if (
+              error.name !== "AuthSessionMissingError" &&
+              error.message !== "Auth session missing!"
+            ) {
+              void supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+            }
             return;
           }
-          console.error("Unable to load the signed-in user:", error.message);
+          console.warn("Unable to load the signed-in user:", error.message);
           return;
         }
         if (data.user) {
@@ -217,28 +256,27 @@ export function LandingAuthProvider({
         }
       });
     } catch (error) {
-      console.error("Unable to initialize account status:", error);
+      console.warn("Unable to initialize account status:", error);
     }
 
     return () => {
       unsubscribe?.();
     };
-  }, [initialMode, router, targetPath]);
+  }, [initialMode, targetPath]);
 
   return (
-    <AuthContext.Provider value={{ user, setUser, openAuth: setMode }}>
+    <AuthContext.Provider value={{ user, setUser, openAuth }}>
       {children}
       {mode && (
         <LandingAuthModal
-          key={mode}
+          key={`${mode}:${authError ? "err" : "ok"}`}
           initialMode={mode}
           nextPath={targetPath}
-          initialError={initialError}
+          initialError={authError}
           onClose={closeModal}
           onSignedIn={(signedInUser) => {
             setUser(signedInUser);
-            router.replace(targetPath);
-            router.refresh();
+            navigateImmediately(targetPath);
           }}
         />
       )}
