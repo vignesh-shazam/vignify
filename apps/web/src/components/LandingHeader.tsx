@@ -9,9 +9,9 @@ import { useTheme } from "@/components/theme-provider";
 import { useMounted } from "@/hooks/use-mounted";
 
 const NAV_LINKS = [
-  { label: "Wallpapers", href: "/explore/wallpapers" },
-  { label: "Themes", href: "/explore/themes" },
-  { label: "Icons", href: "/explore/icon-packs" },
+  { label: "Wallpapers", href: "/wallpapers" },
+  { label: "Themes", href: "/themes" },
+  { label: "Icons", href: "/icons" },
   { label: "Ringtones", href: "/explore/ringtones" },
   { label: "Widgets", href: "/explore/widgets" },
   { label: "Creators", href: "/creator" },

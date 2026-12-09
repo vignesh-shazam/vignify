@@ -235,13 +235,13 @@ export function LandingHeroPhones() {
                   {[
                     {
                       label: "Themes",
-                      href: "/explore/themes",
+                      href: "/themes",
                       Icon: Palette,
                       grad: "from-[#a855f7]/90 to-[#7e22ce]/90",
                     },
                     {
                       label: "Wallpapers",
-                      href: "/explore/wallpapers",
+                      href: "/wallpapers",
                       Icon: ImageIcon,
                       grad: "from-[#d946ef]/90 to-[#9333ea]/90",
                     },
@@ -274,8 +274,8 @@ export function LandingHeroPhones() {
                   {[
                     { label: "Phone", Icon: Phone, href: "/explore/setups", bg: "from-cyan-400 to-blue-600" },
                     { label: "Messages", Icon: MessageSquare, href: "/about", bg: "from-fuchsia-500 to-purple-600" },
-                    { label: "Browser", Icon: Compass, href: "/explore/themes", bg: "from-violet-500 to-indigo-600" },
-                    { label: "Gallery", Icon: ImageIcon, href: "/explore/wallpapers", bg: "from-pink-500 to-purple-700" },
+                    { label: "Browser", Icon: Compass, href: "/themes", bg: "from-violet-500 to-indigo-600" },
+                    { label: "Gallery", Icon: ImageIcon, href: "/wallpapers", bg: "from-pink-500 to-purple-700" },
                   ].map(({ label, Icon, href, bg }) => (
                     <Link
                       key={label}

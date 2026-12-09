@@ -1,0 +1,793 @@
+/* ==========================================================================
+   Vignify Explore — Cosmic Dashboard Design, Flash Sweeps & Click Motion
+   ========================================================================== */
+
+.v-exp-root {
+  --ve-bg: #050514;
+  --ve-sidebar: #07071a;
+  --ve-surface: rgba(12, 15, 36, 0.88);
+  --ve-surface-hover: rgba(20, 24, 56, 0.96);
+  --ve-border: rgba(129, 140, 248, 0.2);
+  --ve-border-bright: rgba(192, 132, 252, 0.56);
+  --ve-text: #ffffff;
+  --ve-muted: #9aa3c2;
+
+  position: relative;
+  min-height: 100vh;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 68% 42% at 58% 0%, rgba(124, 58, 237, 0.16), transparent 70%),
+    radial-gradient(ellipse 45% 36% at 88% 12%, rgba(56, 189, 248, 0.1), transparent 70%),
+    linear-gradient(180deg, #050514 0%, #07071b 55%, #040411 100%);
+  color: var(--ve-text);
+}
+
+[data-theme="light"] .v-exp-root {
+  --ve-bg: #f6f4ff;
+  --ve-sidebar: rgba(255, 255, 255, 0.92);
+  --ve-surface: rgba(255, 255, 255, 0.9);
+  --ve-surface-hover: #ffffff;
+  --ve-border: rgba(124, 58, 237, 0.2);
+  --ve-border-bright: rgba(124, 58, 237, 0.55);
+  --ve-text: #110d29;
+  --ve-muted: #58527a;
+  background:
+    radial-gradient(ellipse 70% 40% at 70% 0%, rgba(168, 85, 247, 0.14), transparent 70%),
+    linear-gradient(180deg, #f8f6ff 0%, #efeaff 55%, #f8f6ff 100%);
+}
+
+[data-theme="glassy"] .v-exp-root {
+  background:
+    radial-gradient(circle at 20% 8%, rgba(139, 92, 246, 0.28), transparent 45%),
+    radial-gradient(circle at 82% 20%, rgba(0, 217, 255, 0.16), transparent 45%),
+    #06071c;
+}
+
+.v-exp-stars {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.42;
+  background-image:
+    radial-gradient(1px 1px at 16% 22%, #ffffff 50%, transparent),
+    radial-gradient(1px 1px at 42% 14%, #c4b5fd 50%, transparent),
+    radial-gradient(1.2px 1.2px at 68% 30%, #22d3ee 50%, transparent),
+    radial-gradient(1px 1px at 84% 18%, #f0abfc 50%, transparent),
+    radial-gradient(1px 1px at 28% 72%, #ffffff 50%, transparent);
+  background-size: 380px 300px;
+}
+
+[data-theme="light"] .v-exp-stars {
+  opacity: 0.08;
+}
+
+/* Sidebar */
+.v-exp-sidebar {
+  background: var(--ve-sidebar);
+  border-right: 1px solid rgba(139, 92, 246, 0.14);
+}
+
+.v-exp-sidebar-shell {
+  width: 72px;
+  flex-shrink: 0;
+}
+
+.v-exp-sidebar--auto {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 40;
+  width: 72px;
+  padding: 16px 12px;
+  transition:
+    width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms ease;
+}
+
+.v-exp-sidebar--auto:hover,
+.v-exp-sidebar--auto:focus-within {
+  width: 228px;
+  padding: 16px;
+  box-shadow: 18px 0 48px rgba(4, 3, 18, 0.72);
+}
+
+.v-exp-sidebar--auto .v-exp-nav-label,
+.v-exp-sidebar--auto .v-exp-brand-text {
+  opacity: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.v-exp-sidebar--auto:hover .v-exp-nav-label,
+.v-exp-sidebar--auto:focus-within .v-exp-nav-label,
+.v-exp-sidebar--auto:hover .v-exp-brand-text,
+.v-exp-sidebar--auto:focus-within .v-exp-brand-text {
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 45ms;
+}
+
+.v-exp-sidebar--auto .v-exp-creator-body {
+  display: none;
+}
+
+.v-exp-sidebar--auto:hover .v-exp-creator-body,
+.v-exp-sidebar--auto:focus-within .v-exp-creator-body {
+  display: block;
+  animation: v-exp-popover 200ms ease both;
+}
+
+.v-exp-sidebar--auto .v-exp-creator-card {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+}
+
+.v-exp-sidebar--auto:hover .v-exp-creator-card,
+.v-exp-sidebar--auto:focus-within .v-exp-creator-card {
+  display: block;
+  padding: 16px;
+}
+
+[data-theme="light"] .v-exp-sidebar {
+  border-right-color: rgba(124, 58, 237, 0.16);
+}
+
+[data-theme="light"] .v-exp-sidebar--auto:hover,
+[data-theme="light"] .v-exp-sidebar--auto:focus-within {
+  box-shadow: 18px 0 42px rgba(76, 29, 149, 0.16);
+}
+
+.v-exp-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.v-exp-no-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.v-exp-nav-link {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 12px;
+  padding: 7.5px 15px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #a2aac8;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.v-exp-nav-link:hover {
+  background: rgba(139, 92, 246, 0.12);
+  color: #ffffff;
+  transform: translateX(2px);
+}
+
+.v-exp-nav-link:active {
+  transform: scale(0.965);
+}
+
+[data-theme="light"] .v-exp-nav-link {
+  color: #4f4875;
+}
+
+[data-theme="light"] .v-exp-nav-link:hover {
+  color: #110d29;
+  background: rgba(124, 58, 237, 0.1);
+}
+
+.v-exp-nav-link--active {
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #8b2cf5 0%, #c825e4 55%, #eb22d2 100%);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow:
+    0 6px 22px rgba(192, 38, 211, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.v-exp-nav-link--active:hover {
+  background: linear-gradient(90deg, #9538fa 0%, #d430ee 55%, #f432dc 100%);
+  color: #ffffff;
+  transform: translateX(0);
+}
+
+/* Become a Creator Sidebar Card */
+.v-exp-creator-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid rgba(168, 85, 247, 0.32);
+  background: linear-gradient(180deg, #1b0d43 0%, #150938 56%, #2c1263 100%);
+  box-shadow:
+    0 14px 36px rgba(88, 28, 135, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.v-exp-creator-card__art {
+  pointer-events: none;
+  position: absolute;
+  inset: 38% 0 0;
+  opacity: 0.85;
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.72) 45%, #000 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.72) 45%, #000 100%);
+}
+
+/* Topbar */
+.v-exp-topbar {
+  border-bottom: 1px solid rgba(139, 92, 246, 0.14);
+  background: rgba(6, 7, 24, 0.78);
+  backdrop-filter: blur(20px);
+}
+
+[data-theme="light"] .v-exp-topbar {
+  border-bottom-color: rgba(124, 58, 237, 0.14);
+  background: rgba(248, 246, 255, 0.85);
+}
+
+.v-exp-search-shell {
+  display: flex;
+  height: 40px;
+  align-items: center;
+  gap: 10px;
+  border-radius: 9999px;
+  border: 1px solid rgba(129, 140, 248, 0.24);
+  background: rgba(13, 16, 38, 0.9);
+  padding: 0 10px 0 15px;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.v-exp-search-shell:focus-within {
+  border-color: rgba(192, 132, 252, 0.68);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+}
+
+[data-theme="light"] .v-exp-search-shell {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(124, 58, 237, 0.24);
+}
+
+[data-theme="light"] .v-exp-search-input {
+  color: #0f172a;
+}
+
+.v-exp-select {
+  color-scheme: dark;
+  border-color: rgba(129, 140, 248, 0.24);
+  background: rgba(14, 17, 42, 0.86);
+  color: #e2e8f0;
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.v-exp-select:hover,
+.v-exp-select:focus-visible {
+  border-color: rgba(168, 85, 247, 0.56);
+  background: rgba(20, 24, 58, 0.94);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.16);
+}
+
+.v-exp-select option {
+  background-color: #0b1028;
+  color: #f1f5f9;
+}
+
+[data-theme="light"] .v-exp-select {
+  color-scheme: light;
+  border-color: rgba(124, 58, 237, 0.22);
+  background: rgba(255, 255, 255, 0.94);
+  color: #0f172a;
+}
+
+[data-theme="light"] .v-exp-select option {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+[data-theme="light"] .v-exp-root h1,
+[data-theme="light"] .v-exp-root section[aria-label="Trending Now"] h2,
+[data-theme="light"] .v-exp-root section[aria-label="Explore by Category"] h2,
+[data-theme="light"] .v-exp-root section[aria-label="Wallpaper of the Day"] h2,
+[data-theme="light"] .v-exp-root section[aria-label="Themes of the Day"] h2,
+[data-theme="light"] .v-exp-root section[aria-label="Icons of the Day"] h2,
+[data-theme="light"] .v-exp-root section[aria-label="Creator Wallpapers"] h2,
+[data-theme="light"] .v-exp-root section[aria-label="Creator Themes"] h2,
+[data-theme="light"] .v-exp-root section[aria-label="Creator Icons"] h2,
+[data-theme="light"] .v-exp-root .v-exp-card p:first-child:not(.v-exp-overlay-text),
+[data-theme="light"] .v-exp-breadcrumb-current {
+  color: #0f172a;
+}
+
+[data-theme="light"] .v-exp-card .v-theme-meta-muted {
+  color: #475569;
+}
+
+[data-theme="light"] .v-exp-breadcrumb-link {
+  color: #475569;
+}
+
+/* Purple Glowing Compact Theme Button in Explore Topbar */
+.v-exp-theme-slot button {
+  border: 1px solid rgba(192, 132, 252, 0.45);
+  background: linear-gradient(145deg, #6b21a8, #4c1d95);
+  color: #f3e8ff;
+  box-shadow: 0 0 18px rgba(147, 51, 234, 0.42);
+}
+
+.v-exp-theme-slot button:hover {
+  border-color: rgba(232, 121, 249, 0.78);
+  filter: brightness(1.12);
+}
+
+/* Specular Flash Sweep Animations (Buttons + Cards) */
+.v-exp-flash-btn {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 180ms ease,
+    box-shadow 220ms ease;
+}
+
+.v-exp-flash-btn::after {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -65%;
+  width: 48%;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.34) 50%,
+    transparent 80%
+  );
+  transform: translateX(-140%);
+  animation: v-exp-flash-sweep 4.4s ease-in-out infinite;
+}
+
+.v-exp-flash-btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.v-exp-flash-btn:hover::after {
+  animation-duration: 1.2s;
+}
+
+.v-exp-flash-btn:active {
+  transform: scale(0.955);
+}
+
+/* Cards with glass flash sweep + spring click feedback */
+.v-exp-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--ve-border);
+  background: var(--ve-surface);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    background-color 220ms ease,
+    box-shadow 240ms ease;
+}
+
+.v-exp-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.14) 48%,
+    rgba(232, 121, 249, 0.14) 54%,
+    transparent 74%
+  );
+  transform: translateX(-125%);
+  transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+}
+
+.v-exp-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--ve-border-bright);
+  background: var(--ve-surface-hover);
+  box-shadow: 0 14px 34px rgba(109, 40, 217, 0.24);
+}
+
+.v-exp-card:hover::before {
+  opacity: 1;
+  transform: translateX(135%);
+}
+
+.v-exp-card:active {
+  transform: scale(0.975);
+}
+
+/* Category Chip Click & Active Motion */
+.v-exp-chip {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 220ms ease;
+}
+
+.v-exp-chip:active {
+  transform: scale(0.94);
+}
+
+.v-exp-chip--active {
+  border-color: rgba(232, 121, 249, 0.65);
+  background: linear-gradient(90deg, #8b2cf5 0%, #dd23df 100%);
+  color: #ffffff;
+  box-shadow:
+    0 6px 20px rgba(192, 38, 211, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Featured Banner Container + Waves + Floating Phones */
+.v-exp-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid rgba(168, 85, 247, 0.32);
+  box-shadow:
+    0 22px 54px rgba(15, 7, 42, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.v-exp-banner__wave-glow {
+  animation: v-exp-aurora-breathe 7s ease-in-out infinite alternate;
+}
+
+.v-exp-banner__sweep {
+  pointer-events: none;
+  position: absolute;
+  inset: -20% auto -20% -35%;
+  width: 34%;
+  background: linear-gradient(
+    110deg,
+    transparent 15%,
+    rgba(255, 255, 255, 0.08) 50%,
+    transparent 85%
+  );
+  animation: v-exp-banner-flash 8.5s ease-in-out infinite;
+}
+
+.v-exp-phone-float-1 {
+  animation: v-exp-phone-bob 5.6s ease-in-out infinite;
+}
+
+.v-exp-phone-float-2 {
+  animation: v-exp-phone-bob 5.2s ease-in-out infinite -1.2s;
+}
+
+.v-exp-phone-float-3 {
+  animation: v-exp-phone-bob-main 4.8s ease-in-out infinite -0.6s;
+}
+
+.v-exp-phone-float-4 {
+  animation: v-exp-phone-bob 5.4s ease-in-out infinite -2.1s;
+}
+
+/* Sparkle & Heart animations */
+.v-exp-sparkle-twinkle {
+  animation: v-exp-twinkle 2.6s ease-in-out infinite;
+}
+
+.v-exp-heart-pop {
+  animation: v-exp-heart-burst 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.v-exp-slide-enter {
+  animation: v-exp-slide-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.v-exp-rise {
+  animation: v-exp-rise-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.v-exp-popover-enter {
+  animation: v-exp-popover 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes v-exp-flash-sweep {
+  0%,
+  58% {
+    transform: translateX(-140%);
+  }
+  82%,
+  100% {
+    transform: translateX(340%);
+  }
+}
+
+@keyframes v-exp-banner-flash {
+  0%,
+  65% {
+    transform: translateX(-60%);
+    opacity: 0;
+  }
+  75% {
+    opacity: 1;
+  }
+  92%,
+  100% {
+    transform: translateX(460%);
+    opacity: 0;
+  }
+}
+
+@keyframes v-exp-aurora-breathe {
+  from {
+    opacity: 0.55;
+    transform: scale(1) translateY(0px);
+  }
+  to {
+    opacity: 0.92;
+    transform: scale(1.06) translateY(-6px);
+  }
+}
+
+@keyframes v-exp-phone-bob {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes v-exp-phone-bob-main {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes v-exp-twinkle {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.18) rotate(12deg);
+    opacity: 1;
+    filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.7));
+  }
+}
+
+@keyframes v-exp-heart-burst {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.38);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes v-exp-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes v-exp-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes v-exp-popover {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Seamless Wallpaper of the Day Loop */
+.v-wotd-marquee-viewport {
+  position: relative;
+  overflow: hidden;
+  padding: 4px 0 8px;
+}
+
+.v-wotd-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: v-wotd-marquee 38s linear infinite;
+}
+
+.v-wotd-marquee-viewport:hover .v-wotd-marquee-track,
+.v-wotd-marquee-viewport:focus-within .v-wotd-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes v-wotd-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Center-of-Wallpaper Like (Empty -> Full) & Unlike (Broken Heart + Sand Drop) */
+.v-exp-center-like-ring {
+  animation: v-exp-center-like-ring 820ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.v-exp-center-like-outline {
+  animation: v-exp-center-like-outline 820ms ease-out forwards;
+}
+
+.v-exp-center-like-fill {
+  animation: v-exp-center-like-fill 820ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.v-exp-heart-split-left {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: v-exp-heart-split-left 880ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.v-exp-heart-split-right {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: v-exp-heart-split-right 880ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.v-exp-sand-grain {
+  animation: v-exp-sand-fall 880ms cubic-bezier(0.42, 0, 0.85, 0.65) forwards;
+}
+
+@keyframes v-exp-center-like-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  30% {
+    opacity: 0.9;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+
+@keyframes v-exp-center-like-outline {
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  42% {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes v-exp-center-like-fill {
+  0%,
+  16% {
+    opacity: 0;
+    transform: scale(0.42);
+  }
+  44% {
+    opacity: 1;
+    transform: scale(1.26);
+    filter: drop-shadow(0 0 22px rgba(244, 63, 94, 0.9));
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1);
+    filter: drop-shadow(0 0 16px rgba(236, 72, 153, 0.8));
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.92) translateY(-6px);
+  }
+}
+
+@keyframes v-exp-heart-split-left {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  32% {
+    opacity: 1;
+    transform: translate(-5px, -2px) rotate(-14deg) scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-15px, 26px) rotate(-28deg) scale(0.76);
+  }
+}
+
+@keyframes v-exp-heart-split-right {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  32% {
+    opacity: 1;
+    transform: translate(5px, 0) rotate(14deg) scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(15px, 30px) rotate(30deg) scale(0.74);
+  }
+}
+
+@keyframes v-exp-sand-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0) scale(0.8);
+  }
+  20% {
+    opacity: 0.95;
+    transform: translate3d(var(--sx, 0px), 8px, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--sx, 0px) * 1.45), var(--sy, 58px), 0) scale(0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-exp-root *,
+  .v-exp-root *::before,
+  .v-exp-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
