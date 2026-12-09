@@ -17,9 +17,8 @@ import {
   EyeOff,
   LockKeyhole,
   Mail,
-  Settings,
   UserRound,
-  WalletCards,
+  X,
 } from "lucide-react";
 import { createClient } from "@vignify/supabase/client";
 import { VignifyLogo } from "@vignify/ui";
@@ -106,14 +105,46 @@ export function LandingAuthProvider({
   children,
   initialMode,
   nextPath = null,
+  initialUser = null,
+  initialError = "",
 }: {
   children: ReactNode;
   initialMode: AuthMode | null;
   nextPath?: string | null;
+  initialUser?: LandingUser | null;
+  initialError?: string;
 }) {
   const router = useRouter();
-  const [user, setUser] = useState<LandingUser | null>(null);
+  const [user, setUser] = useState<LandingUser | null>(initialUser);
   const [mode, setMode] = useState<AuthMode | null>(initialMode);
+  const targetPath =
+    nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//")
+      ? nextPath
+      : "/explore";
+
+  useEffect(() => {
+    if (mode) {
+      router.prefetch(targetPath);
+    }
+  }, [mode, router, targetPath]);
+
+  function closeModal() {
+    setMode(null);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (
+        url.searchParams.has("auth") ||
+        url.searchParams.has("next") ||
+        url.searchParams.has("authError")
+      ) {
+        url.searchParams.delete("auth");
+        url.searchParams.delete("next");
+        url.searchParams.delete("authError");
+        const cleanUrl = url.pathname + (url.search || "") + url.hash;
+        window.history.replaceState({}, "", cleanUrl);
+      }
+    }
+  }
 
   useEffect(() => {
     if (
@@ -140,7 +171,15 @@ export function LandingAuthProvider({
           url.searchParams.delete("code");
           window.history.replaceState({}, "", url.pathname + url.search + url.hash);
           void supabase.auth.getUser().then(({ data }) => {
-            if (data.user) setUser(getLandingUser(data.user));
+            if (data.user) {
+              setUser(getLandingUser(data.user));
+              if (initialMode !== "reset") {
+                router.replace(targetPath);
+                router.refresh();
+              }
+            } else {
+              setUser(null);
+            }
           });
         });
       }
@@ -171,7 +210,11 @@ export function LandingAuthProvider({
           console.error("Unable to load the signed-in user:", error.message);
           return;
         }
-        if (data.user) setUser(getLandingUser(data.user));
+        if (data.user) {
+          setUser(getLandingUser(data.user));
+        } else {
+          setUser(null);
+        }
       });
     } catch (error) {
       console.error("Unable to initialize account status:", error);
@@ -180,7 +223,7 @@ export function LandingAuthProvider({
     return () => {
       unsubscribe?.();
     };
-  }, []);
+  }, [initialMode, router, targetPath]);
 
   return (
     <AuthContext.Provider value={{ user, setUser, openAuth: setMode }}>
@@ -189,15 +232,12 @@ export function LandingAuthProvider({
         <LandingAuthModal
           key={mode}
           initialMode={mode}
-          onClose={() => setMode(null)}
+          nextPath={targetPath}
+          initialError={initialError}
+          onClose={closeModal}
           onSignedIn={(signedInUser) => {
             setUser(signedInUser);
-            setMode(null);
-            if (nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//")) {
-              router.push(nextPath);
-            } else {
-              router.push("/explore");
-            }
+            router.replace(targetPath);
             router.refresh();
           }}
         />
@@ -207,122 +247,56 @@ export function LandingAuthProvider({
 }
 
 export function LandingAuthActions() {
-  const { user, setUser, openAuth } = useLandingAuth();
+  const { user, openAuth } = useLandingAuth();
   const router = useRouter();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [signOutError, setSignOutError] = useState("");
-
-  async function handleSignOut() {
-    setSignOutError("");
-    try {
-      const { error } = await createClient().auth.signOut();
-      if (error) {
-        console.error("Unable to sign out:", error.message);
-        setSignOutError("Could not sign out. Please try again.");
-        return;
-      }
-
-      setMenuOpen(false);
-      setUser(null);
-      router.refresh();
-    } catch (error) {
-      console.error("Unable to sign out:", error);
-      setSignOutError("Could not sign out. Please try again.");
-    }
-  }
-
-  if (!user) {
-    return (
-      <>
-        <button
-          className="landing-signin"
-          type="button"
-          onClick={() => openAuth("login")}
-        >
-          Sign in
-        </button>
-        <button
-          className="landing-button landing-button--small"
-          type="button"
-          onClick={() => openAuth("signup")}
-        >
-          Login
-        </button>
-      </>
-    );
-  }
 
   return (
-    <div className="landing-account">
+    <div className="v-landing-auth-actions">
       <button
-        className="landing-account__trigger"
+        className="v-landing-signin"
         type="button"
-        aria-label="Open account settings"
-        aria-expanded={menuOpen}
-        onClick={() => setMenuOpen((open) => !open)}
+        onClick={() => {
+          if (user) {
+            router.push("/explore");
+          } else {
+            openAuth("login");
+          }
+        }}
       >
-        <Settings size={17} aria-hidden="true" />
+        Sign In
       </button>
-      {menuOpen && (
-        <div className="landing-account__menu">
-          <div className="landing-account__identity">
-            <span className="landing-account__avatar">
-              {user.name.slice(0, 1).toUpperCase()}
-            </span>
-            <span>
-              <strong>{user.name}</strong>
-              <small>{user.email}</small>
-            </span>
-          </div>
-          <Link href="/profile" onClick={() => setMenuOpen(false)}>
-            <UserRound size={15} aria-hidden="true" />
-            My profile
-          </Link>
-          <Link
-            href="/profile?tab=settings"
-            onClick={() => setMenuOpen(false)}
-          >
-            <Settings size={15} aria-hidden="true" />
-            Profile settings
-          </Link>
-          <Link
-            href="/profile?tab=earnings"
-            onClick={() => setMenuOpen(false)}
-          >
-            <WalletCards size={15} aria-hidden="true" />
-            Earnings account
-          </Link>
-          {signOutError && (
-            <p className="landing-account__error" role="alert">
-              {signOutError}
-            </p>
-          )}
-          <button
-            type="button"
-            className="landing-account__signout"
-            onClick={handleSignOut}
-          >
-            Sign out
-          </button>
-        </div>
-      )}
+      <button
+        className="v-landing-get-started"
+        type="button"
+        onClick={() => {
+          if (user) {
+            router.push("/explore");
+          } else {
+            openAuth("signup");
+          }
+        }}
+      >
+        <span>Get Started</span>
+      </button>
     </div>
   );
 }
 
 export function LandingAuthButton({
   mode = "signup",
+  authenticatedHref = "/creator",
   children,
   className,
 }: {
   mode?: AuthMode;
+  authenticatedHref?: string;
   children: ReactNode;
   className: string;
 }) {
   const { user, openAuth } = useLandingAuth();
   if (user) {
     return (
-      <Link href="/creator" className={className}>
+      <Link href={authenticatedHref} className={className}>
         {children}
       </Link>
     );
@@ -339,12 +313,45 @@ export function LandingAuthButton({
   );
 }
 
+function GoogleLogoIcon() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <path
+        fill="#4285F4"
+        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.3 0 6.08-1.09 8.11-2.96l-3.88-3.05c-1.08.72-2.47 1.15-4.23 1.15-3.25 0-6.01-2.19-6.99-5.14H1.01v3.14C3.05 21.19 7.21 24 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.01 14c-.25-.72-.39-1.49-.39-2.29s.14-1.57.39-2.29V6.28H1.01C.37 7.56 0 9.01 0 11.71s.37 4.15 1.01 5.43L5.01 14Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.58c1.8 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.09 15.29 0 12 0 7.21 0 3.05 2.81 1.01 6.85L5.01 10c.98-2.95 3.74-5.42 6.99-5.42Z"
+      />
+    </svg>
+  );
+}
+
 function LandingAuthModal({
   initialMode,
+  nextPath,
+  initialError = "",
   onClose,
   onSignedIn,
 }: {
   initialMode: AuthMode;
+  nextPath: string;
+  initialError?: string;
   onClose: () => void;
   onSignedIn: (user: LandingUser) => void;
 }) {
@@ -356,9 +363,78 @@ function LandingAuthModal({
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(initialError);
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  const [isRedirecting, setIsRedirecting] = useState(false);
+
+  async function handleGoogleAuth() {
+    setError("");
+    setMessage("");
+
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+    const supabasePublishableKey =
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+
+    if (!supabaseUrl || !supabasePublishableKey) {
+      setError(
+        "Google authentication is unavailable because Supabase is not configured.",
+      );
+      return;
+    }
+
+    setIsGoogleLoading(true);
+    try {
+      try {
+        const settingsResponse = await fetch(
+          new URL("/auth/v1/settings", supabaseUrl).toString(),
+          {
+            headers: { apikey: supabasePublishableKey },
+            cache: "no-store",
+          },
+        );
+        if (settingsResponse.ok) {
+          const settings = (await settingsResponse.json()) as {
+            external?: Record<string, boolean>;
+          };
+          if (settings.external && settings.external.google === false) {
+            setError(
+              "Google sign-in is not enabled in Supabase yet. Enable the Google provider in your Supabase Auth settings or continue with email.",
+            );
+            setIsGoogleLoading(false);
+            return;
+          }
+        }
+      } catch {
+        // Proceed to OAuth redirect if the settings pre-check cannot complete.
+      }
+
+      const supabase = createClient();
+      const callbackUrl = new URL("/auth/callback", window.location.origin);
+      callbackUrl.searchParams.set("next", nextPath);
+
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: callbackUrl.toString(),
+          queryParams: {
+            access_type: "offline",
+            prompt: "select_account",
+          },
+        },
+      });
+
+      if (oauthError) {
+        setError(oauthError.message);
+        setIsGoogleLoading(false);
+      }
+    } catch (oauthErr) {
+      console.error("Google sign-in failed:", oauthErr);
+      setError("Unable to start Google sign-in. Please try again.");
+      setIsGoogleLoading(false);
+    }
+  }
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -411,6 +487,7 @@ function LandingAuthModal({
           return;
         }
 
+        setIsRedirecting(true);
         onSignedIn({
           email: result.user.email ?? normalizedEmail,
           name: result.user.name ?? normalizedEmail.split("@")[0],
@@ -471,6 +548,7 @@ function LandingAuthModal({
           return;
         }
 
+        setIsRedirecting(true);
         onSignedIn({ name: name.trim(), email: normalizedEmail });
         return;
       }
@@ -616,6 +694,14 @@ function LandingAuthModal({
 
         <div className="landing-auth-form-panel v-auth-form-enter">
           <div className="landing-auth-glass v-auth-glass">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close authentication modal"
+              className="absolute right-4 top-4 z-10 grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-white/5 text-slate-300 transition hover:bg-white/15 hover:text-white active:scale-90"
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
             <div className="landing-auth-heading">
               <p className="landing-auth-eyebrow">
                 {mode === "login"
@@ -645,6 +731,33 @@ function LandingAuthModal({
                 )}
               </div>
             ) : (
+              <>
+              {(mode === "login" || mode === "signup") && (
+                <>
+                  <button
+                    type="button"
+                    className="landing-auth-google"
+                    onClick={() => void handleGoogleAuth()}
+                    disabled={isGoogleLoading || isSubmitting || isRedirecting}
+                  >
+                    <GoogleLogoIcon />
+                    <span>
+                      {isGoogleLoading
+                        ? "Connecting to Google..."
+                        : mode === "signup"
+                          ? "Sign up with Google"
+                          : "Sign in with Google"}
+                    </span>
+                  </button>
+
+                  <div className="landing-auth-divider" aria-hidden="true">
+                    <span />
+                    <small>or continue with email</small>
+                    <span />
+                  </div>
+                </>
+              )}
+
               <form
                 className="landing-auth-form"
                 onSubmit={handleSubmit}
@@ -771,12 +884,17 @@ function LandingAuthModal({
               <button
                 type="submit"
                 className="landing-auth-submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || isGoogleLoading || isRedirecting}
               >
-                {isSubmitting ? "Please wait..." : submitLabels[mode]}
-                {!isSubmitting && <ArrowRight size={17} />}
+                {isRedirecting
+                  ? "Redirecting..."
+                  : isSubmitting
+                    ? "Please wait..."
+                    : submitLabels[mode]}
+                {!isSubmitting && !isRedirecting && <ArrowRight size={17} />}
               </button>
               </form>
+              </>
             )}
 
             <div className="landing-auth-switch">

@@ -2,107 +2,179 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
-  ArrowRight,
   Camera,
   Crown,
   Download,
-  Gem,
   Layers,
-  Layers3,
   LayoutGrid,
   MessageCircle,
   Music2,
-  Palette,
   Play,
   PlayCircle,
-  RefreshCw,
-  Search,
-  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   Star,
   Users,
-  UsersRound,
   Zap,
 } from "lucide-react";
-import { ThemeSwitcher } from "@/components/theme-switcher";
-import { LandingWallpaperGallery } from "@/components/landing-wallpaper-gallery";
+import { VignifyLogo } from "@vignify/ui";
 import {
-  LandingAuthActions,
   LandingAuthButton,
   LandingAuthProvider,
 } from "@/components/landing-auth";
-import { VignifyLogo } from "@vignify/ui";
+import { LandingHeader } from "@/components/LandingHeader";
+import { LandingHeroPhones } from "@/components/LandingHeroPhones";
+import {
+  LandingTrendingCarousel,
+  type TrendingCardItem,
+} from "@/components/LandingTrendingCarousel";
+import {
+  AndroidHeadIcon,
+  BracketGridIcon,
+  MinimalIconsCollectionArtwork,
+} from "@/components/LandingVisualPreviews";
+import { getPublishedWallpapers } from "@/lib/public-wallpapers";
+import { createClient } from "@vignify/supabase/server";
 
-const categories: {
-  name: string;
-  count: string;
-  href: string;
-  image: string;
-}[] = [
+const HERO_CATEGORIES = [
   {
     name: "Wallpapers",
-    count: "10,000+",
+    sub: "Stunning 4K & HD",
     href: "/explore/wallpapers",
-    image: "/images/landing/category-wallpapers.png",
+    Icon: Zap,
+    iconTone: "v-strip-icon--purple",
   },
   {
     name: "Themes",
-    count: "200+",
+    sub: "Complete UI themes",
     href: "/explore/themes",
-    image: "/images/landing/category-themes.png",
+    Icon: Layers,
+    iconTone: "v-strip-icon--magenta",
   },
   {
-    name: "Icon Packs",
-    count: "1,000+",
+    name: "Icons",
+    sub: "Unique icon packs",
     href: "/explore/icon-packs",
-    image: "/images/landing/category-icons.png",
+    Icon: BracketGridIcon,
+    iconTone: "v-strip-icon--indigo",
   },
   {
     name: "Ringtones",
-    count: "500+",
+    sub: "Custom ringtones",
     href: "/explore/ringtones",
-    image: "/images/landing/category-ringtones.png",
+    Icon: Music2,
+    iconTone: "v-strip-icon--pink",
   },
   {
     name: "Widgets",
-    count: "300+",
+    sub: "Useful & stylish",
     href: "/explore/widgets",
-    image: "/images/landing/category-widgets.png",
+    Icon: LayoutGrid,
+    iconTone: "v-strip-icon--cyan",
   },
   {
     name: "Live Wallpapers",
-    count: "150+",
+    sub: "Dynamic & animated",
     href: "/explore/live-wallpapers",
-    image: "/images/landing/category-live-wallpapers.png",
+    Icon: PlayCircle,
+    iconTone: "v-strip-icon--rose",
+  },
+  {
+    name: "Controls",
+    sub: "Personalize your system",
+    href: "/explore/setups",
+    Icon: SlidersHorizontal,
+    iconTone: "v-strip-icon--sky",
+  },
+] as const;
+
+const FEATURED_COLLECTIONS = [
+  {
+    name: "Nature Vibes",
+    count: "120+ items",
+    href: "/explore/wallpapers",
+    image: "/images/landing/sunset-peaks.jpg",
+  },
+  {
+    name: "Dark Setups",
+    count: "85+ items",
+    href: "/explore/setups",
+    image: "/images/landing/dark-setups.jpg",
+  },
+  {
+    name: "Minimal Icons",
+    count: "300+ items",
+    href: "/explore/icon-packs",
+    artworkKind: "minimal-icons-collection" as const,
+  },
+  {
+    name: "HyperOS Style",
+    count: "90+ items",
+    href: "/explore/themes",
+    image: "/images/landing/hyperos-theme.jpg",
+  },
+  {
+    name: "Anime World",
+    count: "150+ items",
+    href: "/explore/live-wallpapers",
+    image: "/images/landing/anime-world.jpg",
   },
 ];
 
-const heroCategoryStrip = [
-  { name: "Wallpapers", sub: "Stunning 4K & HD", href: "/explore/wallpapers", Icon: Zap },
-  { name: "Themes", sub: "Complete UI themes", href: "/explore/themes", Icon: Palette },
-  { name: "Icons", sub: "Unique icon packs", href: "/explore/icon-packs", Icon: LayoutGrid },
-  { name: "Ringtones", sub: "Custom ringtones", href: "/explore/ringtones", Icon: Music2 },
-  { name: "Widgets", sub: "Useful & stylish", href: "/explore/widgets", Icon: Layers },
-  { name: "Live Wallpapers", sub: "Dynamic & animated", href: "/explore/live-wallpapers", Icon: PlayCircle },
-  { name: "Controls", sub: "Personalize your system", href: "/explore/setups", Icon: SlidersHorizontal },
-] as const;
+function formatCompactCount(count: number): string {
+  if (count >= 1_000_000) {
+    return `${(count / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
+  }
+  if (count >= 1_000) {
+    return `${(count / 1_000).toFixed(1).replace(/\.0$/, "")}K`;
+  }
+  return count.toLocaleString("en-US");
+}
 
-const featuredCollections = [
-  { name: "Nature Vibes", count: "120+ items", href: "/explore/wallpapers", image: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=600&q=85" },
-  { name: "Dark Setups", count: "85+ items", href: "/explore/setups", image: "/images/landing/category-wallpapers.png" },
-  { name: "Minimal Icons", count: "300+ items", href: "/explore/icon-packs", image: "/images/landing/category-icons.png" },
-  { name: "HyperOS Style", count: "90+ items", href: "/explore/themes", image: "/images/landing/category-themes.png" },
-  { name: "Anime World", count: "150+ items", href: "/explore/live-wallpapers", image: "/images/landing/category-live-wallpapers.png" },
-] as const;
+async function TrendingCarouselLoader() {
+  const result = await getPublishedWallpapers(undefined, {
+    limit: 16,
+    sort: "trending",
+  });
 
-function Brand() {
-  return (
-    <Link href="/" className="landing-brand" aria-label="Vignify home">
-      <VignifyLogo size={32} ariaLabel="Vignify mark" />
-      <span>Vignify</span>
-    </Link>
-  );
+  if (result.status !== "ready" || result.wallpapers.length === 0) {
+    return <LandingTrendingCarousel liveItems={[]} />;
+  }
+
+  const creatorIds = [
+    ...new Set(result.wallpapers.map((w) => w.creator_id).filter(Boolean)),
+  ];
+  const creatorMap = new Map<string, string>();
+
+  if (creatorIds.length > 0) {
+    try {
+      const supabase = await createClient();
+      const { data: profiles } = await supabase
+        .from("profiles")
+        .select("id,username,display_name")
+        .in("id", creatorIds);
+
+      for (const profile of profiles ?? []) {
+        const label = profile.username
+          ? `@${profile.username}`
+          : profile.display_name || "@vignify";
+        creatorMap.set(profile.id, label);
+      }
+    } catch {
+      // Fallback gracefully if profiles table lookup fails
+    }
+  }
+
+  const liveItems: TrendingCardItem[] = result.wallpapers.map((wallpaper) => ({
+    id: `live-${wallpaper.id}`,
+    title: wallpaper.title,
+    creator: creatorMap.get(wallpaper.creator_id) ?? "@vignify",
+    downloads: formatCompactCount(Math.max(0, wallpaper.downloads_count)),
+    likes: formatCompactCount(Math.max(0, wallpaper.likes_count)),
+    image: `/api/wallpapers/${wallpaper.id}/image`,
+  }));
+
+  return <LandingTrendingCarousel liveItems={liveItems} />;
 }
 
 export default async function HomePage({
@@ -111,336 +183,394 @@ export default async function HomePage({
   searchParams: Promise<{
     auth?: string | string[];
     next?: string | string[];
+    authError?: string | string[];
   }>;
 }) {
-  const { auth, next } = await searchParams;
+  const { auth, next, authError } = await searchParams;
   const requestedMode = Array.isArray(auth) ? auth[0] : auth;
   const requestedNext = Array.isArray(next) ? next[0] : next;
+  const requestedAuthError = Array.isArray(authError) ? authError[0] : authError;
+  const initialError =
+    requestedAuthError === "google"
+      ? "Google sign-in could not be completed. Please try again."
+      : "";
   const nextPath =
     typeof requestedNext === "string" &&
-    requestedNext.startsWith("/") &&
-    !requestedNext.startsWith("//")
+      requestedNext.startsWith("/") &&
+      !requestedNext.startsWith("//")
       ? requestedNext
       : null;
   const initialMode =
     requestedMode === "login" ||
-    requestedMode === "signup" ||
-    requestedMode === "forgot" ||
-    requestedMode === "reset"
+      requestedMode === "signup" ||
+      requestedMode === "forgot" ||
+      requestedMode === "reset"
       ? requestedMode
       : null;
 
+  let initialUser: { name: string; email: string } | null = null;
+  if (
+    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() &&
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim()
+  ) {
+    try {
+      const supabase = await createClient();
+      const { data } = await supabase.auth.getUser();
+      if (data.user) {
+        const email = data.user.email ?? "";
+        const name =
+          (typeof data.user.user_metadata?.full_name === "string" &&
+            data.user.user_metadata.full_name) ||
+          (typeof data.user.user_metadata?.name === "string" &&
+            data.user.user_metadata.name) ||
+          email.split("@")[0] ||
+          "Vignify member";
+        initialUser = { name, email };
+      }
+    } catch {
+      // Ignore auth lookup errors on landing page
+    }
+  }
+
   return (
-    <LandingAuthProvider initialMode={initialMode} nextPath={nextPath}>
-    <main className="landing-page">
-      <div className="landing-ambient" aria-hidden="true">
-        <span className="landing-ambient__glow landing-ambient__glow--one" />
-        <span className="landing-ambient__glow landing-ambient__glow--two" />
-        <span className="landing-ambient__stars" />
-      </div>
-
-      <header className="landing-header">
-        <div className="landing-container landing-header__inner">
-          <Brand />
-
-          <nav className="landing-nav" aria-label="Main navigation">
-            <Link className="landing-nav__active" href="/explore/wallpapers">
-              Wallpapers
-            </Link>
-            <Link href="/explore/themes">Themes</Link>
-            <Link href="/explore/icon-packs">Icons</Link>
-            <Link href="/explore/ringtones">Ringtones</Link>
-            <Link href="/explore/widgets">Widgets</Link>
-            <Link href="/creator">Creators</Link>
-            <Link href="/about">Community</Link>
-          </nav>
-
-          <div className="landing-header__actions">
-            <form action="/search" method="get" className="landing-search">
-              <input
-                type="search"
-                name="q"
-                placeholder="Search wallpapers, themes, icons..."
-                aria-label="Search wallpapers and themes"
-              /> <button type="submit" aria-label="Search">
-                <Search size={16} aria-hidden="true" />
-              </button>
-            </form>
-            <ThemeSwitcher compact />
-            <LandingAuthActions />
-          </div>
-        </div>
-      </header>
-
-      <section className="landing-hero">
-        <div className="landing-container landing-hero__grid">
-          <div className="landing-hero__copy">
-            <p className="landing-eyebrow">
-              <span className="landing-eyebrow__dot" />
-              Android Customization Marketplace
-            </p>
-            <h1>
-              Make Your <span className="text-gradient">Android</span>
-              <br />
-              Truly <span>Yours</span>
-            </h1>
-            <p className="landing-hero__description">
-              Discover premium wallpapers, themes, icon packs, ringtones,
-              widgets, live wallpapers and more — from talented creators around
-              the world.
-            </p>
-            <div className="landing-hero__actions">
-              <Link className="landing-button" href="/explore">
-                Explore Now
-                <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-              <LandingAuthButton className="landing-button landing-button--outline">
-                <Crown size={15} aria-hidden="true" />
-                Become a Creator
-              </LandingAuthButton>
-            </div>
-            <div className="landing-stats" aria-label="Vignify marketplace stats">
-              <div className="vignify-hero-stat">
-                <Download size={16} className="text-[#c084fc]" aria-hidden="true" />
-                <div>
-                  <strong>1M+</strong>
-                  <span>Downloads</span>
-                </div>
-              </div>
-              <div className="vignify-hero-stat">
-                <Users size={16} className="text-[#c084fc]" aria-hidden="true" />
-                <div>
-                  <strong>50K+</strong>
-                  <span>Creators</span>
-                </div>
-              </div>
-              <div className="vignify-hero-stat">
-                <Layers size={16} className="text-[#c084fc]" aria-hidden="true" />
-                <div>
-                  <strong>100K+</strong>
-                  <span>Customizations</span>
-                </div>
-              </div>
-              <div className="vignify-hero-stat">
-                <Star size={16} className="text-[#facc15]" aria-hidden="true" />
-                <div>
-                  <strong>4.8 ★</strong>
-                  <span>User Rating</span>
-                </div>
-              </div>
-            </div>
-            <div className="landing-hero__social-proof">
-              <div className="landing-avatars" aria-hidden="true">
-                <span>V</span>
-                <span>A</span>
-                <span>R</span>
-                <span>M</span>
-              </div>
-              <p>Trusted by 100,000+ Android users</p>
-            </div>
-          </div>
-
-          <div className="landing-showcase">
+    <LandingAuthProvider
+      key={initialUser?.email ?? "guest"}
+      initialMode={initialMode}
+      nextPath={nextPath}
+      initialUser={initialUser}
+      initialError={initialError}
+    >
+      <div className="v-landing-root">
+        {/* Cosmic Space & Twinkling Starfield Backdrop */}
+        <div className="v-landing-backdrop" aria-hidden="true">
+          <div className="v-landing-hero-art">
             <Image
-              src="/images/landing/hero-phones.png"
-              alt="Three Vignify Android phone previews surrounded by neon artwork"
+              src="/images/landing/hero-stage.jpg"
+              alt=""
               fill
-              sizes="(max-width: 720px) 100vw, 55vw"
-              className="landing-showcase__image"
-              preload
+              priority
+              sizes="100vw"
+              className="object-cover object-center opacity-75"
             />
+            <div className="v-landing-hero-art__vignette" />
           </div>
+          <span className="v-landing-glow v-landing-glow--left" />
+          <span className="v-landing-glow v-landing-glow--right" />
+          <span className="v-landing-stars" />
         </div>
-      </section>
 
-      {/* 7-Category Strip */}
-      <section className="vignify-hero-strip" aria-label="Customization categories">
-        <div className="landing-container">
-          <div className="vignify-hero-strip__grid">
-            {heroCategoryStrip.map(({ name, sub, href, Icon }) => (
-              <Link href={href} className="vignify-strip-card" key={name}>
-                <span className="vignify-strip-card__icon">
-                  <Icon size={20} aria-hidden="true" />
-                </span>
-                <strong>{name}</strong>
-                <small>{sub}</small>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+        <LandingHeader />
 
-      {/* Featured Collections */}
-      <section className="landing-section vignify-featured-section" aria-label="Featured Collections">
-        <div className="landing-container">
-          <div className="landing-section__heading">
-            <div className="landing-trending__title">
-              <Sparkles size={20} className="text-[#ed16e9]" aria-hidden="true" />
-              <span>
-                <h2>Featured Collections</h2>
-                <small>Handpicked collections to transform your device.</small>
-              </span>
-            </div>
-            <Link className="landing-text-link" href="/categories">
-              View All <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
-
-          <div className="vignify-featured-grid">
-            {featuredCollections.map((col) => (
-              <Link href={col.href} className="vignify-featured-card" key={col.name}>
-                <div className="vignify-featured-card__media">
-                  <Image
-                    src={col.image}
-                    alt={col.name}
-                    fill
-                    unoptimized
-                    sizes="(max-width: 640px) 46vw, 19vw"
-                    className="vignify-showcase-img"
-                  />
+        <main className="v-landing-main">
+          {/* HERO SECTION */}
+          <section className="v-landing-hero" aria-label="Hero">
+            <div className="v-landing-container v-landing-hero__grid">
+              <div className="v-landing-hero__copy">
+                <div className="v-hero-badge">
+                  <AndroidHeadIcon size={15} />
+                  <span>Android Customization Marketplace</span>
                 </div>
-                <div className="vignify-featured-card__info">
-                  <strong>{col.name}</strong>
-                  <small>{col.count}</small>
+
+                <h1 className="v-hero-title">
+                  Make Your{" "}
+                  <span className="v-hero-title__android">
+                    Android
+                    <svg
+                      className="v-hero-title__swoosh"
+                      viewBox="0 0 220 14"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M4 10C65 3 145 2 216 9"
+                        stroke="url(#v-hero-swoosh-grad)"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                      />
+                      <defs>
+                        <linearGradient
+                          id="v-hero-swoosh-grad"
+                          x1="4"
+                          y1="10"
+                          x2="216"
+                          y2="9"
+                          gradientUnits="userSpaceOnUse"
+                        >
+                          <stop offset="0%" stopColor="#a855f7" stopOpacity="0.1" />
+                          <stop offset="45%" stopColor="#e879f9" />
+                          <stop offset="100%" stopColor="#c084fc" stopOpacity="0.1" />
+                        </linearGradient>
+                      </defs>
+                    </svg>
+                  </span>
+                  <br />
+                  Truly <span className="v-hero-title__yours">Yours</span>
+                </h1>
+
+                <p className="v-hero-desc">
+                  Discover premium wallpapers, themes, icon packs, ringtones,
+                  widgets, live wallpapers and more — from talented creators
+                  around the world.
+                </p>
+
+                <div className="v-hero-actions">
+                  <LandingAuthButton
+                    mode="login"
+                    authenticatedHref="/explore"
+                    className="v-landing-btn-primary"
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 100 100"
+                      fill="none"
+                      xmlns="http://w3.org"
+                      aria-hidden="true"
+                    >
+                      {/* Top-left pink star */}
+                      <path d="M28 6C31 18 38 25 50 28C38 31 31 38 28 50C25 38 18 31 6 28C18 25 25 18 28 6Z" fill="#F8C4BC" />
+                      {/* Right magenta star */}
+                      <path d="M78 24C80 32 85 37 93 39C85 41 80 46 78 54C76 46 71 41 63 39C71 37 76 32 78 24Z" fill="#EB739B" />
+                      {/* Main yellow star */}
+                      <path d="M51 33C56 51 66 61 84 66C66 71 56 81 51 99C46 81 36 71 18 66C36 61 46 51 51 33Z" fill="#FFC833" />
+                      {/* Accent dots */}
+                      <circle cx="62" cy="17" r="4" fill="#3B9DF8" />
+                      <circle cx="14" cy="52" r="4" fill="#EF3E0C" />
+                      <circle cx="74" cy="87" r="4" fill="#EB739B" />
+                    </svg>
+                    <span>Explore Now</span>
+                  </LandingAuthButton>
+
+                  <LandingAuthButton className="v-landing-btn-outline">
+                    <Crown
+                      size={16}
+                      className="text-[#fbbf24] v-btn-crown"
+                      aria-hidden="true"
+                    />
+                    <span>Become a Creator</span>
+                  </LandingAuthButton>
                 </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      <section className="landing-section landing-trending" id="wallpapers">
-        <div className="landing-container">
-          <div className="landing-section__heading">
-            <div className="landing-trending__title">
-              <span>
-                <h2>Trending &amp; Community Showcase</h2>
-                <small>
-                  Wallpapers, themes, icon packs, ringtones &amp; controls for every device
-                </small>
-              </span>
+                <div
+                  className="v-hero-stats"
+                  aria-label="Vignify marketplace statistics"
+                >
+                  <div className="v-hero-stat">
+                    <Download
+                      size={18}
+                      className="v-hero-stat__icon"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <strong>1M+</strong>
+                      <span>Downloads</span>
+                    </div>
+                  </div>
+
+                  <div className="v-hero-stat">
+                    <Users
+                      size={18}
+                      className="v-hero-stat__icon"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <strong>50K+</strong>
+                      <span>Creators</span>
+                    </div>
+                  </div>
+
+                  <div className="v-hero-stat">
+                    <Layers
+                      size={18}
+                      className="v-hero-stat__icon"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <strong>100K+</strong>
+                      <span>Customizations</span>
+                    </div>
+                  </div>
+
+                  <div className="v-hero-stat">
+                    <Star
+                      size={18}
+                      className="v-hero-stat__icon"
+                      aria-hidden="true"
+                    />
+                    <div className="flex flex-col">
+                      <div className="inline-flex items-center gap-1 font-bold whitespace-nowrap">
+                        <strong>4.8</strong>
+                        <strong className="text-[#ffe100] text-lg">★</strong>
+                      </div>
+                      <span className="text-xs text-gray-500">User Rating</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="v-landing-hero__visual">
+                <LandingHeroPhones />
+              </div>
             </div>
-          </div>
+          </section>
 
-          <Suspense
-            fallback={
-              <p className="landing-wallpaper-gallery__message" role="status">
-                Loading wallpapers...
-              </p>
-            }
+          {/* 7-CATEGORY GLASS CARDS STRIP */}
+          <section
+            className="v-landing-strip"
+            aria-label="Customization categories"
           >
-            <LandingWallpaperGallery />
+            <div className="v-landing-container">
+              <div className="v-landing-strip__grid">
+                {HERO_CATEGORIES.map(({ name, sub, href, Icon, iconTone }, idx) => (
+                  <Link
+                    key={name}
+                    href={href}
+                    className="v-strip-card"
+                    style={{ animationDelay: `${idx * 55}ms` }}
+                  >
+                    <span className="v-card-flash" aria-hidden="true" />
+                    <span className={`v-strip-card__icon ${iconTone}`}>
+                      <Icon size={21} aria-hidden="true" />
+                    </span>
+                    <strong>{name}</strong>
+                    <small>{sub}</small>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* TRENDING NOW CAROUSEL */}
+          <Suspense fallback={<LandingTrendingCarousel />}>
+            <TrendingCarouselLoader />
           </Suspense>
-        </div>
-      </section>
 
-      <section className="landing-promo">
-        <div className="landing-container">
-          <div className="landing-promo__card">
-            <div className="landing-promo__content">
-              <div className="landing-promo__brand">
-                <VignifyLogo size={58} ariaLabel="Vignify mark" />
+          {/* FEATURED COLLECTIONS */}
+          <section
+            className="v-landing-section v-landing-section--collections"
+            aria-label="Featured Collections"
+          >
+            <div className="v-landing-container">
+              <div className="v-landing-section-head">
+                <div className="v-landing-section-head__left">
+                  <span
+                    className="v-landing-section-icon v-landing-section-icon--sparkles"
+                    aria-hidden="true"
+                  >
+                    <Sparkles size={21} fill="currentColor" />
+                  </span>
+                  <div>
+                    <h2>Featured Collections</h2>
+                    <p>Handpicked collections to transform your device.</p>
+                  </div>
+                </div>
               </div>
-              <div>
-                <h2>Become a Creator &amp; Earn</h2>
-                <p>Share your work and earn when the community downloads it.</p>
-              </div>
-            </div>
-            <div className="landing-promo__features">
-              <div>
-                <span><Gem size={22} aria-hidden="true" /></span>
-                <strong>High Quality</strong>
-              </div>
-              <div>
-                <span><RefreshCw size={22} aria-hidden="true" /></span>
-                <strong>Regular Updates</strong>
-              </div>
-              <div>
-                <span><UsersRound size={22} aria-hidden="true" /></span>
-                <strong>By Creators</strong>
-              </div>
-              <div>
-                <span><ShieldCheck size={22} aria-hidden="true" /></span>
-                <strong>Safe & Secure</strong>
-              </div>
-            </div>
-            <LandingAuthButton className="landing-button landing-button--small">
-              Start earning <ArrowRight size={15} aria-hidden="true" />
-            </LandingAuthButton>
-          </div>
-        </div>
-      </section>
 
-      <section className="landing-section landing-categories" id="categories">
-        <div className="landing-container">
-          <div className="landing-section__heading landing-section__heading--categories">
-            <div>
-              <span className="landing-categories__heading-icon">
-                <Layers3 size={22} aria-hidden="true" />
-              </span>
-              <span>
-                <h2>Explore by Category</h2>
-                <small>Find the perfect customization for your style</small>
-              </span>
+              <div className="v-featured-grid">
+                {FEATURED_COLLECTIONS.map((collection) => (
+                  <Link
+                    key={collection.name}
+                    href={collection.href}
+                    className="v-featured-card group"
+                  >
+                    <div className="v-featured-card__media">
+                      {collection.artworkKind === "minimal-icons-collection" ? (
+                        <MinimalIconsCollectionArtwork />
+                      ) : collection.image ? (
+                        <Image
+                          src={collection.image}
+                          alt={collection.name}
+                          fill
+                          sizes="(max-width: 640px) 48vw, 20vw"
+                          className="v-featured-card__img"
+                        />
+                      ) : null}
+                      <span className="v-card-flash" aria-hidden="true" />
+                    </div>
+                    <div className="v-featured-card__info">
+                      <strong>{collection.name}</strong>
+                      <small>{collection.count}</small>
+                    </div>
+                  </Link>
+                ))}
+              </div>
             </div>
-            <Link className="landing-text-link" href="/categories">
-              View All Categories <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
-          <div className="landing-category-grid">
-            {categories.map(({ name, count, href, image }) => (
-              <Link href={href} className="landing-category" key={name} aria-label={`${name}, ${count}`}>
-                <Image
-                  src={image}
-                  alt={`${name}, ${count} available`}
-                  fill
-                  sizes="(max-width: 600px) 45vw, 160px"
-                  className="landing-category__image"
-                />
-                <span className="landing-visually-hidden">{name}: {count}</span>
+          </section>
+        </main>
+
+        {/* COMPACT DARK FOOTER */}
+        <footer className="v-landing-footer">
+          <div className="v-landing-container v-landing-footer__inner">
+            <div className="flex items-center gap-3">
+              <Link
+                href="/"
+                className="v-landing-brand"
+                aria-label="Vignify home"
+              >
+                <VignifyLogo size={24} ariaLabel="Vignify mark" />
+                <span>Vignify</span>
               </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <footer className="landing-footer">
-        <div className="landing-container">
-          <div className="landing-footer__main">
-            <div className="landing-footer__brand">
-              <Brand />
-              <p>Your Android Customization Hub</p>
+              <span className="hidden text-xs text-slate-400 sm:inline">
+                Your Android Customization Hub
+              </span>
             </div>
-            <nav className="landing-footer__links" aria-label="Footer navigation">
-              <Link href="/explore">Explore</Link>
-              <Link href="/creator">Creators</Link>
-              <Link href="/about">Community</Link>
-              <Link href="/about">About</Link>
-              <Link href="/help">Help center</Link>
-              <Link href="/privacy">Privacy</Link>
-              <Link href="/terms">Terms</Link>
+
+            <nav
+              className="flex flex-wrap items-center gap-5 text-xs text-slate-400"
+              aria-label="Footer navigation"
+            >
+              <LandingAuthButton
+                mode="login"
+                authenticatedHref="/explore"
+                className="transition hover:text-white"
+              >
+                Explore
+              </LandingAuthButton>
+              <Link href="/categories" className="transition hover:text-white">
+                Categories
+              </Link>
+              <Link href="/creator" className="transition hover:text-white">
+                Creators
+              </Link>
+              <Link href="/about" className="transition hover:text-white">
+                About
+              </Link>
+              <Link href="/help" className="transition hover:text-white">
+                Help
+              </Link>
+              <Link href="/privacy" className="transition hover:text-white">
+                Privacy
+              </Link>
+              <Link href="/terms" className="transition hover:text-white">
+                Terms
+              </Link>
             </nav>
-            <nav className="landing-footer__socials" aria-label="Social media">
-              <span role="img" aria-label="YouTube">
-                            <Play size={16} fill="currentColor" aria-hidden="true" />
+
+            <div className="flex items-center gap-4">
+              <div
+                className="flex items-center gap-3 text-slate-300"
+                aria-label="Social channels"
+              >
+                <span aria-label="YouTube" className="transition hover:text-white">
+                  <Play size={14} fill="currentColor" aria-hidden="true" />
+                </span>
+                <span aria-label="X" className="text-xs font-bold transition hover:text-white">
+                  𝕏
+                </span>
+                <span aria-label="Instagram" className="transition hover:text-white">
+                  <Camera size={14} aria-hidden="true" />
+                </span>
+                <span aria-label="Discord" className="transition hover:text-white">
+                  <MessageCircle size={14} aria-hidden="true" />
+                </span>
+              </div>
+              <span className="text-xs text-slate-500">
+                © {new Date().getFullYear()} Vignify.
               </span>
-              <span role="img" aria-label="X">
-                <span aria-hidden="true">𝕏</span>
-              </span>
-              <span role="img" aria-label="Instagram">
-                <Camera size={16} aria-hidden="true" />
-              </span>
-              <span role="img" aria-label="Discord">
-                <MessageCircle size={16} aria-hidden="true" />
-              </span>
-            </nav>
-            <span className="landing-footer__copyright">
-              © {new Date().getFullYear()} Vignify. All rights reserved.
-            </span>
+            </div>
           </div>
-        </div>
-      </footer>
-    </main>
+        </footer>
+      </div>
     </LandingAuthProvider>
   );
 }

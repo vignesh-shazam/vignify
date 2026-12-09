@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
+import { createClient } from "@vignify/supabase/server";
 import { VignifyLogo } from "@vignify/ui";
 import {
   ArrowRight,
@@ -27,12 +29,37 @@ export const metadata: Metadata = {
 };
 
 export default async function ExplorePage() {
-  const result = await getPublishedWallpapers("", {
+  const wallpapersPromise = getPublishedWallpapers("", {
     limit: 8,
     page: 1,
     sort: "trending",
   });
 
+  if (
+    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() &&
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim()
+  ) {
+    const supabase = await createClient();
+    const [
+      {
+        data: { user },
+        error,
+      },
+      result,
+    ] = await Promise.all([supabase.auth.getUser(), wallpapersPromise]);
+    if (error || !user) {
+      redirect("/?auth=login");
+    }
+    return renderExploreView(result);
+  }
+
+  const result = await wallpapersPromise;
+  return renderExploreView(result);
+}
+
+function renderExploreView(
+  result: Awaited<ReturnType<typeof getPublishedWallpapers>>,
+) {
   return (
     <div className="landing-page flex min-h-screen flex-col">
       <div className="landing-ambient" aria-hidden="true">
