@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -216,6 +216,10 @@ export function ExploreTopActions() {
   const router = useRouter();
   const [notifOpen, setNotifOpen] = useState(false);
 
+  useEffect(() => {
+    router.prefetch("/");
+  }, [router]);
+
   async function handleLogout() {
     try {
       const supabase = createBrowserSupabaseClient();
@@ -223,7 +227,7 @@ export function ExploreTopActions() {
     } catch {
       // Ignore sign-out errors
     }
-    router.push("/");
+    router.replace("/");
     router.refresh();
   }
 
