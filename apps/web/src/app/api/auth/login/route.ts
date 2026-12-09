@@ -44,7 +44,9 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "Authentication is unavailable because Supabase is not configured. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY to apps/web/.env.local and restart the dev server.",
+          process.env.NODE_ENV === "development"
+            ? "Authentication is unavailable because Supabase is not configured. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY to apps/web/.env.local and restart the dev server."
+            : "Authentication is unavailable because Supabase is not configured.",
       },
       { status: 503 },
     );

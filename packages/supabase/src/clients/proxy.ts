@@ -32,7 +32,18 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     },
   });
 
-  await supabase.auth.getUser();
+  const { error } = await supabase.auth.getUser();
+  if (
+    error &&
+    (error.code === "user_not_found" ||
+      error.code === "session_not_found" ||
+      error.status === 401 ||
+      error.status === 403 ||
+      error.status === 404 ||
+      error.message?.includes("User from sub claim in JWT does not exist"))
+  ) {
+    await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+  }
 
   return supabaseResponse;
 }

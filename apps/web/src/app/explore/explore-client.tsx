@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -213,12 +213,7 @@ export function ExploreMobileNav() {
 }
 
 export function ExploreTopActions() {
-  const router = useRouter();
   const [notifOpen, setNotifOpen] = useState(false);
-
-  useEffect(() => {
-    router.prefetch("/");
-  }, [router]);
 
   async function handleLogout() {
     try {
@@ -227,8 +222,9 @@ export function ExploreTopActions() {
     } catch {
       // Ignore sign-out errors
     }
-    router.replace("/");
-    router.refresh();
+    if (typeof window !== "undefined") {
+      window.location.replace(new URL("/", window.location.origin).toString());
+    }
   }
 
   return (

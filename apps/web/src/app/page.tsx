@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import {
   Camera,
@@ -230,6 +231,10 @@ export default async function HomePage({
     } catch {
       // Ignore auth lookup errors on landing page
     }
+  }
+
+  if (initialUser && (initialMode === "login" || initialMode === "signup")) {
+    redirect(nextPath ?? "/explore");
   }
 
   return (
