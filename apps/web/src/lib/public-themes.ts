@@ -14,3 +14,21 @@ export async function getPublishedIconPacks(
 ): Promise<PublicCategoryContentItem[]> {
   return getPublishedCategoryContent("icon-packs", limit);
 }
+
+export async function getPublishedRingtones(
+  limit = 24,
+): Promise<PublicCategoryContentItem[]> {
+  return getPublishedCategoryContent("ringtones", limit);
+}
+
+export async function getPublishedWidgets(
+  limit = 24,
+): Promise<PublicCategoryContentItem[]> {
+  return getPublishedCategoryContent("widgets", limit);
+}
+
+export async function getPublishedLiveWallpapers(
+  limit = 24,
+): Promise<PublicCategoryContentItem[]> {
+  return getPublishedCategoryContent("live-wallpapers", limit);
+}

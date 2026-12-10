@@ -111,6 +111,25 @@ export default async function CategoryPage({
     redirect("/icons");
   }
 
+  if (normalizedCat === "collections") {
+    redirect("/collections");
+  }
+
+  if (normalizedCat === "ringtones" || normalizedCat === "ringtone") {
+    redirect("/ringtones");
+  }
+
+  if (normalizedCat === "widgets" || normalizedCat === "widget") {
+    redirect("/widgets");
+  }
+
+  if (
+    normalizedCat === "live-wallpapers" ||
+    normalizedCat === "live-wallpaper"
+  ) {
+    redirect("/live-wallpapers");
+  }
+
   const categoryInfo = getCategory(category);
 
   if (!categoryInfo) {

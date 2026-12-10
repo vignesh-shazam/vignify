@@ -26,6 +26,42 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(iconsUrl);
   }
 
+  if (pathname === "/Collections" || pathname === "/explore/collections") {
+    const colUrl = request.nextUrl.clone();
+    colUrl.pathname = "/collections";
+    return NextResponse.redirect(colUrl);
+  }
+
+  if (
+    pathname === "/Ringtones" ||
+    pathname === "/explore/ringtones" ||
+    pathname === "/explore/ringtone"
+  ) {
+    const ringtonesUrl = request.nextUrl.clone();
+    ringtonesUrl.pathname = "/ringtones";
+    return NextResponse.redirect(ringtonesUrl);
+  }
+
+  if (
+    pathname === "/Widgets" ||
+    pathname === "/explore/widgets" ||
+    pathname === "/explore/widget"
+  ) {
+    const widgetsUrl = request.nextUrl.clone();
+    widgetsUrl.pathname = "/widgets";
+    return NextResponse.redirect(widgetsUrl);
+  }
+
+  if (
+    pathname === "/Live-Wallpapers" ||
+    pathname === "/explore/live-wallpapers" ||
+    pathname === "/explore/live-wallpaper"
+  ) {
+    const liveUrl = request.nextUrl.clone();
+    liveUrl.pathname = "/live-wallpapers";
+    return NextResponse.redirect(liveUrl);
+  }
+
   const code = request.nextUrl.searchParams.get("code");
   if (
     request.nextUrl.pathname === "/" &&

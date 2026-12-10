@@ -303,9 +303,15 @@
 [data-theme="light"] .v-exp-root section[aria-label="Wallpaper of the Day"] h2,
 [data-theme="light"] .v-exp-root section[aria-label="Themes of the Day"] h2,
 [data-theme="light"] .v-exp-root section[aria-label="Icons of the Day"] h2,
+[data-theme="light"] .v-exp-root section[aria-label="Ringtones of the Day"] h2,
+[data-theme="light"] .v-exp-root section[aria-label="Widgets of the Day"] h2,
+[data-theme="light"] .v-exp-root section[aria-label="Live Wallpapers of the Day"] h2,
 [data-theme="light"] .v-exp-root section[aria-label="Creator Wallpapers"] h2,
 [data-theme="light"] .v-exp-root section[aria-label="Creator Themes"] h2,
 [data-theme="light"] .v-exp-root section[aria-label="Creator Icons"] h2,
+[data-theme="light"] .v-exp-root section[aria-label="Creator Ringtones"] h2,
+[data-theme="light"] .v-exp-root section[aria-label="Creator Widgets"] h2,
+[data-theme="light"] .v-exp-root section[aria-label="Creator Live Wallpapers"] h2,
 [data-theme="light"] .v-exp-root .v-exp-card p:first-child:not(.v-exp-overlay-text),
 [data-theme="light"] .v-exp-breadcrumb-current {
   color: #0f172a;
@@ -317,6 +323,10 @@
 
 [data-theme="light"] .v-exp-breadcrumb-link {
   color: #475569;
+}
+
+[data-theme="light"] .v-live-hero-backdrop {
+  opacity: 0;
 }
 
 /* Purple Glowing Compact Theme Button in Explore Topbar */
@@ -780,6 +790,37 @@
     opacity: 0;
     transform: translate3d(calc(var(--sx, 0px) * 1.45), var(--sy, 58px), 0) scale(0.25);
   }
+}
+
+@keyframes v-wave-dance {
+  0%,
+  100% {
+    transform: scaleY(0.55);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scaleY(1.22);
+    opacity: 1;
+  }
+}
+
+.v-wave-bar--playing {
+  transform-origin: center;
+  animation: v-wave-dance 620ms ease-in-out infinite;
+}
+
+@keyframes v-live-kenburns {
+  0%,
+  100% {
+    transform: scale(1.03) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.13) translate3d(-1.5%, -1.5%, 0);
+  }
+}
+
+.v-live-wp-playing {
+  animation: v-live-kenburns 9s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

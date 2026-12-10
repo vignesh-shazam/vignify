@@ -12,8 +12,8 @@ const NAV_LINKS = [
   { label: "Wallpapers", href: "/wallpapers" },
   { label: "Themes", href: "/themes" },
   { label: "Icons", href: "/icons" },
-  { label: "Ringtones", href: "/explore/ringtones" },
-  { label: "Widgets", href: "/explore/widgets" },
+  { label: "Ringtones", href: "/ringtones" },
+  { label: "Widgets", href: "/widgets" },
   { label: "Creators", href: "/creator" },
   { label: "Community", href: "/about" },
 ] as const;

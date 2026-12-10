@@ -82,10 +82,11 @@ const EXPLORE_NAV_ITEMS: readonly {
   { label: "Wallpapers", href: "/wallpapers", Icon: ImageIcon },
   { label: "Themes", href: "/themes", Icon: Layers },
   { label: "Icons", href: "/icons", Icon: LayoutGrid },
-  { label: "Ringtones", href: "/explore/ringtones", Icon: Music2 },
-  { label: "Widgets", href: "/explore/widgets", Icon: Grid2x2 },
-  { label: "Live Wallpapers", href: "/explore/live-wallpapers", Icon: PlayCircle },
+  { label: "Ringtones", href: "/ringtones", Icon: Music2 },
+  { label: "Widgets", href: "/widgets", Icon: Grid2x2 },
+  { label: "Live Wallpapers", href: "/live-wallpapers", Icon: PlayCircle },
   { label: "Controls", href: "/explore/setups", Icon: SlidersHorizontal },
+  { label: "My Collections", href: "/collections", Icon: Layers },
 ];
 
 const EXPLORE_SECONDARY_ITEMS: readonly {
@@ -108,9 +109,9 @@ const CATEGORY_CHIPS: readonly {
   { key: "Wallpapers", label: "Wallpapers", href: "/wallpapers", Icon: ImageIcon, slideIndex: 1 },
   { key: "Themes", label: "Themes", href: "/themes", Icon: Layers, slideIndex: 0 },
   { key: "Icons", label: "Icons", href: "/icons", Icon: LayoutGrid, slideIndex: 2 },
-  { key: "Ringtones", label: "Ringtones", href: "/explore/ringtones", Icon: Music2, slideIndex: 3 },
-  { key: "Widgets", label: "Widgets", href: "/explore/widgets", Icon: Grid2x2, slideIndex: 3 },
-  { key: "Live Wallpapers", label: "Live Wallpapers", href: "/explore/live-wallpapers", Icon: PlayCircle, slideIndex: 1 },
+  { key: "Ringtones", label: "Ringtones", href: "/ringtones", Icon: Music2, slideIndex: 3 },
+  { key: "Widgets", label: "Widgets", href: "/widgets", Icon: Grid2x2, slideIndex: 3 },
+  { key: "Live Wallpapers", label: "Live Wallpapers", href: "/live-wallpapers", Icon: PlayCircle, slideIndex: 1 },
   { key: "Controls", label: "Controls", href: "/explore/setups", Icon: SlidersHorizontal, slideIndex: 3 },
 ];
 
@@ -181,7 +182,7 @@ const FEATURED_SLIDES: readonly FeaturedSlide[] = [
     title: "Glass Widgets & Ringtone Packs",
     description: "Expressive clock widgets, custom chimes, and sleek control panels.",
     ctaLabel: "Explore Widgets",
-    ctaHref: "/explore/widgets",
+    ctaHref: "/widgets",
     gradientClass: "from-[#1e0b42] via-[#701a75] to-[#1e3a8a]",
     waveImage: "/images/landing/hyperos-theme.jpg",
     phones: [
@@ -333,7 +334,7 @@ const EXPLORE_CATEGORY_TILES: readonly CategoryTile[] = [
   {
     name: "Ringtones",
     count: "3,200+",
-    href: "/explore/ringtones",
+    href: "/ringtones",
     Icon: Music2,
     badgeClass:
       "border-fuchsia-400/35 bg-fuchsia-500/20 text-[#f472b6] shadow-[0_0_18px_rgba(232,121,249,0.22)]",
@@ -341,7 +342,7 @@ const EXPLORE_CATEGORY_TILES: readonly CategoryTile[] = [
   {
     name: "Widgets",
     count: "5,100+",
-    href: "/explore/widgets",
+    href: "/widgets",
     Icon: LayoutGrid,
     badgeClass:
       "border-sky-400/35 bg-sky-500/20 text-[#38bdf8] shadow-[0_0_18px_rgba(56,189,248,0.22)]",
@@ -349,7 +350,7 @@ const EXPLORE_CATEGORY_TILES: readonly CategoryTile[] = [
   {
     name: "Live Wallpapers",
     count: "2,200+",
-    href: "/explore/live-wallpapers",
+    href: "/live-wallpapers",
     Icon: Settings,
     badgeClass:
       "border-purple-400/35 bg-purple-500/20 text-[#c084fc] shadow-[0_0_18px_rgba(168,85,247,0.22)]",
@@ -365,7 +366,7 @@ const EXPLORE_CATEGORY_TILES: readonly CategoryTile[] = [
   {
     name: "Collections",
     count: "950+",
-    href: "/categories",
+    href: "/collections",
     Icon: Grid2x2,
     badgeClass:
       "border-pink-400/35 bg-pink-500/20 text-[#e879f9] shadow-[0_0_18px_rgba(236,72,153,0.22)]",
@@ -699,7 +700,7 @@ export function ExploreTopActions({ viewer }: { viewer: ExploreViewer }) {
               { label: "Profile", href: "/profile", Icon: User },
               { label: "My Uploads", href: "/profile?tab=uploads", Icon: Upload },
               { label: "Liked Wallpapers", href: "/profile?tab=liked", Icon: Heart },
-              { label: "Collections", href: "/profile?tab=collections", Icon: FolderHeart },
+              { label: "My Collections", href: "/collections", Icon: FolderHeart },
               { label: "Upload Content", href: "/creator/upload", Icon: Sparkles },
               { label: "Settings", href: "/profile?tab=settings", Icon: Settings },
             ].map(({ label, href, Icon }) => (

@@ -24,8 +24,8 @@ const popularSections = [
   { label: "Wallpapers", href: "/wallpapers", icon: ImageIcon },
   { label: "Themes", href: "/themes", icon: Layers3 },
   { label: "Icon Packs", href: "/icons", icon: LayoutGrid },
-  { label: "Ringtones", href: "/explore/ringtones", icon: Music },
-  { label: "Widgets", href: "/explore/widgets", icon: Smartphone },
+  { label: "Ringtones", href: "/ringtones", icon: Music },
+  { label: "Widgets", href: "/widgets", icon: Smartphone },
   { label: "Creators", href: "/creator", icon: UsersRound },
 ];
 
@@ -42,8 +42,8 @@ export default function NotFound() {
           <Link href="/wallpapers">Wallpapers</Link>
           <Link href="/themes">Themes</Link>
           <Link href="/icons">Icons</Link>
-          <Link href="/explore/ringtones">Ringtones</Link>
-          <Link href="/explore/widgets">Widgets</Link>
+          <Link href="/ringtones">Ringtones</Link>
+          <Link href="/widgets">Widgets</Link>
           <Link href="/creator">Creators</Link>
           <Link href="/about">Community</Link>
         </nav>
