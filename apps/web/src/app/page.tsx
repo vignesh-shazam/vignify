@@ -62,21 +62,21 @@ const HERO_CATEGORIES = [
   {
     name: "Ringtones",
     sub: "Custom ringtones",
-    href: "/explore/ringtones",
+    href: "/ringtones",
     Icon: Music2,
     iconTone: "v-strip-icon--pink",
   },
   {
     name: "Widgets",
     sub: "Useful & stylish",
-    href: "/explore/widgets",
+    href: "/widgets",
     Icon: LayoutGrid,
     iconTone: "v-strip-icon--cyan",
   },
   {
     name: "Live Wallpapers",
     sub: "Dynamic & animated",
-    href: "/explore/live-wallpapers",
+    href: "/live-wallpapers",
     Icon: PlayCircle,
     iconTone: "v-strip-icon--rose",
   },
@@ -117,7 +117,7 @@ const FEATURED_COLLECTIONS = [
   {
     name: "Anime World",
     count: "150+ items",
-    href: "/explore/live-wallpapers",
+    href: "/live-wallpapers",
     image: "/images/landing/anime-world.jpg",
   },
 ];

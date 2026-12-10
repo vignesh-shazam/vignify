@@ -35,8 +35,8 @@ const navLinks: {
   { key: "wallpapers", label: "Wallpapers", href: "/wallpapers" },
   { key: "themes", label: "Themes", href: "/themes" },
   { key: "icon-packs", label: "Icons", href: "/icons" },
-  { key: "ringtones", label: "Ringtones", href: "/explore/ringtones" },
-  { key: "widgets", label: "Widgets", href: "/explore/widgets" },
+  { key: "ringtones", label: "Ringtones", href: "/ringtones" },
+  { key: "widgets", label: "Widgets", href: "/widgets" },
   { key: "creators", label: "Creators", href: "/creator" },
   { key: "community", label: "Community", href: "/about" },
 ];

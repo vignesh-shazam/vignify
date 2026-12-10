@@ -247,7 +247,7 @@ export function LandingHeroPhones() {
                     },
                     {
                       label: "Widgets",
-                      href: "/explore/widgets",
+                      href: "/widgets",
                       Icon: Layers,
                       grad: "from-[#38bdf8]/90 to-[#6366f1]/90",
                     },
