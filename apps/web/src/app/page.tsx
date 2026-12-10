@@ -83,7 +83,7 @@ const HERO_CATEGORIES = [
   {
     name: "Controls",
     sub: "Personalize your system",
-    href: "/explore/setups",
+    href: "/controls",
     Icon: SlidersHorizontal,
     iconTone: "v-strip-icon--sky",
   },
@@ -99,7 +99,7 @@ const FEATURED_COLLECTIONS = [
   {
     name: "Dark Setups",
     count: "85+ items",
-    href: "/explore/setups",
+    href: "/controls",
     image: "/images/landing/dark-setups.jpg",
   },
   {

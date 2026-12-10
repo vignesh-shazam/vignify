@@ -85,7 +85,7 @@ const EXPLORE_NAV_ITEMS: readonly {
   { label: "Ringtones", href: "/ringtones", Icon: Music2 },
   { label: "Widgets", href: "/widgets", Icon: Grid2x2 },
   { label: "Live Wallpapers", href: "/live-wallpapers", Icon: PlayCircle },
-  { label: "Controls", href: "/explore/setups", Icon: SlidersHorizontal },
+  { label: "Controls", href: "/controls", Icon: SlidersHorizontal },
   { label: "My Collections", href: "/collections", Icon: Layers },
 ];
 
@@ -112,7 +112,7 @@ const CATEGORY_CHIPS: readonly {
   { key: "Ringtones", label: "Ringtones", href: "/ringtones", Icon: Music2, slideIndex: 3 },
   { key: "Widgets", label: "Widgets", href: "/widgets", Icon: Grid2x2, slideIndex: 3 },
   { key: "Live Wallpapers", label: "Live Wallpapers", href: "/live-wallpapers", Icon: PlayCircle, slideIndex: 1 },
-  { key: "Controls", label: "Controls", href: "/explore/setups", Icon: SlidersHorizontal, slideIndex: 3 },
+  { key: "Controls", label: "Controls", href: "/controls", Icon: SlidersHorizontal, slideIndex: 3 },
 ];
 
 type FeaturedSlide = {
@@ -358,7 +358,7 @@ const EXPLORE_CATEGORY_TILES: readonly CategoryTile[] = [
   {
     name: "Controls",
     count: "1,400+",
-    href: "/explore/setups",
+    href: "/controls",
     Icon: PlayCircle,
     badgeClass:
       "border-blue-400/35 bg-blue-500/20 text-[#38bdf8] shadow-[0_0_18px_rgba(59,130,246,0.22)]",
