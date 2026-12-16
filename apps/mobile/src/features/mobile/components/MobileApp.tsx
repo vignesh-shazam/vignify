@@ -75,6 +75,16 @@ import { ThemeDetailScreen } from "@/features/mobile/modules/themes/ThemeDetailS
 import { ThemePreviewScreen } from "@/features/mobile/modules/themes/ThemePreviewScreen";
 import { ThemeDownloadScreen } from "@/features/mobile/modules/themes/ThemeDownloadScreen";
 import { ApplyThemeScreen } from "@/features/mobile/modules/themes/ApplyThemeScreen";
+import {
+  CURATED_ICON_PACKS,
+  type IconPackDetailRecord,
+} from "@/features/mobile/core/domain/iconPackModels";
+import { IconsListingScreen } from "@/features/mobile/modules/icons/IconsListingScreen";
+import { IconsOfTheDayScreen } from "@/features/mobile/modules/icons/IconsOfTheDayScreen";
+import { IconPackDetailScreen } from "@/features/mobile/modules/icons/IconPackDetailScreen";
+import { IconPackPreviewScreen } from "@/features/mobile/modules/icons/IconPackPreviewScreen";
+import { IconPackDownloadScreen } from "@/features/mobile/modules/icons/IconPackDownloadScreen";
+import { ApplyIconsScreen } from "@/features/mobile/modules/icons/ApplyIconsScreen";
 import VignifyLogo from "@/features/mobile/components/VignifyLogo";
 import {
   clearOnboardingVersion,
@@ -199,6 +209,15 @@ export default function MobileApp() {
   const [themePlatformFilter, setThemePlatformFilter] =
     useState<string>("All");
   const [themeDownloadTab, setThemeDownloadTab] = useState<
+    "current" | "history"
+  >("current");
+  const [selectedIconPackId, setSelectedIconPackId] = useState<string | null>(
+    null,
+  );
+  const [selectedIconPackRecord, setSelectedIconPackRecord] =
+    useState<IconPackDetailRecord | null>(null);
+  const [iconStyleFilter, setIconStyleFilter] = useState<string>("All");
+  const [iconDownloadTab, setIconDownloadTab] = useState<
     "current" | "history"
   >("current");
   const [searchQuery, setSearchQuery] = useState("");
@@ -572,6 +591,60 @@ export default function MobileApp() {
     openSubScreen("theme_detail");
   }
 
+  function discoveryItemToIconPackRecord(
+    item: DiscoveryItem | IconPackDetailRecord,
+  ): IconPackDetailRecord {
+    if ("iconCount" in item && "supportedLaunchers" in item) {
+      return item;
+    }
+    const curatedMatch = CURATED_ICON_PACKS.find((p) => p.id === item.id);
+    if (curatedMatch) return curatedMatch;
+    return {
+      ...item,
+      iconStyle: "Minimal",
+      shape: "squircle",
+      iconCount: 1850,
+      version: "v1.0.0",
+      packageSizeBytes: 19500000,
+      sha256Digest: `sha256:${item.id.slice(0, 8)}...verified`,
+      supportedLaunchers: ["Nova Launcher", "Lawnchair", "Smart Launcher"],
+      adaptiveMaskingSupported: true,
+      missingIconTurnaround: "Adaptive shape mask active",
+      accentColors: ["#090b1d", "#22d3ee", "#8b5cf6", "#ec4899"],
+      manifestSections: [
+        {
+          kind: "Glyphs",
+          label: "1,850+ Vector Icons",
+          detail: item.resolution || "XXHDPI",
+        },
+        {
+          kind: "Masking",
+          label: "Adaptive Shape Shader",
+          detail: "Auto-wraps unthemed icons",
+        },
+      ],
+      sampleApps: CURATED_ICON_PACKS[0].sampleApps,
+      isOwned: false,
+      licenseName: item.isFree
+        ? "Standard Personal Icon License"
+        : "Premium Creator Icon License",
+      licenseSummary: item.isFree
+        ? "Free personal usage for Android launchers."
+        : "Requires checkout unlock in Payments (Phase 16).",
+    };
+  }
+
+  function handleSelectIconPack(
+    packItem: IconPackDetailRecord | DiscoveryItem,
+  ) {
+    const record = discoveryItemToIconPackRecord(packItem);
+    setSelectedIconPackId(record.id);
+    setSelectedIconPackRecord(record);
+    setUploadFlowOpen(false);
+    setLastUploadedContent(null);
+    openSubScreen("icon_detail");
+  }
+
   function handleSelectWallpaper(wallpaper: MobileWallpaper | DiscoveryItem) {
     const normalized = normalizeWallpaperForDetail(wallpaper);
     if (
@@ -579,6 +652,13 @@ export default function MobileApp() {
       normalized.category.toLowerCase() === "themes"
     ) {
       handleSelectTheme(normalized);
+      return;
+    }
+    if (
+      normalized.categorySlug === "icon-packs" ||
+      normalized.category.toLowerCase() === "icons"
+    ) {
+      handleSelectIconPack(normalized);
       return;
     }
     setSelectedWallpaperId(normalized.id);
@@ -807,9 +887,19 @@ export default function MobileApp() {
       openSubScreen("themes");
       return;
     }
+    if (category === "icon-packs" && !query.trim()) {
+      setIconStyleFilter("All");
+      openSubScreen("icons");
+      return;
+    }
     setExploreCategory(category);
     setExploreQuery(query);
     selectTab("explore");
+  }
+
+  function handleOpenIconsListing(styleName = "All") {
+    setIconStyleFilter(styleName);
+    openSubScreen("icons");
   }
 
   function handleOpenThemesListing(platform = "All") {
@@ -921,6 +1011,8 @@ export default function MobileApp() {
     setActiveWallpaperDetail(null);
     setSelectedThemeId(null);
     setSelectedThemeRecord(null);
+    setSelectedIconPackId(null);
+    setSelectedIconPackRecord(null);
     setUploadFlowOpen(false);
     setLastUploadedContent(null);
     setLibrary([]);
@@ -1170,6 +1262,12 @@ export default function MobileApp() {
           <button type="button" onClick={() => handleOpenThemesListing("All")}>
             Themes
           </button>
+          <button type="button" onClick={() => handleOpenIconsListing("All")}>
+            Icons
+          </button>
+          <button type="button" onClick={() => openSubScreen("icons_of_the_day")}>
+            Icons of the Day
+          </button>
           <button type="button" onClick={() => openSubScreen("theme_categories")}>
             Theme Categories
           </button>
@@ -1260,7 +1358,13 @@ export default function MobileApp() {
         activeTab !== "theme_detail" &&
         activeTab !== "theme_preview" &&
         activeTab !== "theme_download" &&
-        activeTab !== "theme_apply" && (
+        activeTab !== "theme_apply" &&
+        activeTab !== "icons" &&
+        activeTab !== "icons_of_the_day" &&
+        activeTab !== "icon_detail" &&
+        activeTab !== "icon_preview" &&
+        activeTab !== "icon_download" &&
+        activeTab !== "icon_apply" && (
           <form
             className="mobile-search-bar"
             role="search"
@@ -1294,7 +1398,11 @@ export default function MobileApp() {
         activeTab !== "theme_detail" &&
         activeTab !== "theme_preview" &&
         activeTab !== "theme_download" &&
-        activeTab !== "theme_apply" && (
+        activeTab !== "theme_apply" &&
+        activeTab !== "icon_detail" &&
+        activeTab !== "icon_preview" &&
+        activeTab !== "icon_download" &&
+        activeTab !== "icon_apply" && (
           <button
             type="button"
             className="mobile-upload-content-cta"
@@ -1723,6 +1831,107 @@ export default function MobileApp() {
             setSelectedThemeRecord(detail);
             setThemeDownloadTab("current");
             openSubScreen("theme_download");
+          }}
+        />
+      ) : activeTab === "icons" ? (
+        <IconsListingScreen
+          initialStyle={iconStyleFilter}
+          savedIds={savedIds}
+          onBack={goBackScreen}
+          onOpenIconsOfTheDay={() => openSubScreen("icons_of_the_day")}
+          onOpenSearch={handleOpenUniversalSearch}
+          onOpenDownloadHistory={() => {
+            setIconDownloadTab("history");
+            setSelectedIconPackRecord(null);
+            openSubScreen("icon_download");
+          }}
+          onToggleSave={(pack) => handleToggleSave(pack.id, "content")}
+          onSelectPack={handleSelectIconPack}
+        />
+      ) : activeTab === "icons_of_the_day" ? (
+        <IconsOfTheDayScreen
+          savedIds={savedIds}
+          onBack={goBackScreen}
+          onSelectPack={handleSelectIconPack}
+          onSelectStyle={(style) => handleOpenIconsListing(style)}
+          onToggleSave={(pack) => handleToggleSave(pack.id, "content")}
+        />
+      ) : activeTab === "icon_detail" && selectedIconPackId ? (
+        <IconPackDetailScreen
+          packId={selectedIconPackId}
+          initialPack={selectedIconPackRecord}
+          currentUserId={session?.user?.id ?? null}
+          savedIds={savedIds}
+          onBack={goBackScreen}
+          onOpenPreview={(detail) => {
+            setSelectedIconPackRecord(detail);
+            openSubScreen("icon_preview");
+          }}
+          onOpenDownload={(detail) => {
+            setSelectedIconPackRecord(detail);
+            setIconDownloadTab("current");
+            openSubScreen("icon_download");
+          }}
+          onOpenApplyInstructions={(detail) => {
+            setSelectedIconPackRecord(detail);
+            openSubScreen("icon_apply");
+          }}
+          onToggleSave={(pack) => handleToggleSave(pack.id, "content")}
+          onSelectRelated={(pack) => handleSelectIconPack(pack)}
+          onRequireSignIn={() => promptSignIn("login")}
+        />
+      ) : activeTab === "icon_preview" && selectedIconPackRecord ? (
+        <IconPackPreviewScreen
+          pack={selectedIconPackRecord}
+          onBack={goBackScreen}
+          onOpenDownload={(detail) => {
+            setSelectedIconPackRecord(detail);
+            setIconDownloadTab("current");
+            openSubScreen("icon_download");
+          }}
+          onOpenApplyInstructions={(detail) => {
+            setSelectedIconPackRecord(detail);
+            openSubScreen("icon_apply");
+          }}
+        />
+      ) : activeTab === "icon_download" ? (
+        <IconPackDownloadScreen
+          pack={selectedIconPackRecord}
+          initialTab={iconDownloadTab}
+          currentUserId={session?.user?.id ?? null}
+          onBack={goBackScreen}
+          onOpenApply={(detail) => {
+            setSelectedIconPackRecord(detail);
+            openSubScreen("icon_apply");
+          }}
+          onSelectHistoryPack={(entry) =>
+            handleSelectIconPack({
+              id: entry.packId,
+              title: entry.title,
+              category: "Icons",
+              categorySlug: "icon-packs",
+              style: entry.iconStyle,
+              imageUrl: entry.imageUrl,
+              creatorHandle: "@vignifycreator",
+              downloadsCount: 0,
+              viewsCount: 0,
+              likesCount: 0,
+              isFree: entry.isFree,
+              priceInr: entry.priceInr,
+              createdAt: entry.downloadedAt,
+              isLive: false,
+            })
+          }
+        />
+      ) : activeTab === "icon_apply" && selectedIconPackRecord ? (
+        <ApplyIconsScreen
+          pack={selectedIconPackRecord}
+          currentUserId={session?.user?.id ?? null}
+          onBack={goBackScreen}
+          onOpenDownload={(detail) => {
+            setSelectedIconPackRecord(detail);
+            setIconDownloadTab("current");
+            openSubScreen("icon_download");
           }}
         />
       ) : activeTab === "categories" ? (

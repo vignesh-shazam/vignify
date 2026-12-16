@@ -30,6 +30,12 @@ export type MobileTab =
   | "theme_preview"
   | "theme_download"
   | "theme_apply"
+  | "icons"
+  | "icons_of_the_day"
+  | "icon_detail"
+  | "icon_preview"
+  | "icon_download"
+  | "icon_apply"
   | "demo";
 
 type MobileBottomNavProps = {
@@ -63,6 +69,12 @@ const EXPLORE_SUB_TABS: readonly MobileTab[] = [
   "theme_preview",
   "theme_download",
   "theme_apply",
+  "icons",
+  "icons_of_the_day",
+  "icon_detail",
+  "icon_preview",
+  "icon_download",
+  "icon_apply",
 ];
 
 export default function MobileBottomNav({
