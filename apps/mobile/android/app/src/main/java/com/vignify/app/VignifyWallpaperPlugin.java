@@ -238,6 +238,29 @@ public class VignifyWallpaperPlugin extends Plugin {
         }
     }
 
+    @PluginMethod
+    public void openLiveWallpaperPicker(PluginCall call) {
+        try {
+            Context context = getContext();
+            Intent intent = new Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+
+            JSObject result = new JSObject();
+            result.put("opened", true);
+            result.put("message", "Opened Android Live Wallpaper Picker.");
+            call.resolve(result);
+        } catch (Exception ex) {
+            JSObject result = new JSObject();
+            result.put("opened", false);
+            result.put(
+                "message",
+                "This device's OEM ROM hides the standard live wallpaper picker. Follow the Xiaomi/Samsung gallery steps below or apply the keyframe directly."
+            );
+            call.resolve(result);
+        }
+    }
+
     @Override
     protected void handleOnDestroy() {
         executor.shutdownNow();
