@@ -109,6 +109,14 @@ import { WidgetDetailScreen } from "@/features/mobile/modules/widgets/WidgetDeta
 import { WidgetPreviewScreen } from "@/features/mobile/modules/widgets/WidgetPreviewScreen";
 import { WidgetCustomizationScreen } from "@/features/mobile/modules/widgets/WidgetCustomizationScreen";
 import { AddWidgetScreen } from "@/features/mobile/modules/widgets/AddWidgetScreen";
+import type { LiveWallpaperDetailRecord } from "@/features/mobile/core/domain/liveWallpaperModels";
+import { discoveryItemToLiveWallpaperRecord } from "@/features/mobile/core/services/mobileLiveWallpaperService";
+import { LiveWallpapersListingScreen } from "@/features/mobile/modules/live-wallpapers/LiveWallpapersListingScreen";
+import { LiveWallpaperCategoriesScreen } from "@/features/mobile/modules/live-wallpapers/LiveWallpaperCategoriesScreen";
+import { LiveWallpaperDetailScreen } from "@/features/mobile/modules/live-wallpapers/LiveWallpaperDetailScreen";
+import { LiveWallpaperPreviewScreen } from "@/features/mobile/modules/live-wallpapers/LiveWallpaperPreviewScreen";
+import { LiveWallpaperDownloadScreen } from "@/features/mobile/modules/live-wallpapers/LiveWallpaperDownloadScreen";
+import { ApplyLiveWallpaperScreen } from "@/features/mobile/modules/live-wallpapers/ApplyLiveWallpaperScreen";
 import VignifyLogo from "@/features/mobile/components/VignifyLogo";
 import {
   clearOnboardingVersion,
@@ -261,6 +269,16 @@ export default function MobileApp() {
     useState<WidgetCustomizationConfig | null>(null);
   const [widgetCategoryFilter, setWidgetCategoryFilter] =
     useState<string>("All");
+  const [selectedLiveWallpaperId, setSelectedLiveWallpaperId] = useState<
+    string | null
+  >(null);
+  const [selectedLiveWallpaperRecord, setSelectedLiveWallpaperRecord] =
+    useState<LiveWallpaperDetailRecord | null>(null);
+  const [liveWallpaperCategoryFilter, setLiveWallpaperCategoryFilter] =
+    useState<string>("All");
+  const [liveWallpaperDownloadTab, setLiveWallpaperDownloadTab] = useState<
+    "current" | "history"
+  >("current");
   const [searchQuery, setSearchQuery] = useState("");
   const [liveWallpapers, setLiveWallpapers] = useState<LiveWallpaper[]>([]);
   const [savedIds, setSavedIds] = useState<string[]>(() => {
@@ -738,6 +756,17 @@ export default function MobileApp() {
     openSubScreen("widget_detail");
   }
 
+  function handleSelectLiveWallpaper(
+    liveItem: LiveWallpaperDetailRecord | DiscoveryItem,
+  ) {
+    const record = discoveryItemToLiveWallpaperRecord(liveItem);
+    setSelectedLiveWallpaperId(record.id);
+    setSelectedLiveWallpaperRecord(record);
+    setUploadFlowOpen(false);
+    setLastUploadedContent(null);
+    openSubScreen("live_wallpaper_detail");
+  }
+
   function handleSelectWallpaper(wallpaper: MobileWallpaper | DiscoveryItem) {
     const normalized = normalizeWallpaperForDetail(wallpaper);
     if (
@@ -766,6 +795,13 @@ export default function MobileApp() {
       normalized.category.toLowerCase() === "widgets"
     ) {
       handleSelectWidget(normalized);
+      return;
+    }
+    if (
+      normalized.categorySlug === "live-wallpapers" ||
+      normalized.category.toLowerCase() === "live wallpapers"
+    ) {
+      handleSelectLiveWallpaper(normalized);
       return;
     }
     setSelectedWallpaperId(normalized.id);
@@ -1009,9 +1045,19 @@ export default function MobileApp() {
       openSubScreen("widgets");
       return;
     }
+    if (category === "live-wallpapers" && !query.trim()) {
+      setLiveWallpaperCategoryFilter("All");
+      openSubScreen("live_wallpapers");
+      return;
+    }
     setExploreCategory(category);
     setExploreQuery(query);
     selectTab("explore");
+  }
+
+  function handleOpenLiveWallpapersListing(categoryName = "All") {
+    setLiveWallpaperCategoryFilter(categoryName);
+    openSubScreen("live_wallpapers");
   }
 
   function handleOpenWidgetsListing(categoryName = "All") {
@@ -1146,6 +1192,8 @@ export default function MobileApp() {
     setSelectedWidgetId(null);
     setSelectedWidgetRecord(null);
     setSelectedWidgetConfig(null);
+    setSelectedLiveWallpaperId(null);
+    setSelectedLiveWallpaperRecord(null);
     setUploadFlowOpen(false);
     setLastUploadedContent(null);
     setLibrary([]);
@@ -1426,6 +1474,28 @@ export default function MobileApp() {
           >
             Widget Categories
           </button>
+          <button
+            type="button"
+            onClick={() => handleOpenLiveWallpapersListing("All")}
+          >
+            Live Wallpapers
+          </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("live_wallpaper_categories")}
+          >
+            Live Categories
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setLiveWallpaperDownloadTab("history");
+              setSelectedLiveWallpaperRecord(null);
+              openSubScreen("live_wallpaper_download");
+            }}
+          >
+            Live Downloads
+          </button>
           <button type="button" onClick={() => openSubScreen("icons_of_the_day")}>
             Icons of the Day
           </button>
@@ -1537,7 +1607,13 @@ export default function MobileApp() {
         activeTab !== "widget_detail" &&
         activeTab !== "widget_preview" &&
         activeTab !== "widget_customize" &&
-        activeTab !== "widget_add" && (
+        activeTab !== "widget_add" &&
+        activeTab !== "live_wallpapers" &&
+        activeTab !== "live_wallpaper_categories" &&
+        activeTab !== "live_wallpaper_detail" &&
+        activeTab !== "live_wallpaper_preview" &&
+        activeTab !== "live_wallpaper_download" &&
+        activeTab !== "live_wallpaper_apply" && (
           <form
             className="mobile-search-bar"
             role="search"
@@ -1583,7 +1659,11 @@ export default function MobileApp() {
         activeTab !== "widget_detail" &&
         activeTab !== "widget_preview" &&
         activeTab !== "widget_customize" &&
-        activeTab !== "widget_add" && (
+        activeTab !== "widget_add" &&
+        activeTab !== "live_wallpaper_detail" &&
+        activeTab !== "live_wallpaper_preview" &&
+        activeTab !== "live_wallpaper_download" &&
+        activeTab !== "live_wallpaper_apply" && (
           <button
             type="button"
             className="mobile-upload-content-cta"
@@ -2305,6 +2385,110 @@ export default function MobileApp() {
             setSelectedWidgetRecord(detail);
             setSelectedWidgetConfig(cfg);
             openSubScreen("widget_customize");
+          }}
+        />
+      ) : activeTab === "live_wallpapers" ? (
+        <LiveWallpapersListingScreen
+          initialCategory={liveWallpaperCategoryFilter}
+          savedIds={savedIds}
+          onBack={goBackScreen}
+          onOpenCategories={() => openSubScreen("live_wallpaper_categories")}
+          onOpenSearch={handleOpenUniversalSearch}
+          onOpenDownloadHistory={() => {
+            setLiveWallpaperDownloadTab("history");
+            setSelectedLiveWallpaperRecord(null);
+            openSubScreen("live_wallpaper_download");
+          }}
+          onToggleSave={(wp) => handleToggleSave(wp.id, "content")}
+          onSelectWallpaper={handleSelectLiveWallpaper}
+        />
+      ) : activeTab === "live_wallpaper_categories" ? (
+        <LiveWallpaperCategoriesScreen
+          savedIds={savedIds}
+          onBack={goBackScreen}
+          onSelectCategoryForListing={(category) =>
+            handleOpenLiveWallpapersListing(category)
+          }
+          onSelectWallpaper={handleSelectLiveWallpaper}
+          onToggleSave={(wp) => handleToggleSave(wp.id, "content")}
+        />
+      ) : activeTab === "live_wallpaper_detail" && selectedLiveWallpaperId ? (
+        <LiveWallpaperDetailScreen
+          wallpaperId={selectedLiveWallpaperId}
+          initialWallpaper={selectedLiveWallpaperRecord}
+          currentUserId={session?.user?.id ?? null}
+          savedIds={savedIds}
+          onBack={goBackScreen}
+          onOpenPreview={(detail) => {
+            setSelectedLiveWallpaperRecord(detail);
+            openSubScreen("live_wallpaper_preview");
+          }}
+          onOpenDownload={(detail) => {
+            setSelectedLiveWallpaperRecord(detail);
+            setLiveWallpaperDownloadTab("current");
+            openSubScreen("live_wallpaper_download");
+          }}
+          onOpenApply={(detail) => {
+            setSelectedLiveWallpaperRecord(detail);
+            openSubScreen("live_wallpaper_apply");
+          }}
+          onToggleSave={(wp) => handleToggleSave(wp.id, "content")}
+          onSelectRelated={(wp) => handleSelectLiveWallpaper(wp)}
+          onRequireSignIn={() => promptSignIn("login", "favorites")}
+        />
+      ) : activeTab === "live_wallpaper_preview" && selectedLiveWallpaperRecord ? (
+        <LiveWallpaperPreviewScreen
+          wallpaper={selectedLiveWallpaperRecord}
+          onBack={goBackScreen}
+          onOpenDownload={(detail) => {
+            setSelectedLiveWallpaperRecord(detail);
+            setLiveWallpaperDownloadTab("current");
+            openSubScreen("live_wallpaper_download");
+          }}
+          onOpenApply={(detail) => {
+            setSelectedLiveWallpaperRecord(detail);
+            openSubScreen("live_wallpaper_apply");
+          }}
+        />
+      ) : activeTab === "live_wallpaper_download" ? (
+        <LiveWallpaperDownloadScreen
+          wallpaper={selectedLiveWallpaperRecord}
+          initialTab={liveWallpaperDownloadTab}
+          currentUserId={session?.user?.id ?? null}
+          onBack={goBackScreen}
+          onOpenApply={(detail) => {
+            setSelectedLiveWallpaperRecord(detail);
+            openSubScreen("live_wallpaper_apply");
+          }}
+          onSelectHistoryWallpaper={(entry) =>
+            handleSelectLiveWallpaper({
+              id: entry.wallpaperId,
+              title: entry.title,
+              category: "Live Wallpapers",
+              categorySlug: "live-wallpapers",
+              style: entry.qualityMode,
+              imageUrl: entry.imageUrl,
+              resolution: entry.resolutionLabel,
+              creatorHandle: "@vignifycreator",
+              downloadsCount: 0,
+              viewsCount: 0,
+              likesCount: 0,
+              isFree: entry.isFree,
+              priceInr: entry.priceInr,
+              createdAt: entry.downloadedAt,
+              isLive: false,
+            })
+          }
+        />
+      ) : activeTab === "live_wallpaper_apply" && selectedLiveWallpaperRecord ? (
+        <ApplyLiveWallpaperScreen
+          wallpaper={selectedLiveWallpaperRecord}
+          currentUserId={session?.user?.id ?? null}
+          onBack={goBackScreen}
+          onOpenDownload={(detail) => {
+            setSelectedLiveWallpaperRecord(detail);
+            setLiveWallpaperDownloadTab("current");
+            openSubScreen("live_wallpaper_download");
           }}
         />
       ) : activeTab === "categories" ? (

@@ -28,6 +28,7 @@ interface VignifyWallpaperPlugin {
     timeFormat: "12h" | "24h";
     size: string;
   }): Promise<{ supported: boolean; requested: boolean; message: string }>;
+  openLiveWallpaperPicker(): Promise<{ opened: boolean; message: string }>;
 }
 
 const VignifyWallpaper =
@@ -241,6 +242,30 @@ export async function requestPinNativeWidget(
         err instanceof Error
           ? err.message
           : "Launcher blocked programmatic widget pinning. Add Vignify manually from your Home Screen Widgets picker.",
+    };
+  }
+}
+
+export async function openSystemLiveWallpaperPicker(): Promise<{
+  opened: boolean;
+  message: string;
+}> {
+  if (!isNativeAndroid()) {
+    return {
+      opened: false,
+      message:
+        "Android Live Wallpaper Picker requires the installed Vignify Android APK. Use Static Keyframe Apply or inspect OEM steps below.",
+    };
+  }
+  try {
+    return await VignifyWallpaper.openLiveWallpaperPicker();
+  } catch (err) {
+    return {
+      opened: false,
+      message:
+        err instanceof Error
+          ? err.message
+          : "Unable to open Android Live Wallpaper Picker.",
     };
   }
 }
