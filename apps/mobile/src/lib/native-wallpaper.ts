@@ -29,6 +29,9 @@ interface VignifyWallpaperPlugin {
     size: string;
   }): Promise<{ supported: boolean; requested: boolean; message: string }>;
   openLiveWallpaperPicker(): Promise<{ opened: boolean; message: string }>;
+  openSystemControlPanel(options: {
+    panel: "volume" | "internet" | "display";
+  }): Promise<{ opened: boolean; message: string }>;
 }
 
 const VignifyWallpaper =
@@ -266,6 +269,29 @@ export async function openSystemLiveWallpaperPicker(): Promise<{
         err instanceof Error
           ? err.message
           : "Unable to open Android Live Wallpaper Picker.",
+    };
+  }
+}
+
+export async function openAndroidSystemControlPanel(
+  panel: "volume" | "internet" | "display",
+): Promise<{ opened: boolean; message: string }> {
+  if (!isNativeAndroid()) {
+    return {
+      opened: false,
+      message:
+        "Opening native Android Volume/Internet/Display panels requires the installed Vignify Android APK.",
+    };
+  }
+  try {
+    return await VignifyWallpaper.openSystemControlPanel({ panel });
+  } catch (err) {
+    return {
+      opened: false,
+      message:
+        err instanceof Error
+          ? err.message
+          : "Unable to open Android control panel.",
     };
   }
 }
