@@ -67,6 +67,12 @@ export type MobileTab =
   | "downloaded_items"
   | "liked_items"
   | "saved_collections"
+  | "creators"
+  | "creator_profile"
+  | "creator_uploads"
+  | "creator_following"
+  | "creator_followers"
+  | "creator_reviews"
   | "demo";
 
 type MobileBottomNavProps = {
@@ -130,6 +136,12 @@ const EXPLORE_SUB_TABS: readonly MobileTab[] = [
   "control_preview",
   "control_customize",
   "control_apply",
+  "creators",
+  "creator_profile",
+  "creator_uploads",
+  "creator_following",
+  "creator_followers",
+  "creator_reviews",
 ];
 
 const SAVED_SUB_TABS: readonly MobileTab[] = [

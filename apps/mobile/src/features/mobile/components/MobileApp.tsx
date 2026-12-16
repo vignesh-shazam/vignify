@@ -138,6 +138,18 @@ import { MyPurchasesScreen } from "@/features/mobile/modules/collections/MyPurch
 import { DownloadedItemsScreen } from "@/features/mobile/modules/collections/DownloadedItemsScreen";
 import { LikedItemsScreen } from "@/features/mobile/modules/collections/LikedItemsScreen";
 import { SavedCollectionsScreen } from "@/features/mobile/modules/collections/SavedCollectionsScreen";
+import {
+  CURATED_CREATORS,
+  type CreatorProfileRecord,
+  type CreatorUploadAsset,
+} from "@/features/mobile/core/domain/creatorModels";
+import { clearCreatorLocalData } from "@/features/mobile/core/services/creatorStorage";
+import { DiscoverCreatorsScreen } from "@/features/mobile/modules/creators/DiscoverCreatorsScreen";
+import { CreatorProfileScreen } from "@/features/mobile/modules/creators/CreatorProfileScreen";
+import { CreatorUploadsScreen } from "@/features/mobile/modules/creators/CreatorUploadsScreen";
+import { FollowingCreatorsScreen } from "@/features/mobile/modules/creators/FollowingCreatorsScreen";
+import { CreatorFollowersScreen } from "@/features/mobile/modules/creators/CreatorFollowersScreen";
+import { CreatorReviewsScreen } from "@/features/mobile/modules/creators/CreatorReviewsScreen";
 import VignifyLogo from "@/features/mobile/components/VignifyLogo";
 import {
   clearOnboardingVersion,
@@ -309,6 +321,13 @@ export default function MobileApp() {
     useState<ControlPackConfig | null>(null);
   const [controlCategoryFilter, setControlCategoryFilter] =
     useState<string>("All");
+  const [selectedCreatorRecord, setSelectedCreatorRecord] =
+    useState<CreatorProfileRecord | null>(null);
+  const [selectedCreatorHandle, setSelectedCreatorHandle] =
+    useState<string>("@wildlooks");
+  const [selectedCreatorUploads, setSelectedCreatorUploads] = useState<
+    CreatorUploadAsset[]
+  >([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [liveWallpapers, setLiveWallpapers] = useState<LiveWallpaper[]>([]);
   const [savedIds, setSavedIds] = useState<string[]>(() => {
@@ -511,6 +530,11 @@ export default function MobileApp() {
     setRecoveryLinkError(null);
     setAuthView(nextView);
     setEntryStage("auth");
+  }
+
+  function handleRequireCreatorAuth(message: string) {
+    promptSignIn("login", null);
+    setAuthStatusBanner(message);
   }
 
   function handleAuthenticated(nextSession: Session | null) {
@@ -889,6 +913,51 @@ export default function MobileApp() {
       viewsCount: 0,
       likesCount: asset.likesCount,
       isFree: asset.priceInr <= 0,
+      priceInr: asset.priceInr,
+      createdAt: asset.createdAt,
+      isLive: false,
+    });
+  }
+
+  function handleOpenCreatorProfile(
+    creatorOrHandle: CreatorProfileRecord | string,
+  ) {
+    if (typeof creatorOrHandle === "string") {
+      setSelectedCreatorRecord(null);
+      setSelectedCreatorHandle(creatorOrHandle);
+    } else {
+      setSelectedCreatorRecord(creatorOrHandle);
+      setSelectedCreatorHandle(creatorOrHandle.slug || creatorOrHandle.handle);
+    }
+    setSelectedCreatorUploads([]);
+    openSubScreen("creator_profile");
+  }
+
+  function handleSelectCreatorUploadAsset(asset: CreatorUploadAsset) {
+    if (asset.discoveryItem) {
+      handleSelectWallpaper(asset.discoveryItem);
+      return;
+    }
+    const categorySlug =
+      asset.categorySlug === "themes" ||
+      asset.categorySlug === "icon-packs" ||
+      asset.categorySlug === "ringtones" ||
+      asset.categorySlug === "widgets" ||
+      asset.categorySlug === "live-wallpapers" ||
+      asset.categorySlug === "controls"
+        ? asset.categorySlug
+        : "wallpapers";
+    handleSelectWallpaper({
+      id: asset.id,
+      title: asset.title,
+      category: asset.assetType,
+      categorySlug,
+      imageUrl: asset.imageUrl,
+      creatorHandle: selectedCreatorRecord?.handle || selectedCreatorHandle,
+      downloadsCount: asset.downloadsCount,
+      viewsCount: 0,
+      likesCount: asset.likesCount,
+      isFree: asset.isFree,
       priceInr: asset.priceInr,
       createdAt: asset.createdAt,
       isLive: false,
@@ -1293,6 +1362,10 @@ export default function MobileApp() {
     setSelectedControlPackId(null);
     setSelectedControlPackRecord(null);
     setSelectedControlPackConfig(null);
+    setSelectedCreatorRecord(null);
+    setSelectedCreatorHandle("@wildlooks");
+    setSelectedCreatorUploads([]);
+    clearCreatorLocalData();
     setUploadFlowOpen(false);
     setLastUploadedContent(null);
     setLibrary([]);
@@ -1643,6 +1716,21 @@ export default function MobileApp() {
           >
             Saved Collections
           </button>
+          <button type="button" onClick={() => openSubScreen("creators")}>
+            Creators
+          </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("creator_following")}
+          >
+            Following Creators
+          </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("creator_uploads")}
+          >
+            Creator Uploads
+          </button>
           <button type="button" onClick={() => openSubScreen("icons_of_the_day")}>
             Icons of the Day
           </button>
@@ -1773,7 +1861,13 @@ export default function MobileApp() {
         activeTab !== "my_purchases" &&
         activeTab !== "downloaded_items" &&
         activeTab !== "liked_items" &&
-        activeTab !== "saved_collections" && (
+        activeTab !== "saved_collections" &&
+        activeTab !== "creators" &&
+        activeTab !== "creator_profile" &&
+        activeTab !== "creator_uploads" &&
+        activeTab !== "creator_following" &&
+        activeTab !== "creator_followers" &&
+        activeTab !== "creator_reviews" && (
           <form
             className="mobile-search-bar"
             role="search"
@@ -1832,7 +1926,13 @@ export default function MobileApp() {
         activeTab !== "my_purchases" &&
         activeTab !== "downloaded_items" &&
         activeTab !== "liked_items" &&
-        activeTab !== "saved_collections" && (
+        activeTab !== "saved_collections" &&
+        activeTab !== "creators" &&
+        activeTab !== "creator_profile" &&
+        activeTab !== "creator_uploads" &&
+        activeTab !== "creator_following" &&
+        activeTab !== "creator_followers" &&
+        activeTab !== "creator_reviews" && (
           <button
             type="button"
             className="mobile-upload-content-cta"
@@ -2818,6 +2918,87 @@ export default function MobileApp() {
           userId={session?.user?.id ?? null}
           onBack={goBackScreen}
         />
+      ) : activeTab === "creators" ? (
+        <DiscoverCreatorsScreen
+          isAuthenticated={Boolean(session)}
+          onBack={goBackScreen}
+          onRequireAuth={handleRequireCreatorAuth}
+          onSelectCreator={handleOpenCreatorProfile}
+          onOpenFollowing={() => openSubScreen("creator_following")}
+        />
+      ) : activeTab === "creator_profile" ? (
+        <CreatorProfileScreen
+          creatorIdOrHandle={selectedCreatorHandle}
+          initialCreator={selectedCreatorRecord}
+          isAuthenticated={Boolean(session)}
+          onBack={goBackScreen}
+          onRequireAuth={handleRequireCreatorAuth}
+          onSelectUploadAsset={handleSelectCreatorUploadAsset}
+          onSelectCreator={handleOpenCreatorProfile}
+          onOpenUploads={(creatorRecord, creatorUploads) => {
+            setSelectedCreatorRecord(creatorRecord);
+            setSelectedCreatorHandle(creatorRecord.slug || creatorRecord.handle);
+            setSelectedCreatorUploads(creatorUploads);
+            openSubScreen("creator_uploads");
+          }}
+          onOpenFollowers={(creatorRecord) => {
+            setSelectedCreatorRecord(creatorRecord);
+            setSelectedCreatorHandle(creatorRecord.slug || creatorRecord.handle);
+            openSubScreen("creator_followers");
+          }}
+          onOpenFollowing={() => openSubScreen("creator_following")}
+          onOpenReviews={(creatorRecord) => {
+            setSelectedCreatorRecord(creatorRecord);
+            setSelectedCreatorHandle(creatorRecord.slug || creatorRecord.handle);
+            openSubScreen("creator_reviews");
+          }}
+        />
+      ) : activeTab === "creator_uploads" ? (
+        <CreatorUploadsScreen
+          creator={selectedCreatorRecord}
+          initialUploads={selectedCreatorUploads}
+          isAuthenticated={Boolean(session)}
+          onBack={goBackScreen}
+          onRequireAuth={handleRequireCreatorAuth}
+          onLaunchUploadWizard={handleOpenUpload}
+          onSelectUploadAsset={handleSelectCreatorUploadAsset}
+        />
+      ) : activeTab === "creator_following" ? (
+        <FollowingCreatorsScreen
+          isAuthenticated={Boolean(session)}
+          onBack={goBackScreen}
+          onOpenDiscover={() => openSubScreen("creators")}
+          onSelectCreator={handleOpenCreatorProfile}
+          onRequireAuth={handleRequireCreatorAuth}
+        />
+      ) : activeTab === "creator_followers" ? (
+        <CreatorFollowersScreen
+          creator={selectedCreatorRecord ?? CURATED_CREATORS[0]}
+          viewerHandle={
+            session?.user?.email
+              ? `@${session.user.email.split("@")[0].replace(/[^a-zA-Z0-9_]/g, "")}`
+              : "@vignify_user"
+          }
+          onBack={goBackScreen}
+          onOpenDiscover={() => openSubScreen("creators")}
+        />
+      ) : activeTab === "creator_reviews" ? (
+        <CreatorReviewsScreen
+          creator={selectedCreatorRecord ?? CURATED_CREATORS[0]}
+          isAuthenticated={Boolean(session)}
+          viewerHandle={
+            session?.user?.email
+              ? `@${session.user.email.split("@")[0].replace(/[^a-zA-Z0-9_]/g, "")}`
+              : "@vignify_user"
+          }
+          viewerName={
+            (session?.user?.user_metadata?.full_name as string | undefined) ||
+            session?.user?.email?.split("@")[0] ||
+            "Vignify Member"
+          }
+          onBack={goBackScreen}
+          onRequireAuth={handleRequireCreatorAuth}
+        />
       ) : activeTab === "categories" ? (
         <CategoriesScreen
           onBack={goBackScreen}
@@ -2900,6 +3081,22 @@ export default function MobileApp() {
             >
               <Upload size={17} />
               <span>Upload Wallpaper</span>
+            </button>
+            <button
+              type="button"
+              className="mobile-detail-btn mobile-detail-btn-secondary"
+              onClick={() => openSubScreen("creators")}
+            >
+              <Layers size={17} />
+              <span>Discover Creators</span>
+            </button>
+            <button
+              type="button"
+              className="mobile-detail-btn mobile-detail-btn-secondary"
+              onClick={() => openSubScreen("creator_following")}
+            >
+              <UserRound size={17} />
+              <span>Followed Creators</span>
             </button>
             <button
               type="button"
