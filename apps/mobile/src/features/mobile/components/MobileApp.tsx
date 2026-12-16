@@ -130,6 +130,14 @@ import { ControlPackDetailScreen } from "@/features/mobile/modules/controls/Cont
 import { ControlCenterPreviewScreen } from "@/features/mobile/modules/controls/ControlCenterPreviewScreen";
 import { ControlCustomizationScreen } from "@/features/mobile/modules/controls/ControlCustomizationScreen";
 import { ApplyControlsScreen } from "@/features/mobile/modules/controls/ApplyControlsScreen";
+import type { UnifiedOwnedAsset } from "@/features/mobile/core/domain/collectionsModels";
+import { MyCollectionsHubScreen } from "@/features/mobile/modules/collections/MyCollectionsHubScreen";
+import { AllOwnedItemsScreen } from "@/features/mobile/modules/collections/AllOwnedItemsScreen";
+import { MyUploadsScreen } from "@/features/mobile/modules/collections/MyUploadsScreen";
+import { MyPurchasesScreen } from "@/features/mobile/modules/collections/MyPurchasesScreen";
+import { DownloadedItemsScreen } from "@/features/mobile/modules/collections/DownloadedItemsScreen";
+import { LikedItemsScreen } from "@/features/mobile/modules/collections/LikedItemsScreen";
+import { SavedCollectionsScreen } from "@/features/mobile/modules/collections/SavedCollectionsScreen";
 import VignifyLogo from "@/features/mobile/components/VignifyLogo";
 import {
   clearOnboardingVersion,
@@ -856,6 +864,37 @@ export default function MobileApp() {
     void recordWallpaperView(wallpaper.id);
   }
 
+  function handleSelectOwnedAsset(asset: UnifiedOwnedAsset) {
+    if (asset.discoveryItem) {
+      handleSelectWallpaper(asset.discoveryItem);
+      return;
+    }
+    const categorySlug =
+      asset.categorySlug === "themes" ||
+      asset.categorySlug === "icon-packs" ||
+      asset.categorySlug === "ringtones" ||
+      asset.categorySlug === "widgets" ||
+      asset.categorySlug === "live-wallpapers" ||
+      asset.categorySlug === "controls"
+        ? asset.categorySlug
+        : "wallpapers";
+    handleSelectWallpaper({
+      id: asset.id,
+      title: asset.title,
+      category: asset.assetType,
+      categorySlug,
+      imageUrl: asset.imageUrl,
+      creatorHandle: asset.creatorHandle || "@vignifycreator",
+      downloadsCount: asset.downloadsCount,
+      viewsCount: 0,
+      likesCount: asset.likesCount,
+      isFree: asset.priceInr <= 0,
+      priceInr: asset.priceInr,
+      createdAt: asset.createdAt,
+      isLive: false,
+    });
+  }
+
   // Load live published wallpapers from Supabase whenever the user enters the app (authenticated or guest)
   useEffect(() => {
     if (entryStage !== "app") return;
@@ -1096,6 +1135,10 @@ export default function MobileApp() {
     if (category === "controls" && !query.trim()) {
       setControlCategoryFilter("All");
       openSubScreen("controls");
+      return;
+    }
+    if (category === "collections" && !query.trim()) {
+      openSubScreen("collections_hub");
       return;
     }
     setExploreCategory(category);
@@ -1564,6 +1607,42 @@ export default function MobileApp() {
           >
             Control Categories
           </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("collections_hub")}
+          >
+            My Collections
+          </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("my_uploads")}
+          >
+            My Uploads
+          </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("my_purchases")}
+          >
+            My Purchases
+          </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("downloaded_items")}
+          >
+            Downloaded Items
+          </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("liked_items")}
+          >
+            Liked Items
+          </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("saved_collections")}
+          >
+            Saved Collections
+          </button>
           <button type="button" onClick={() => openSubScreen("icons_of_the_day")}>
             Icons of the Day
           </button>
@@ -1687,7 +1766,14 @@ export default function MobileApp() {
         activeTab !== "control_detail" &&
         activeTab !== "control_preview" &&
         activeTab !== "control_customize" &&
-        activeTab !== "control_apply" && (
+        activeTab !== "control_apply" &&
+        activeTab !== "collections_hub" &&
+        activeTab !== "owned_items" &&
+        activeTab !== "my_uploads" &&
+        activeTab !== "my_purchases" &&
+        activeTab !== "downloaded_items" &&
+        activeTab !== "liked_items" &&
+        activeTab !== "saved_collections" && (
           <form
             className="mobile-search-bar"
             role="search"
@@ -1741,7 +1827,12 @@ export default function MobileApp() {
         activeTab !== "control_detail" &&
         activeTab !== "control_preview" &&
         activeTab !== "control_customize" &&
-        activeTab !== "control_apply" && (
+        activeTab !== "control_apply" &&
+        activeTab !== "owned_items" &&
+        activeTab !== "my_purchases" &&
+        activeTab !== "downloaded_items" &&
+        activeTab !== "liked_items" &&
+        activeTab !== "saved_collections" && (
           <button
             type="button"
             className="mobile-upload-content-cta"
@@ -1805,7 +1896,16 @@ export default function MobileApp() {
       ) : activeTab === "saved" ? (
         <section className="mobile-content mobile-library" key="saved">
           <div className="mobile-library-header">
-            <h1>Library</h1>
+            <div className="flex items-center justify-between gap-2">
+              <h1>Library</h1>
+              <button
+                type="button"
+                onClick={() => openSubScreen("collections_hub")}
+                className="rounded-xl border border-purple-400/50 bg-purple-600/20 px-3 py-1.5 text-xs font-bold text-purple-200"
+              >
+                Open My Collections Hub
+              </button>
+            </div>
             <div className="mobile-library-tabs">
               {(
                 [
@@ -2655,6 +2755,68 @@ export default function MobileApp() {
             setSelectedControlPackConfig(cfg);
             openSubScreen("control_customize");
           }}
+        />
+      ) : activeTab === "collections_hub" ? (
+        <MyCollectionsHubScreen
+          userId={session?.user?.id ?? null}
+          savedIds={savedIds}
+          localUploads={library}
+          onBack={goBackScreen}
+          onOpenAllOwned={() => openSubScreen("owned_items")}
+          onOpenMyUploads={() => openSubScreen("my_uploads")}
+          onOpenMyPurchases={() => openSubScreen("my_purchases")}
+          onOpenDownloadedItems={() => openSubScreen("downloaded_items")}
+          onOpenLikedItems={() => openSubScreen("liked_items")}
+          onOpenSavedCollections={() => openSubScreen("saved_collections")}
+          onSelectOwnedAsset={handleSelectOwnedAsset}
+        />
+      ) : activeTab === "owned_items" ? (
+        <AllOwnedItemsScreen
+          userId={session?.user?.id ?? null}
+          localUploads={library}
+          onBack={goBackScreen}
+          onSelectOwnedAsset={handleSelectOwnedAsset}
+        />
+      ) : activeTab === "my_uploads" ? (
+        <MyUploadsScreen
+          userId={session?.user?.id ?? null}
+          localUploads={library}
+          onBack={goBackScreen}
+          onLaunchUploadWizard={handleOpenUpload}
+          onSelectUploadedAsset={handleSelectOwnedAsset}
+        />
+      ) : activeTab === "my_purchases" ? (
+        <MyPurchasesScreen
+          userId={session?.user?.id ?? null}
+          onBack={goBackScreen}
+          onBrowseStore={() => handleOpenExplore("all")}
+          onSelectPurchasedAsset={handleSelectOwnedAsset}
+        />
+      ) : activeTab === "downloaded_items" ? (
+        <DownloadedItemsScreen
+          userId={session?.user?.id ?? null}
+          onBack={goBackScreen}
+          onBrowseExplore={() => handleOpenExplore("all")}
+          onSelectDownloadedAsset={handleSelectOwnedAsset}
+        />
+      ) : activeTab === "liked_items" ? (
+        <LikedItemsScreen
+          userId={session?.user?.id ?? null}
+          savedIds={savedIds}
+          onBack={goBackScreen}
+          onBrowseExplore={() => handleOpenExplore("all")}
+          onSelectLikedAsset={handleSelectOwnedAsset}
+          onUnlikeAsset={(asset) =>
+            handleToggleSave(
+              asset.id,
+              asset.assetType === "Wallpaper" ? "wallpaper" : "content",
+            )
+          }
+        />
+      ) : activeTab === "saved_collections" ? (
+        <SavedCollectionsScreen
+          userId={session?.user?.id ?? null}
+          onBack={goBackScreen}
         />
       ) : activeTab === "categories" ? (
         <CategoriesScreen

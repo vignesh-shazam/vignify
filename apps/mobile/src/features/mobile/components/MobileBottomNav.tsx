@@ -60,6 +60,13 @@ export type MobileTab =
   | "control_preview"
   | "control_customize"
   | "control_apply"
+  | "collections_hub"
+  | "owned_items"
+  | "my_uploads"
+  | "my_purchases"
+  | "downloaded_items"
+  | "liked_items"
+  | "saved_collections"
   | "demo";
 
 type MobileBottomNavProps = {
@@ -125,6 +132,17 @@ const EXPLORE_SUB_TABS: readonly MobileTab[] = [
   "control_apply",
 ];
 
+const SAVED_SUB_TABS: readonly MobileTab[] = [
+  "saved",
+  "collections_hub",
+  "owned_items",
+  "my_uploads",
+  "my_purchases",
+  "downloaded_items",
+  "liked_items",
+  "saved_collections",
+];
+
 export default function MobileBottomNav({
 activeTab,
 onTabChange,
@@ -135,7 +153,9 @@ return (
 const active =
   id === "explore"
     ? EXPLORE_SUB_TABS.includes(activeTab)
-    : activeTab === id;
+    : id === "saved"
+      ? SAVED_SUB_TABS.includes(activeTab)
+      : activeTab === id;
 
     return (
       <button
