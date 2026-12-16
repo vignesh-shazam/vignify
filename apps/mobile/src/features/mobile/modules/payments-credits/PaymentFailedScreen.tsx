@@ -2,6 +2,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   CreditCard,
+  Headphones,
   History,
   RefreshCw,
   ShieldCheck,
@@ -19,6 +20,7 @@ type PaymentFailedScreenProps = {
   onRetryOrder: (order: PaymentOrderRecord) => void;
   onSwitchPaymentMethod: () => void;
   onOpenOrderHistory: () => void;
+  onContactSupport?: (orderId: string) => void;
 };
 
 export function PaymentFailedScreen({
@@ -27,6 +29,7 @@ export function PaymentFailedScreen({
   onRetryOrder,
   onSwitchPaymentMethod,
   onOpenOrderHistory,
+  onContactSupport,
 }: PaymentFailedScreenProps) {
   const isCanceled = order?.status === "canceled";
 
@@ -143,10 +146,25 @@ export function PaymentFailedScreen({
               <History size={15} />
               <span>Order History</span>
             </MobileButton>
-            <MobileButton variant="ghost" onClick={onBack}>
+            {onContactSupport ? (
+              <MobileButton
+                variant="secondary"
+                onClick={() => onContactSupport(order?.orderId ?? "")}
+              >
+                <Headphones size={15} />
+                <span>Support</span>
+              </MobileButton>
+            ) : (
+              <MobileButton variant="ghost" onClick={onBack}>
+                <span>Cancel &amp; Return</span>
+              </MobileButton>
+            )}
+          </div>
+          {onContactSupport && (
+            <MobileButton variant="ghost" fullWidth onClick={onBack}>
               <span>Cancel &amp; Return</span>
             </MobileButton>
-          </div>
+          )}
         </div>
 
         <div

@@ -4,9 +4,11 @@ import {
   ChevronRight,
   Coins,
   CreditCard,
+  HelpCircle,
   KeyRound,
   Lock,
   LogOut,
+  MessageSquarePlus,
   Palette,
   Shield,
   Smartphone,
@@ -30,6 +32,8 @@ type AccountSettingsScreenProps = {
   onOpenConnectedDevices: () => void;
   onOpenPaymentMethods?: () => void;
   onOpenWallet?: () => void;
+  onOpenHelpCenter?: () => void;
+  onOpenFeedback?: () => void;
   onOpenDeleteAccount: () => void;
   onSignIn: () => void;
   onSignOut: () => void;
@@ -49,6 +53,8 @@ export function AccountSettingsScreen({
   onOpenConnectedDevices,
   onOpenPaymentMethods,
   onOpenWallet,
+  onOpenHelpCenter,
+  onOpenFeedback,
   onOpenDeleteAccount,
   onSignIn,
   onSignOut,
@@ -163,6 +169,26 @@ export function AccountSettingsScreen({
                     sub: "Credits balance, GST receipts & transaction ledger",
                     Icon: Coins,
                     action: onOpenWallet,
+                  },
+                ]
+              : []),
+            ...(onOpenHelpCenter
+              ? [
+                  {
+                    label: "Help Center, FAQs & Support",
+                    sub: "Search guides, ticket tracking & safety reports",
+                    Icon: HelpCircle,
+                    action: onOpenHelpCenter,
+                  },
+                ]
+              : []),
+            ...(onOpenFeedback
+              ? [
+                  {
+                    label: "Share Product Feedback",
+                    sub: "Vote on roadmap features or suggest improvements",
+                    Icon: MessageSquarePlus,
+                    action: onOpenFeedback,
                   },
                 ]
               : []),

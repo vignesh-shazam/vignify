@@ -228,6 +228,21 @@ import { PaymentFailedScreen } from "@/features/mobile/modules/payments-credits/
 import { OrderHistoryScreen } from "@/features/mobile/modules/payments-credits/OrderHistoryScreen";
 import { AiCreditWalletScreen } from "@/features/mobile/modules/payments-credits/AiCreditWalletScreen";
 import { CreditTransactionHistoryScreen } from "@/features/mobile/modules/payments-credits/CreditTransactionHistoryScreen";
+import type {
+  CommunityPostRecord,
+  HelpFaqCategory,
+  ReportTargetType,
+} from "@/features/mobile/core/domain/communitySupportModels";
+import { clearCommunitySupportStorage } from "@/features/mobile/core/services/communitySupportStorage";
+import { CommunityFeedScreen } from "@/features/mobile/modules/community-support/CommunityFeedScreen";
+import { CommunityPostDetailScreen } from "@/features/mobile/modules/community-support/CommunityPostDetailScreen";
+import { CreatePostScreen } from "@/features/mobile/modules/community-support/CreatePostScreen";
+import { CommentsScreen } from "@/features/mobile/modules/community-support/CommentsScreen";
+import { HelpCenterScreen } from "@/features/mobile/modules/community-support/HelpCenterScreen";
+import { FaqsScreen } from "@/features/mobile/modules/community-support/FaqsScreen";
+import { ContactSupportScreen } from "@/features/mobile/modules/community-support/ContactSupportScreen";
+import { ReportContentScreen } from "@/features/mobile/modules/community-support/ReportContentScreen";
+import { FeedbackScreen } from "@/features/mobile/modules/community-support/FeedbackScreen";
 import VignifyLogo from "@/features/mobile/components/VignifyLogo";
 import {
   clearOnboardingVersion,
@@ -418,6 +433,19 @@ export default function MobileApp() {
     useState<SavedPaymentMethodRecord | null>(null);
   const [paymentMethodReturnCheckout, setPaymentMethodReturnCheckout] =
     useState(false);
+  const [selectedCommunityPost, setSelectedCommunityPost] =
+    useState<CommunityPostRecord | null>(null);
+  const [faqInitialCategory, setFaqInitialCategory] =
+    useState<HelpFaqCategory>("All");
+  const [faqInitialQuery, setFaqInitialQuery] = useState("");
+  const [supportPrefillOrderId, setSupportPrefillOrderId] = useState<
+    string | null
+  >(null);
+  const [reportTarget, setReportTarget] = useState<{
+    targetType: ReportTargetType;
+    targetId: string;
+    targetTitle: string;
+  } | null>(null);
 
   useEffect(() => {
     applyAppearanceAttributesToDocument(getSavedAppearancePreferences());
@@ -1573,12 +1601,18 @@ export default function MobileApp() {
     setActivePaymentOrder(null);
     setSelectedPaymentMethod(null);
     setPaymentMethodReturnCheckout(false);
+    setSelectedCommunityPost(null);
+    setFaqInitialCategory("All");
+    setFaqInitialQuery("");
+    setSupportPrefillOrderId(null);
+    setReportTarget(null);
     clearCreatorLocalData();
     clearCreatorDashboardStorage();
     clearAiStudioStorage();
     clearProfileSettingsStorage();
     clearPaymentsCreditsStorage();
     clearLocalPurchaseTransactions();
+    clearCommunitySupportStorage();
     setUploadFlowOpen(false);
     setLastUploadedContent(null);
     setLibrary([]);
@@ -2035,6 +2069,30 @@ export default function MobileApp() {
           <button type="button" onClick={() => openSubScreen("trending")}>
             Trending
           </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("community_feed")}
+          >
+            Community Feed
+          </button>
+          <button type="button" onClick={() => openSubScreen("help_center")}>
+            Help Center &amp; FAQs
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSupportPrefillOrderId(null);
+              openSubScreen("contact_support");
+            }}
+          >
+            Contact Support
+          </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("community_feedback")}
+          >
+            Feedback Board
+          </button>
           <button type="button" onClick={() => openSubScreen("latest")}>
             Latest
           </button>
@@ -2176,6 +2234,15 @@ export default function MobileApp() {
         activeTab !== "order_history" &&
         activeTab !== "ai_credit_wallet" &&
         activeTab !== "credit_transaction_history" &&
+        activeTab !== "community_feed" &&
+        activeTab !== "community_post_detail" &&
+        activeTab !== "community_create_post" &&
+        activeTab !== "community_comments" &&
+        activeTab !== "help_center" &&
+        activeTab !== "help_faqs" &&
+        activeTab !== "contact_support" &&
+        activeTab !== "report_content" &&
+        activeTab !== "community_feedback" &&
         !activeTab.startsWith("ai_") && (
           <form
             className="mobile-search-bar"
@@ -2271,6 +2338,15 @@ export default function MobileApp() {
         activeTab !== "order_history" &&
         activeTab !== "ai_credit_wallet" &&
         activeTab !== "credit_transaction_history" &&
+        activeTab !== "community_feed" &&
+        activeTab !== "community_post_detail" &&
+        activeTab !== "community_create_post" &&
+        activeTab !== "community_comments" &&
+        activeTab !== "help_center" &&
+        activeTab !== "help_faqs" &&
+        activeTab !== "contact_support" &&
+        activeTab !== "report_content" &&
+        activeTab !== "community_feedback" &&
         !activeTab.startsWith("ai_") && (
           <button
             type="button"
@@ -4037,6 +4113,10 @@ export default function MobileApp() {
             openSubScreen("payment_methods");
           }}
           onOpenOrderHistory={() => openSubScreen("order_history")}
+          onContactSupport={(orderId) => {
+            setSupportPrefillOrderId(orderId || null);
+            openSubScreen("contact_support");
+          }}
         />
       ) : activeTab === "order_history" ? (
         <OrderHistoryScreen
@@ -4074,6 +4154,167 @@ export default function MobileApp() {
           onBack={goBackScreen}
           onOpenWallet={() => openSubScreen("ai_credit_wallet")}
           onOpenOrderHistory={() => openSubScreen("order_history")}
+        />
+      ) : activeTab === "community_feed" ? (
+        <CommunityFeedScreen
+          isAuthenticated={Boolean(session)}
+          onBack={goBackScreen}
+          onSelectPost={(post) => {
+            setSelectedCommunityPost(post);
+            openSubScreen("community_post_detail");
+          }}
+          onOpenComments={(post) => {
+            setSelectedCommunityPost(post);
+            openSubScreen("community_comments");
+          }}
+          onCreatePost={() => openSubScreen("community_create_post")}
+          onOpenCreatorProfile={(handle) => handleOpenCreatorProfile(handle)}
+          onOpenHelpCenter={() => openSubScreen("help_center")}
+          onOpenFeedback={() => openSubScreen("community_feedback")}
+          onRequireSignIn={() => promptSignIn("login")}
+        />
+      ) : activeTab === "community_post_detail" && selectedCommunityPost ? (
+        <CommunityPostDetailScreen
+          postId={selectedCommunityPost.id}
+          initialPost={selectedCommunityPost}
+          isAuthenticated={Boolean(session)}
+          onBack={goBackScreen}
+          onOpenComments={(post) => {
+            setSelectedCommunityPost(post);
+            openSubScreen("community_comments");
+          }}
+          onReportPost={(post) => {
+            setReportTarget({
+              targetType: "post",
+              targetId: post.id,
+              targetTitle: post.title,
+            });
+            openSubScreen("report_content");
+          }}
+          onOpenCreatorProfile={(handle) => handleOpenCreatorProfile(handle)}
+          onSelectRelatedPost={(post) => setSelectedCommunityPost(post)}
+          onRequireSignIn={() => promptSignIn("login")}
+        />
+      ) : activeTab === "community_create_post" ? (
+        <CreatePostScreen
+          userId={session?.user?.id ?? null}
+          authorHandle={
+            loadedUserProfile?.username
+              ? `@${loadedUserProfile.username}`
+              : session?.user?.email?.split("@")[0]
+                ? `@${session.user.email.split("@")[0]}`
+                : undefined
+          }
+          authorName={
+            loadedUserProfile?.displayName ||
+            (session?.user?.user_metadata?.full_name as string | undefined) ||
+            "Vignify Member"
+          }
+          authorAvatarUrl={loadedUserProfile?.avatarUrl || undefined}
+          isAuthenticated={Boolean(session)}
+          onBack={goBackScreen}
+          onRequireSignIn={() => promptSignIn("login")}
+          onPublished={(post) => {
+            setSelectedCommunityPost(post);
+            openSubScreen("community_post_detail");
+          }}
+        />
+      ) : activeTab === "community_comments" && selectedCommunityPost ? (
+        <CommentsScreen
+          post={selectedCommunityPost}
+          userId={session?.user?.id ?? null}
+          authorHandle={
+            loadedUserProfile?.username
+              ? `@${loadedUserProfile.username}`
+              : session?.user?.email?.split("@")[0]
+                ? `@${session.user.email.split("@")[0]}`
+                : undefined
+          }
+          authorName={
+            loadedUserProfile?.displayName ||
+            (session?.user?.user_metadata?.full_name as string | undefined) ||
+            "Vignify Member"
+          }
+          isAuthenticated={Boolean(session)}
+          onBack={goBackScreen}
+          onRequireSignIn={() => promptSignIn("login")}
+          onReportComment={(comment) => {
+            setReportTarget({
+              targetType: "comment",
+              targetId: comment.id,
+              targetTitle: `Comment by ${comment.authorHandle}`,
+            });
+            openSubScreen("report_content");
+          }}
+          onCommentsUpdated={(updatedPost) =>
+            setSelectedCommunityPost(updatedPost)
+          }
+        />
+      ) : activeTab === "help_center" ? (
+        <HelpCenterScreen
+          onBack={goBackScreen}
+          onOpenFaqs={(cat, q) => {
+            setFaqInitialCategory(cat ?? "All");
+            setFaqInitialQuery(q ?? "");
+            openSubScreen("help_faqs");
+          }}
+          onOpenContactSupport={() => {
+            setSupportPrefillOrderId(null);
+            openSubScreen("contact_support");
+          }}
+          onOpenReportContent={() => {
+            setReportTarget(null);
+            openSubScreen("report_content");
+          }}
+          onOpenFeedback={() => openSubScreen("community_feedback")}
+          onOpenOrderHistory={() => openSubScreen("order_history")}
+          onOpenAccountSettings={() => openSubScreen("account_settings")}
+        />
+      ) : activeTab === "help_faqs" ? (
+        <FaqsScreen
+          initialCategory={faqInitialCategory}
+          initialQuery={faqInitialQuery}
+          onBack={goBackScreen}
+          onOpenContactSupport={() => {
+            setSupportPrefillOrderId(null);
+            openSubScreen("contact_support");
+          }}
+        />
+      ) : activeTab === "contact_support" ? (
+        <ContactSupportScreen
+          userId={session?.user?.id ?? null}
+          defaultEmail={session?.user?.email ?? ""}
+          prefilledOrderRef={supportPrefillOrderId}
+          onBack={goBackScreen}
+          onOpenFaqs={() => {
+            setFaqInitialCategory("All");
+            setFaqInitialQuery("");
+            openSubScreen("help_faqs");
+          }}
+        />
+      ) : activeTab === "report_content" ? (
+        <ReportContentScreen
+          targetType={reportTarget?.targetType ?? "post"}
+          targetId={reportTarget?.targetId ?? ""}
+          targetTitle={reportTarget?.targetTitle ?? ""}
+          userId={session?.user?.id ?? null}
+          isAuthenticated={Boolean(session)}
+          onBack={goBackScreen}
+          onRequireSignIn={() => promptSignIn("login")}
+        />
+      ) : activeTab === "community_feedback" ? (
+        <FeedbackScreen
+          userId={session?.user?.id ?? null}
+          authorHandle={
+            loadedUserProfile?.username
+              ? `@${loadedUserProfile.username}`
+              : session?.user?.email?.split("@")[0]
+                ? `@${session.user.email.split("@")[0]}`
+                : undefined
+          }
+          isAuthenticated={Boolean(session)}
+          onBack={goBackScreen}
+          onRequireSignIn={() => promptSignIn("login")}
         />
       ) : activeTab === "edit_profile" ? (
         <EditProfileScreen
@@ -4119,6 +4360,8 @@ export default function MobileApp() {
             openSubScreen("payment_methods");
           }}
           onOpenWallet={() => openSubScreen("ai_credit_wallet")}
+          onOpenHelpCenter={() => openSubScreen("help_center")}
+          onOpenFeedback={() => openSubScreen("community_feedback")}
           onOpenDeleteAccount={() => openSubScreen("delete_account")}
           onSignIn={() => promptSignIn("login", "profile")}
           onSignOut={() => void handleSignOut()}
@@ -4191,6 +4434,8 @@ export default function MobileApp() {
           onOpenCollections={() => openSubScreen("collections_hub")}
           onOpenCreators={() => openSubScreen("creators")}
           onOpenWallet={() => openSubScreen("ai_credit_wallet")}
+          onOpenCommunity={() => openSubScreen("community_feed")}
+          onOpenHelpCenter={() => openSubScreen("help_center")}
           onOpenThemeDemo={() => selectTab("demo")}
           onReplayOnboarding={handleReplayOnboarding}
           onSignIn={() => promptSignIn("login", "profile")}

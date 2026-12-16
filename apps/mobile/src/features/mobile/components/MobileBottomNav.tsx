@@ -122,6 +122,15 @@ export type MobileTab =
   | "order_history"
   | "ai_credit_wallet"
   | "credit_transaction_history"
+  | "community_feed"
+  | "community_post_detail"
+  | "community_create_post"
+  | "community_comments"
+  | "help_center"
+  | "help_faqs"
+  | "contact_support"
+  | "report_content"
+  | "community_feedback"
   | "demo";
 
 type MobileBottomNavProps = {
@@ -191,6 +200,10 @@ const EXPLORE_SUB_TABS: readonly MobileTab[] = [
   "creator_following",
   "creator_followers",
   "creator_reviews",
+  "community_feed",
+  "community_post_detail",
+  "community_create_post",
+  "community_comments",
 ];
 
 const SAVED_SUB_TABS: readonly MobileTab[] = [
@@ -255,6 +268,11 @@ const PROFILE_SUB_TABS: readonly MobileTab[] = [
   "order_history",
   "ai_credit_wallet",
   "credit_transaction_history",
+  "help_center",
+  "help_faqs",
+  "contact_support",
+  "report_content",
+  "community_feedback",
 ];
 
 export default function MobileBottomNav({

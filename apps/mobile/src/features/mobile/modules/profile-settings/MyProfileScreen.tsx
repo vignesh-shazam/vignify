@@ -7,9 +7,11 @@ import {
   Coins,
   Edit3,
   FolderHeart,
+  HelpCircle,
   Layers,
   LogOut,
   MapPin,
+  MessageSquare,
   RefreshCw,
   Settings,
   ShieldCheck,
@@ -38,6 +40,8 @@ type MyProfileScreenProps = {
   onOpenCollections: () => void;
   onOpenCreators: () => void;
   onOpenWallet?: () => void;
+  onOpenCommunity?: () => void;
+  onOpenHelpCenter?: () => void;
   onOpenThemeDemo: () => void;
   onReplayOnboarding: () => void;
   onSignIn: () => void;
@@ -57,6 +61,8 @@ export function MyProfileScreen({
   onOpenCollections,
   onOpenCreators,
   onOpenWallet,
+  onOpenCommunity,
+  onOpenHelpCenter,
   onOpenThemeDemo,
   onReplayOnboarding,
   onSignIn,
@@ -337,6 +343,26 @@ export function MyProfileScreen({
               Icon: Users,
               action: onOpenCreators,
             },
+            ...(onOpenCommunity
+              ? [
+                  {
+                    label: "Community & Showcases",
+                    sub: "Setup showcases, guides, comments & feedback",
+                    Icon: MessageSquare,
+                    action: onOpenCommunity,
+                  },
+                ]
+              : []),
+            ...(onOpenHelpCenter
+              ? [
+                  {
+                    label: "Help Center & Support",
+                    sub: "FAQs, support tickets & safety reports",
+                    Icon: HelpCircle,
+                    action: onOpenHelpCenter,
+                  },
+                ]
+              : []),
             {
               label: "Account & Privacy Settings",
               sub: "Appearance, notifications, security, sessions & deletion",
