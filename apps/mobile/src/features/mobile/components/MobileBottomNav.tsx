@@ -7,7 +7,24 @@ import {
   UserRound,
 } from "lucide-react";
 
-export type MobileTab = "home" | "explore" | "saved" | "profile" | "search" | "demo";
+export type MobileTab =
+  | "home"
+  | "explore"
+  | "saved"
+  | "profile"
+  | "search"
+  | "search_results"
+  | "categories"
+  | "trending"
+  | "latest"
+  | "notifications"
+  | "wallpapers"
+  | "wallpaper_categories"
+  | "wallpaper_detail"
+  | "wallpaper_fullscreen"
+  | "wallpaper_download"
+  | "wallpaper_apply"
+  | "demo";
 
 type MobileBottomNavProps = {
   activeTab: MobileTab;
@@ -21,6 +38,21 @@ const tabs = [
   { id: "profile", label: "Profile", Icon: UserRound },
 ] as const;
 
+const EXPLORE_SUB_TABS: readonly MobileTab[] = [
+  "explore",
+  "search",
+  "search_results",
+  "categories",
+  "trending",
+  "latest",
+  "wallpapers",
+  "wallpaper_categories",
+  "wallpaper_detail",
+  "wallpaper_fullscreen",
+  "wallpaper_download",
+  "wallpaper_apply",
+];
+
 export default function MobileBottomNav({
 activeTab,
 onTabChange,
@@ -28,7 +60,10 @@ onTabChange,
 return (
 <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
 {tabs.map(({ id, label, Icon }) => {
-const active = activeTab === id;
+const active =
+  id === "explore"
+    ? EXPLORE_SUB_TABS.includes(activeTab)
+    : activeTab === id;
 
     return (
       <button

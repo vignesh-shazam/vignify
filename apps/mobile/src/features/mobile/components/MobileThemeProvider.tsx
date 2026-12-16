@@ -8,10 +8,11 @@ import {
   type ReactNode,
 } from "react";
 
-export type MobileTheme = "dark" | "light";
+export type MobileTheme = "dark" | "light" | "glass";
 
 type MobileThemeContextValue = {
   theme: MobileTheme;
+  setTheme: (nextTheme: MobileTheme) => void;
   toggleTheme: () => void;
 };
 
@@ -22,11 +23,15 @@ export function MobileThemeProvider({
 }: {
   children: ReactNode;
 }) {
-  const [theme, setTheme] = useState<MobileTheme>(() => {
+  const [theme, setThemeState] = useState<MobileTheme>(() => {
     try {
       const savedTheme = window.localStorage.getItem("vignify-mobile-theme");
 
-      if (savedTheme === "dark" || savedTheme === "light") {
+      if (
+        savedTheme === "dark" ||
+        savedTheme === "light" ||
+        savedTheme === "glass"
+      ) {
         return savedTheme;
       }
     } catch {
@@ -45,12 +50,18 @@ export function MobileThemeProvider({
     }
   }, [theme]);
 
+  function setTheme(nextTheme: MobileTheme) {
+    setThemeState(nextTheme);
+  }
+
   function toggleTheme() {
-    setTheme((current) => (current === "dark" ? "light" : "dark"));
+    setThemeState((current) =>
+      current === "dark" ? "light" : current === "light" ? "glass" : "dark",
+    );
   }
 
   return (
-    <MobileThemeContext.Provider value={{ theme, toggleTheme }}>
+    <MobileThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
       <div className="vignify-mobile-root" data-theme={theme}>
         {children}
       </div>

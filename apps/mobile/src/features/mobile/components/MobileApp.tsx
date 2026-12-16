@@ -5,15 +5,13 @@ import {
   Bell,
   Check,
   CheckCircle2,
-  Download,
-  Heart,
   Layers,
   LogOut,
   Menu,
   Moon,
   Plus,
   Search,
-  Smartphone,
+  Sparkles,
   Sun,
   Upload,
   UserRound,
@@ -26,48 +24,90 @@ import UploadContentFlow, {
 import MobileBottomNav, {
   type MobileTab,
 } from "@/features/mobile/components/MobileBottomNav";
-import MobileHome from "@/features/mobile/components/MobileHome";
-import OnboardingFlow from "@/features/mobile/components/OnboardingFlow";
-import SplashScreen from "@/features/mobile/components/screens/SplashScreen";
-import MobileWallpaperCard, {
-  type MobileWallpaper,
-} from "@/features/mobile/components/MobileWallpaperCard";
+import type { MobileWallpaper } from "@/features/mobile/components/MobileWallpaperCard";
+import {
+  BASELINE_SYSTEM_NOTIFICATIONS,
+  CURATED_DISCOVERY_ITEMS,
+  applyNotificationReadState,
+  computeUnreadNotificationCount,
+  mergePaginatedDiscoveryItems,
+  normalizeCategorySlug,
+  type DiscoveryCategorySlug,
+  type DiscoveryItem,
+  type MobileNotificationItem,
+} from "@/features/mobile/core/domain/discoveryModels";
+import {
+  addRecentSearch,
+  getReadNotificationIds,
+} from "@/features/mobile/core/services/discoveryStorage";
+import {
+  fetchMobileNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+  type DiscoveryNetworkStatus,
+} from "@/features/mobile/core/services/mobileDiscoveryService";
+import { HomeFeaturedScreen } from "@/features/mobile/modules/discovery/HomeFeaturedScreen";
+import { ExploreScreen } from "@/features/mobile/modules/discovery/ExploreScreen";
+import { UniversalSearchScreen } from "@/features/mobile/modules/discovery/UniversalSearchScreen";
+import { SearchResultsScreen } from "@/features/mobile/modules/discovery/SearchResultsScreen";
+import { CategoriesScreen } from "@/features/mobile/modules/discovery/CategoriesScreen";
+import { DiscoveryFeedScreen } from "@/features/mobile/modules/discovery/DiscoveryFeedScreen";
+import { NotificationsScreen } from "@/features/mobile/modules/discovery/NotificationsScreen";
+import {
+  computeAspectRatioLabel,
+  inferOrientationFromResolution,
+  type WallpaperDetailRecord,
+} from "@/features/mobile/core/domain/wallpaperModels";
+import { isLocallyDownloadedWallpaper } from "@/features/mobile/core/services/wallpaperStorage";
+import { WallpapersListingScreen } from "@/features/mobile/modules/wallpapers/WallpapersListingScreen";
+import { WallpaperCategoriesScreen } from "@/features/mobile/modules/wallpapers/WallpaperCategoriesScreen";
+import { WallpaperDetailScreen } from "@/features/mobile/modules/wallpapers/WallpaperDetailScreen";
+import { FullscreenWallpaperPreviewScreen } from "@/features/mobile/modules/wallpapers/FullscreenWallpaperPreviewScreen";
+import { WallpaperDownloadScreen } from "@/features/mobile/modules/wallpapers/WallpaperDownloadScreen";
+import { ApplyWallpaperScreen } from "@/features/mobile/modules/wallpapers/ApplyWallpaperScreen";
 import VignifyLogo from "@/features/mobile/components/VignifyLogo";
-import MobileAuth, {
-  type MobileAuthScreen,
-} from "@/features/mobile/components/auth/MobileAuth";
-import MobilePasswordRecovery, {
-  type RecoveryScreen,
-} from "@/features/mobile/components/auth/MobilePasswordRecovery";
+import {
+  clearOnboardingVersion,
+  getPendingVerifyEmail,
+  saveOnboardingVersion,
+  setGuestModeSaved,
+  setPendingVerifyEmail,
+} from "@/features/mobile/core/services/mobileStorage";
+import { getInstalledAppVersion } from "@/features/mobile/core/services/appVersionService";
+import {
+  applyAuthDeepLink,
+  signOutSafely,
+} from "@/features/mobile/core/services/mobileAuthService";
+import {
+  resolvePostSplashRoute,
+  type MobileAuthView,
+  type MobileEntryStage,
+  type ProtectedMobileAction,
+} from "@/features/mobile/core/domain/startupRouting";
+import { useMobileTheme, type MobileTheme } from "@/features/mobile/components/MobileThemeProvider";
+import SplashScreen, {
+  type SplashResolutionPayload,
+} from "@/features/mobile/modules/onboarding/SplashScreen";
+import WelcomeScreen from "@/features/mobile/modules/onboarding/WelcomeScreen";
+import OnboardingFlow from "@/features/mobile/modules/onboarding/OnboardingFlow";
+import MobileAuth from "@/features/mobile/modules/auth/MobileAuth";
+import EmailVerificationScreen from "@/features/mobile/modules/auth/EmailVerificationScreen";
+import MobilePasswordRecovery from "@/features/mobile/modules/auth/MobilePasswordRecovery";
+import PasswordResetSuccessScreen from "@/features/mobile/modules/auth/PasswordResetSuccessScreen";
 import { GlassyThemeDemo } from "@/features/mobile/screens/GlassyThemeDemo";
 import { createMobileSupabaseClient } from "@/lib/supabase";
 import {
   fetchMobileWallpapers,
   fetchUserFavoriteIds,
-  recordWallpaperDownload,
   recordWallpaperView,
   toggleFavoriteWallpaper,
   type LiveWallpaper,
 } from "@/lib/wallpapers";
-import {
-  downloadWallpaperImage,
-  isNativeAndroid,
-  setDeviceWallpaper,
-  type WallpaperTarget,
-} from "@/lib/native-wallpaper";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { parseTheme, type VignitiThemeV1 } from "@/features/mobile/themes/types";
 import { applyTheme, removeCustomTheme, restoreCustomTheme, getSavedCustomThemeId } from "@/features/mobile/themes/engine";
 import ThemeCard from "@/features/mobile/themes/ThemeCard";
 import "@/features/mobile/themes/ThemeCard.css";
-
-type MobileTheme = "dark" | "light" | "glass";
-type AuthScreen = MobileAuthScreen | RecoveryScreen;
-
-const THEME_STORAGE_KEY = "vignify-mobile-theme";
-const ONBOARDING_STORAGE_KEY = "vignify-onboarding-complete";
-const ONBOARDING_VERSION_STORAGE_KEY = "vignify-onboarding-version";
-const WEB_ONBOARDING_VERSION = "1.0.0";
 
 const themes: {
   id: MobileTheme;
@@ -79,24 +119,22 @@ const themes: {
   { id: "glass", label: "Glass theme", Icon: Layers },
 ];
 
-async function getInstalledAppVersion(): Promise<string> {
-  try {
-    const { App } = await import("@capacitor/app");
-    const info = await App.getInfo();
-    // Use "version+build" so both a version bump AND a build number bump trigger onboarding.
-    return `${info.version}+${info.build}`;
-  } catch {
-    // Running in a web browser — Capacitor native plugin unavailable.
-    // Return a stable token so normal web reloads never re-trigger onboarding.
-    // Change this string intentionally when you want to force onboarding on web too.
-    return WEB_ONBOARDING_VERSION;
-  }
-}
-
 export default function MobileApp() {
-  const [splashComplete, setSplashComplete] = useState(false);
-  const [onboardingComplete, setOnboardingComplete] = useState(false);
-  const [onboardingStatusLoaded, setOnboardingStatusLoaded] = useState(false);
+  const { theme, setTheme } = useMobileTheme();
+  const [entryStage, setEntryStage] = useState<MobileEntryStage>("splash");
+  const [authView, setAuthView] = useState<MobileAuthView>("login");
+  const [guestMode, setGuestMode] = useState(false);
+  const [installedVersion, setInstalledVersion] = useState("1.0.0");
+  const [pendingAction, setPendingAction] =
+    useState<ProtectedMobileAction>(null);
+  const [pendingVerifyEmail, setPendingVerifyEmailState] = useState(() =>
+    getPendingVerifyEmail(),
+  );
+  const [authStatusBanner, setAuthStatusBanner] = useState<string | null>(null);
+  const [recoveryLinkError, setRecoveryLinkError] = useState<string | null>(
+    null,
+  );
+  const [welcomeBanner, setWelcomeBanner] = useState<string | null>(null);
 
   const mainRef = useRef<HTMLElement>(null);
 
@@ -129,17 +167,24 @@ export default function MobileApp() {
     () => getSavedCustomThemeId()
   );
 
-  const [authScreen, setAuthScreen] = useState<AuthScreen>("login");
   const [session, setSession] = useState<Session | null>(null);
-  const [authStatusLoaded, setAuthStatusLoaded] = useState(false);
   const [authConfigurationError, setAuthConfigurationError] = useState("");
 
   const [activeTab, setActiveTab] = useState<MobileTab>("home");
-  const [selectedWallpaper, setSelectedWallpaper] =
-    useState<LiveWallpaper | null>(null);
+  const [selectedWallpaperId, setSelectedWallpaperId] = useState<string | null>(
+    null,
+  );
+  const [selectedWallpaperItem, setSelectedWallpaperItem] =
+    useState<DiscoveryItem | null>(null);
+  const [activeWallpaperDetail, setActiveWallpaperDetail] =
+    useState<WallpaperDetailRecord | null>(null);
+  const [wallpaperStyleFilter, setWallpaperStyleFilter] =
+    useState<string>("All");
+  const [downloadScreenTab, setDownloadScreenTab] = useState<
+    "current" | "history"
+  >("current");
   const [searchQuery, setSearchQuery] = useState("");
   const [liveWallpapers, setLiveWallpapers] = useState<LiveWallpaper[]>([]);
-  const [wallpapersLoading, setWallpapersLoading] = useState(false);
   const [savedIds, setSavedIds] = useState<string[]>(() => {
     try {
       const cached = window.localStorage.getItem("vignify-saved-wallpapers");
@@ -151,30 +196,34 @@ export default function MobileApp() {
   const [libraryFilter, setLibraryFilter] = useState<
     "All" | "Wallpaper" | "Theme" | "Icons" | "Ringtone"
   >("All");
-  const [exploreCategory, setExploreCategory] = useState<string>("All");
-  const [detailBusyAction, setDetailBusyAction] = useState<string | null>(null);
-  const [detailStatus, setDetailStatus] = useState<{
-    ok: boolean;
-    message: string;
-  } | null>(null);
+  const [exploreCategory, setExploreCategory] =
+    useState<DiscoveryCategorySlug>("all");
+  const [exploreQuery, setExploreQuery] = useState("");
+  const [searchCategory, setSearchCategory] =
+    useState<DiscoveryCategorySlug>("all");
+  const tabHistoryRef = useRef<MobileTab[]>([]);
+  const activeTabRef = useRef<MobileTab>("home");
+  const backActionRef = useRef<() => void>(() => {});
   const [menuOpen, setMenuOpen] = useState(false);
-  const [notificationOpen, setNotificationOpen] = useState(false);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
-  const [theme, setTheme] = useState<MobileTheme>(() => {
-    try {
-      const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
-
-      return (
-        savedTheme === "dark" ||
-        savedTheme === "light" ||
-        savedTheme === "glass"
-      )
-        ? savedTheme
-        : "dark";
-    } catch {
-      return "dark";
-    }
-  });
+  const [notifications, setNotifications] = useState<MobileNotificationItem[]>(
+    () =>
+      applyNotificationReadState(
+        BASELINE_SYSTEM_NOTIFICATIONS.map((item) => ({
+          ...item,
+          isRead: false,
+        })),
+        getReadNotificationIds(),
+      ),
+  );
+  const [notificationsLoading, setNotificationsLoading] = useState(false);
+  const [notificationsRefreshing, setNotificationsRefreshing] = useState(false);
+  const [notificationsNetworkStatus, setNotificationsNetworkStatus] =
+    useState<DiscoveryNetworkStatus>("ok");
+  const [notificationsError, setNotificationsError] = useState<string | null>(
+    null,
+  );
+  const [notificationsFromCache, setNotificationsFromCache] = useState(false);
 
   // Restore a custom theme from localStorage on mount, and parse any
   // theme JSON files already in the library.
@@ -189,48 +238,7 @@ export default function MobileApp() {
     }
   }, []);
 
-  // Determine whether onboarding should be shown.
-  //
-  // Rules:
-  //   • Fresh install  → no saved version at all         → SHOW onboarding
-  //   • App update     → saved version ≠ installed       → SHOW onboarding
-  //   • Normal open    → saved version === installed     → SKIP onboarding
-  useEffect(() => {
-    let cancelled = false;
-
-    async function checkOnboardingStatus() {
-      try {
-        const installedVersion = await getInstalledAppVersion();
-        const savedVersion = window.localStorage.getItem(
-          ONBOARDING_VERSION_STORAGE_KEY,
-        );
-
-        // Show onboarding on fresh install (null) or after an update (mismatch).
-        const shouldSkip = savedVersion !== null && savedVersion === installedVersion;
-
-        if (!cancelled) {
-          setOnboardingComplete(shouldSkip);
-        }
-      } catch {
-        // Cannot determine version — show onboarding to be safe.
-        if (!cancelled) {
-          setOnboardingComplete(false);
-        }
-      } finally {
-        if (!cancelled) {
-          setOnboardingStatusLoaded(true);
-        }
-      }
-    }
-
-    void checkOnboardingStatus();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // Restore the Supabase session and listen for login, logout, and recovery.
+  // Listen for live auth changes and Capacitor deep links (recovery / verification).
   useEffect(() => {
     let cancelled = false;
     let supabase: SupabaseClient | null = null;
@@ -240,179 +248,283 @@ export default function MobileApp() {
         >["data"]["subscription"]
       | null = null;
     let appUrlListener: { remove: () => Promise<void> } | null = null;
+    let backButtonListener: { remove: () => Promise<void> } | null = null;
 
-    async function initializeAuthentication() {
+    try {
+      supabase = createMobileSupabaseClient();
+      const { data: authListener } = supabase.auth.onAuthStateChange(
+        (event, nextSession) => {
+          if (cancelled) return;
+          setSession(nextSession);
+
+          if (event === "PASSWORD_RECOVERY") {
+            setRecoveryLinkError(null);
+            setEntryStage("auth");
+            setAuthView("reset");
+          }
+        },
+      );
+      authSubscription = authListener.subscription;
+    } catch {
+      // Missing Supabase env is surfaced via splash initialization.
+    }
+
+    async function bindDeepLinks() {
       try {
-        supabase = createMobileSupabaseClient();
+        const { App } = await import("@capacitor/app");
+        appUrlListener = await App.addListener("appUrlOpen", async ({ url }) => {
+          const applied = await applyAuthDeepLink(url);
+          if (cancelled) return;
 
-        const { data, error } = await supabase.auth.getSession();
-
-        if (error) {
-          throw error;
-        }
-
-        if (!cancelled) {
-          setSession(data.session);
-          setAuthStatusLoaded(true);
-        }
-
-        const { data: authListener } = supabase.auth.onAuthStateChange(
-          (event, nextSession) => {
-            if (cancelled) return;
-
-            setSession(nextSession);
-
-            if (event === "PASSWORD_RECOVERY") {
-              setAuthScreen("reset");
-            }
-          },
-        );
-
-        authSubscription = authListener.subscription;
-
-        // Handle recovery links opened by the native Android app.
-        try {
-          const { App } = await import("@capacitor/app");
-
-          appUrlListener = await App.addListener(
-            "appUrlOpen",
-            async ({ url }) => {
-              try {
-                const parsedUrl = new URL(url);
-                const hashParams = new URLSearchParams(
-                  parsedUrl.hash.replace(/^#/, ""),
+          if (applied.kind === "recovery") {
+            setRecoveryLinkError(applied.errorMessage);
+            setEntryStage("auth");
+            setAuthView("reset");
+          } else if (
+            applied.kind === "signup_verify" ||
+            applied.kind === "pkce_code"
+          ) {
+            if (applied.errorMessage) {
+              setAuthStatusBanner(null);
+              setWelcomeBanner(applied.errorMessage);
+              setEntryStage("welcome");
+            } else {
+              const latest = supabase
+                ? (await supabase.auth.getSession()).data.session
+                : null;
+              setSession(latest);
+              setGuestMode(false);
+              setGuestModeSaved(false);
+              setPendingVerifyEmail("");
+              setPendingVerifyEmailState("");
+              if (latest) {
+                setEntryStage("app");
+              } else {
+                setAuthStatusBanner(
+                  "Email confirmed! Sign in with your credentials to continue.",
                 );
-                const queryParams = parsedUrl.searchParams;
-
-                const accessToken =
-                  hashParams.get("access_token") ??
-                  queryParams.get("access_token");
-                const refreshToken =
-                  hashParams.get("refresh_token") ??
-                  queryParams.get("refresh_token");
-                const recoveryType =
-                  hashParams.get("type") ?? queryParams.get("type");
-
-                if (
-                  accessToken &&
-                  refreshToken &&
-                  recoveryType === "recovery" &&
-                  supabase
-                ) {
-                  const { error: sessionError } =
-                    await supabase.auth.setSession({
-                      access_token: accessToken,
-                      refresh_token: refreshToken,
-                    });
-
-                  if (sessionError) {
-                    throw sessionError;
-                  }
-
-                  setAuthScreen("reset");
-                }
-              } catch (error) {
-                console.error(
-                  "Unable to process the authentication link:",
-                  error,
-                );
+                setEntryStage("auth");
+                setAuthView("login");
               }
-            },
-          );
-        } catch {
-          // The native app plugin is unavailable in a regular browser.
-        }
-      } catch (error) {
-        console.error("Unable to initialize Supabase authentication:", error);
+            }
+          } else if (applied.kind === "error" && applied.errorMessage) {
+            setRecoveryLinkError(applied.errorMessage);
+            setEntryStage("auth");
+            setAuthView("reset");
+          }
+        });
 
-        if (!cancelled) {
-          setSession(null);
-          setAuthConfigurationError(
-            error instanceof Error
-              ? error.message
-              : "Authentication could not be initialized. Check your mobile Supabase configuration.",
-          );
-          setAuthStatusLoaded(true);
-        }
+        backButtonListener = await App.addListener("backButton", () => {
+          if (cancelled) return;
+          backActionRef.current();
+        });
+      } catch {
+        // Native app plugin unavailable on browser preview.
       }
     }
 
-    void initializeAuthentication();
+    void bindDeepLinks();
 
     return () => {
       cancelled = true;
       authSubscription?.unsubscribe();
-
       if (appUrlListener) {
         void appUrlListener.remove();
+      }
+      if (backButtonListener) {
+        void backButtonListener.remove();
       }
     };
   }, []);
 
-  const completeSplash = useCallback(() => {
-    setSplashComplete(true);
-  }, []);
+  const handleSplashResolved = useCallback(
+    (payload: SplashResolutionPayload) => {
+      setInstalledVersion(payload.installedVersion);
+      setSession(payload.session);
+      setGuestMode(payload.decision.guestMode);
+      setAuthView(payload.decision.authView);
+      setAuthConfigurationError(payload.authConfigError ?? "");
+      setRecoveryLinkError(payload.deepLinkError);
+      setEntryStage(payload.decision.stage);
+    },
+    [],
+  );
 
-  const completeOnboarding = useCallback(async () => {
-    try {
-      const installedVersion = await getInstalledAppVersion();
-      // Save the version the user just saw onboarding for.
-      // Next open: same version → skip. New version → show again.
-      window.localStorage.setItem(
-        ONBOARDING_VERSION_STORAGE_KEY,
-        installedVersion,
-      );
-      window.localStorage.setItem(ONBOARDING_STORAGE_KEY, "true");
-    } catch {
-      // Onboarding can still finish in this session even if storage fails.
+  const handleOnboardingFinished = useCallback(
+    async (destination: "welcome" | "guest") => {
+      const version = installedVersion || (await getInstalledAppVersion());
+      saveOnboardingVersion(version);
+
+      if (destination === "guest") {
+        setGuestMode(true);
+        setGuestModeSaved(true);
+        setEntryStage("app");
+      } else {
+        setGuestMode(false);
+        setGuestModeSaved(false);
+        setEntryStage("welcome");
+      }
+    },
+    [installedVersion],
+  );
+
+  function enterGuestBrowse() {
+    setGuestMode(true);
+    setGuestModeSaved(true);
+    setPendingAction(null);
+    setWelcomeBanner(null);
+    setEntryStage("app");
+  }
+
+  function promptSignIn(
+    nextView: MobileAuthView = "login",
+    action: ProtectedMobileAction = null,
+  ) {
+    setPendingAction(action);
+    setAuthStatusBanner(null);
+    setRecoveryLinkError(null);
+    setAuthView(nextView);
+    setEntryStage("auth");
+  }
+
+  function handleAuthenticated(nextSession: Session | null) {
+    setSession(nextSession);
+    setGuestMode(false);
+    setGuestModeSaved(false);
+    setAuthConfigurationError("");
+    setAuthStatusBanner(null);
+    setPendingVerifyEmail("");
+    setPendingVerifyEmailState("");
+    setEntryStage("app");
+
+    if (pendingAction === "upload") {
+      setUploadFlowOpen(true);
+    } else if (pendingAction === "favorites") {
+      setActiveTab("saved");
+    } else if (pendingAction === "profile" || pendingAction === "creator_dashboard") {
+      setActiveTab("profile");
     }
-
-    setOnboardingComplete(true);
-  }, []);
+    setPendingAction(null);
+  }
 
   function chooseTheme(nextTheme: MobileTheme) {
     setTheme(nextTheme);
     setThemeMenuOpen(false);
-
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
-    } catch {
-      // Keep the selected theme for the current session.
-    }
   }
 
-  function selectTab(tab: MobileTab) {
-    setSelectedWallpaper(null);
-    setDetailStatus(null);
+  const selectTab = useCallback((tab: MobileTab) => {
     setUploadFlowOpen(false);
     setLastUploadedContent(null); // always clear success screen when changing tab
+    tabHistoryRef.current = [];
+    activeTabRef.current = tab;
     setActiveTab(tab);
     setMenuOpen(false);
-    setNotificationOpen(false);
     setThemeMenuOpen(false);
-  }
+  }, []);
 
-  function handleSelectWallpaper(wallpaper: MobileWallpaper) {
-    setSelectedWallpaper(wallpaper as LiveWallpaper);
-    setDetailStatus(null);
+  const openSubScreen = useCallback((nextTab: MobileTab) => {
     setUploadFlowOpen(false);
     setLastUploadedContent(null);
+    setMenuOpen(false);
+    setThemeMenuOpen(false);
+    const currentTab = activeTabRef.current;
+    if (currentTab !== nextTab) {
+      tabHistoryRef.current = [...tabHistoryRef.current.slice(-8), currentTab];
+    }
+    activeTabRef.current = nextTab;
+    setActiveTab(nextTab);
+  }, []);
+
+  const goBackScreen = useCallback(() => {
+    setMenuOpen(false);
+    setThemeMenuOpen(false);
+    const history = tabHistoryRef.current;
+    if (history.length > 0) {
+      const nextHistory = history.slice(0, -1);
+      const previousTab = history[history.length - 1];
+      tabHistoryRef.current = nextHistory;
+      activeTabRef.current = previousTab;
+      setActiveTab(previousTab);
+      return;
+    }
+    const fallbackTab: MobileTab =
+      activeTabRef.current === "search_results" ? "search" : "home";
+    activeTabRef.current = fallbackTab;
+    setActiveTab(fallbackTab);
+  }, []);
+
+  function normalizeWallpaperForDetail(
+    wallpaper: MobileWallpaper | DiscoveryItem,
+  ): DiscoveryItem {
+    if ("creatorHandle" in wallpaper && "categorySlug" in wallpaper) {
+      return wallpaper;
+    }
+    const live = wallpaper as LiveWallpaper;
+    return {
+      id: wallpaper.id,
+      title: wallpaper.title,
+      category: wallpaper.category,
+      categorySlug: normalizeCategorySlug(wallpaper.category),
+      style: wallpaper.category,
+      imageUrl: wallpaper.imageUrl,
+      rating: wallpaper.rating,
+      description: live.description,
+      resolution: live.resolution,
+      creatorHandle: "@vignifycreator",
+      downloadsCount: live.downloadsCount ?? 0,
+      viewsCount: live.viewsCount ?? 0,
+      likesCount: live.likesCount ?? 0,
+      isFree: true,
+      priceInr: 0,
+      createdAt: live.createdAt ?? "2026-12-01T00:00:00.000Z",
+      isLive: Boolean(live.isLive),
+    };
+  }
+
+  function toDetailRecordFallback(item: DiscoveryItem): WallpaperDetailRecord {
+    return {
+      ...item,
+      fileSizeBytes: null,
+      mimeType: "image/jpeg",
+      aspectRatioLabel: computeAspectRatioLabel(item.resolution),
+      orientation: inferOrientationFromResolution(item.resolution),
+      tags: Array.from(
+        new Set([
+          item.style || "4K",
+          item.isFree ? "Free" : "Premium",
+          "Android",
+        ]),
+      ),
+      licenseName: item.isFree
+        ? "Standard Personal License"
+        : "Premium Creator License",
+      licenseSummary: item.isFree
+        ? "Allowed for personal home and lock screens."
+        : "Licensed for personal device use after unlock.",
+      isOwned: isLocallyDownloadedWallpaper(item.id),
+    };
+  }
+
+  function handleSelectWallpaper(wallpaper: MobileWallpaper | DiscoveryItem) {
+    const normalized = normalizeWallpaperForDetail(wallpaper);
+    setSelectedWallpaperId(normalized.id);
+    setSelectedWallpaperItem(normalized);
+    setActiveWallpaperDetail(toDetailRecordFallback(normalized));
+    setUploadFlowOpen(false);
+    setLastUploadedContent(null);
+    openSubScreen("wallpaper_detail");
     void recordWallpaperView(wallpaper.id);
   }
 
-  // Load live published wallpapers from Supabase after auth resolves
+  // Load live published wallpapers from Supabase whenever the user enters the app (authenticated or guest)
   useEffect(() => {
-    if (!authStatusLoaded || !session) return;
+    if (entryStage !== "app") return;
     let cancelled = false;
 
     async function loadWallpapers() {
-      setWallpapersLoading(true);
       const result = await fetchMobileWallpapers(40);
       if (!cancelled && result.items.length > 0) {
         setLiveWallpapers(result.items);
-      }
-      if (!cancelled) {
-        setWallpapersLoading(false);
       }
     }
 
@@ -420,7 +532,7 @@ export default function MobileApp() {
     return () => {
       cancelled = true;
     };
-  }, [authStatusLoaded, session]);
+  }, [entryStage]);
 
   // Sync saved/favorite wallpaper IDs from Supabase for the signed-in user
   useEffect(() => {
@@ -453,6 +565,10 @@ export default function MobileApp() {
   }, [session?.user?.id]);
 
   function handleToggleSave(wallpaperId: string) {
+    if (!session) {
+      promptSignIn("login", "favorites");
+      return;
+    }
     const currentlySaved = savedIds.includes(wallpaperId);
     const nextSaved = !currentlySaved;
     const updated = nextSaved
@@ -474,81 +590,171 @@ export default function MobileApp() {
     }
   }
 
-  async function handleDownloadWallpaper(wallpaper: LiveWallpaper) {
-    if (detailBusyAction) return;
-    setDetailBusyAction("download");
-    setDetailStatus(null);
-    try {
-      const res = await downloadWallpaperImage(
-        wallpaper.imageUrl,
-        wallpaper.title,
-      );
-      setDetailStatus({ ok: res.ok, message: res.message });
-      if (res.ok) {
-        void recordWallpaperDownload(wallpaper.id);
+  // Load notifications for unread badge & notification center
+  const refreshNotifications = useCallback(
+    async (isPullRefresh = false) => {
+      if (isPullRefresh) {
+        setNotificationsRefreshing(true);
+      } else {
+        setNotificationsLoading(true);
       }
-    } finally {
-      setDetailBusyAction(null);
-    }
-  }
+      const res = await fetchMobileNotifications(session?.user?.id);
+      setNotifications(res.items);
+      setNotificationsNetworkStatus(res.networkStatus);
+      setNotificationsError(res.errorMessage);
+      setNotificationsFromCache(res.fromCache);
+      setNotificationsLoading(false);
+      setNotificationsRefreshing(false);
+    },
+    [session?.user?.id],
+  );
 
-  async function handleApplyDeviceWallpaper(
-    wallpaper: LiveWallpaper,
-    target: WallpaperTarget,
-  ) {
-    if (detailBusyAction) return;
-    setDetailBusyAction(target);
-    setDetailStatus(null);
-    try {
-      const res = await setDeviceWallpaper(wallpaper.imageUrl, target);
-      setDetailStatus({ ok: res.ok, message: res.message });
-      if (res.ok) {
-        void recordWallpaperDownload(wallpaper.id);
-      }
-    } finally {
-      setDetailBusyAction(null);
-    }
-  }
+  useEffect(() => {
+    if (entryStage !== "app") return;
+    const timer = window.setTimeout(() => {
+      void refreshNotifications(false);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [entryStage, refreshNotifications]);
 
-  const exploreCategories = useMemo(() => {
-    const unique = new Set<string>(["All"]);
-    for (const item of liveWallpapers) {
-      if (item.category) unique.add(item.category);
-    }
-    return Array.from(unique);
+  const unreadNotificationsCount = useMemo(
+    () => computeUnreadNotificationCount(notifications),
+    [notifications],
+  );
+
+  const knownDiscoveryItems = useMemo(() => {
+    const mappedLive: DiscoveryItem[] = liveWallpapers.map((item) => ({
+      id: item.id,
+      title: item.title,
+      category: item.category,
+      categorySlug: normalizeCategorySlug(item.category),
+      imageUrl: item.imageUrl,
+      rating: item.rating,
+      description: item.description,
+      resolution: item.resolution,
+      creatorHandle: "@vignifycreator",
+      downloadsCount: item.downloadsCount ?? 0,
+      viewsCount: item.viewsCount ?? 0,
+      likesCount: item.likesCount ?? 0,
+      isFree: true,
+      priceInr: 0,
+      createdAt: item.createdAt ?? "2026-12-01T00:00:00.000Z",
+      isLive: Boolean(item.isLive),
+    }));
+    return mergePaginatedDiscoveryItems(mappedLive, CURATED_DISCOVERY_ITEMS);
   }, [liveWallpapers]);
 
-  const exploreFiltered = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return liveWallpapers.filter((item) => {
-      const catOk =
-        exploreCategory === "All" ||
-        item.category.toLowerCase() === exploreCategory.toLowerCase();
-      const queryOk =
-        !q ||
-        item.title.toLowerCase().includes(q) ||
-        item.category.toLowerCase().includes(q);
-      return catOk && queryOk;
-    });
-  }, [exploreCategory, liveWallpapers, searchQuery]);
-
-  const searchFiltered = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return liveWallpapers;
-    return liveWallpapers.filter(
-      (item) =>
-        item.title.toLowerCase().includes(q) ||
-        item.category.toLowerCase().includes(q) ||
-        (item.description?.toLowerCase().includes(q) ?? false),
+  function handleMarkNotificationRead(item: MobileNotificationItem) {
+    setNotifications((prev) =>
+      prev.map((entry) =>
+        entry.id === item.id ? { ...entry, isRead: true } : entry,
+      ),
     );
-  }, [liveWallpapers, searchQuery]);
+    void markNotificationRead(item, session?.user?.id);
+  }
+
+  function handleMarkAllNotificationsRead() {
+    setNotifications((prev) =>
+      prev.map((entry) => ({ ...entry, isRead: true })),
+    );
+    void markAllNotificationsRead(notifications, session?.user?.id);
+  }
+
+  function handleNavigateNotificationTarget(item: MobileNotificationItem) {
+    const target = item.target;
+    if (!target) {
+      selectTab("explore");
+      return;
+    }
+    if (target.categorySlug) {
+      setExploreCategory(target.categorySlug);
+      setSearchCategory(target.categorySlug);
+    }
+    if (target.query !== undefined) {
+      setExploreQuery(target.query);
+      setSearchQuery(target.query);
+    }
+    if (target.screen === "saved") {
+      selectTab("saved");
+      return;
+    }
+    if (target.screen === "explore") {
+      selectTab("explore");
+      return;
+    }
+    openSubScreen(target.screen);
+  }
+
+  useEffect(() => {
+    activeTabRef.current = activeTab;
+    backActionRef.current = () => {
+      if (uploadFlowOpen || lastUploadedContent) {
+        setUploadFlowOpen(false);
+        setLastUploadedContent(null);
+        return;
+      }
+      if (menuOpen || themeMenuOpen) {
+        setMenuOpen(false);
+        setThemeMenuOpen(false);
+        return;
+      }
+      if (activeTab !== "home") {
+        goBackScreen();
+      }
+    };
+  }, [
+    activeTab,
+    goBackScreen,
+    lastUploadedContent,
+    menuOpen,
+    themeMenuOpen,
+    uploadFlowOpen,
+  ]);
+
+  function handleOpenExplore(
+    category: DiscoveryCategorySlug = "all",
+    query = "",
+  ) {
+    if (category === "wallpapers" && !query.trim()) {
+      setWallpaperStyleFilter("All");
+      openSubScreen("wallpapers");
+      return;
+    }
+    setExploreCategory(category);
+    setExploreQuery(query);
+    selectTab("explore");
+  }
+
+  function handleOpenWallpapersListing(styleName = "All") {
+    setWallpaperStyleFilter(styleName);
+    openSubScreen("wallpapers");
+  }
+
+  function handleOpenUniversalSearch() {
+    openSubScreen("search");
+  }
+
+  function handleSubmitSearch(
+    nextQuery: string,
+    nextCategory: DiscoveryCategorySlug,
+  ) {
+    const clean = nextQuery.trim();
+    if (clean) {
+      addRecentSearch(clean);
+    }
+    setSearchQuery(clean);
+    setSearchCategory(nextCategory);
+    openSubScreen("search_results");
+  }
 
   function handleOpenUpload() {
-    setSelectedWallpaper(null);
+    if (!session) {
+      promptSignIn("login", "upload");
+      return;
+    }
     setLastUploadedContent(null);
     setUploadFlowOpen(true);
     setMenuOpen(false);
-    setNotificationOpen(false);
     setThemeMenuOpen(false);
   }
 
@@ -601,88 +807,152 @@ export default function MobileApp() {
   }
 
   async function handleSignOut() {
-    try {
-      const supabase = createMobileSupabaseClient();
-      const { error } = await supabase.auth.signOut();
-
-      if (error) throw error;
-
-      setSession(null);
-      setAuthScreen("login");
-      setSelectedWallpaper(null);
-      setUploadFlowOpen(false);
-      setLastUploadedContent(null);
-      setLibrary([]);
-      try { window.localStorage.removeItem("vigniti-library"); } catch { /* ignore */ }
-      setActiveTab("home");
-    } catch (error) {
-      console.error("Unable to sign out:", error);
+    const res = await signOutSafely("local");
+    if (!res.ok) {
+      console.error("Unable to sign out:", res.error);
+      return;
     }
+
+    setSession(null);
+    setGuestMode(false);
+    setGuestModeSaved(false);
+    setPendingAction(null);
+    setSelectedWallpaperId(null);
+    setSelectedWallpaperItem(null);
+    setActiveWallpaperDetail(null);
+    setUploadFlowOpen(false);
+    setLastUploadedContent(null);
+    setLibrary([]);
+    try {
+      window.localStorage.removeItem("vigniti-library");
+    } catch {
+      /* ignore */
+    }
+    setActiveTab("home");
+    setWelcomeBanner("You have signed out cleanly.");
+    setEntryStage("welcome");
+  }
+
+  function handleReplayOnboarding() {
+    clearOnboardingVersion();
+    setMenuOpen(false);
+    setEntryStage("onboarding");
   }
 
   const CurrentThemeIcon =
     themes.find((item) => item.id === theme)?.Icon ?? Moon;
 
-  // Stage 1: Splash.
-  if (!splashComplete) {
-    return <SplashScreen onComplete={completeSplash} />;
+  // Stage 1: Splash (MOB-001)
+  if (entryStage === "splash") {
+    return <SplashScreen onResolved={handleSplashResolved} />;
   }
 
-  if (!onboardingStatusLoaded) {
+  // Stage 2: Onboarding Tour (MOB-003 .. MOB-006)
+  if (entryStage === "onboarding") {
     return (
-      <div
-        className="vignify-mobile-root"
-        role="status"
-        aria-label="Preparing Vignify"
+      <OnboardingFlow
+        onFinishToWelcome={() => void handleOnboardingFinished("welcome")}
+        onFinishAsGuest={() => void handleOnboardingFinished("guest")}
       />
     );
   }
 
-  // Stage 2: Onboarding.
-  if (!onboardingComplete) {
-    return <OnboardingFlow onComplete={completeOnboarding} />;
-  }
-
-  // Stage 3: Wait for Supabase to restore the saved session.
-  if (!authStatusLoaded) {
+  // Stage 3: Welcome Screen (MOB-002)
+  if (entryStage === "welcome") {
     return (
-      <div
-        className="vignify-mobile-root"
-        role="status"
-        aria-label="Checking your account"
+      <WelcomeScreen
+        bannerMessage={welcomeBanner}
+        onBrowseAsGuest={enterGuestBrowse}
+        onSignIn={() => promptSignIn("login", null)}
+        onCreateAccount={() => promptSignIn("signup", null)}
+        onReplayTour={handleReplayOnboarding}
       />
     );
   }
 
-  // Stage 4: Authentication and recovery screens.
-  if (!session || authScreen === "forgot" || authScreen === "reset") {
-    if (authScreen === "forgot" || authScreen === "reset") {
+  // Stage 4: Phase 02 Authentication, Verification & Recovery (MOB-007 .. MOB-012)
+  if (entryStage === "auth") {
+    if (authView === "verify_email") {
+      return (
+        <EmailVerificationScreen
+          email={pendingVerifyEmail}
+          onVerified={handleAuthenticated}
+          onChangeEmail={() => setAuthView("signup")}
+          onBackToLogin={() => setAuthView("login")}
+          onBrowseAsGuest={enterGuestBrowse}
+        />
+      );
+    }
+
+    if (authView === "reset_success") {
+      return (
+        <PasswordResetSuccessScreen
+          onContinueToSignIn={() => {
+            setAuthStatusBanner("Password updated. Sign in with your new credentials.");
+            setAuthView("login");
+          }}
+        />
+      );
+    }
+
+    if (authView === "forgot" || authView === "reset") {
       return (
         <MobilePasswordRecovery
-          screen={authScreen as RecoveryScreen}
-          onBackToLogin={() => setAuthScreen("login")}
-          onResetComplete={() => setAuthScreen("login")}
+          screen={authView}
+          recoveryLinkError={recoveryLinkError}
+          onBackToLogin={() => {
+            setRecoveryLinkError(null);
+            setAuthView("login");
+          }}
+          onSwitchToForgot={() => {
+            setRecoveryLinkError(null);
+            setAuthView("forgot");
+          }}
+          onResetSuccess={() => {
+            setRecoveryLinkError(null);
+            setAuthView("reset_success");
+          }}
         />
       );
     }
 
     return (
-      <>
-        {authConfigurationError && (
-          <div role="alert" className="vignify-auth-config-error">
-            Authentication setup issue: {authConfigurationError}
-          </div>
-        )}
+      <MobileAuth
+        initialMode={authView === "signup" ? "signup" : "login"}
+        redirectAction={pendingAction}
+        configError={authConfigurationError || null}
+        statusBanner={authStatusBanner}
+        onBackToWelcome={() => {
+          setPendingAction(null);
+          setEntryStage("welcome");
+        }}
+        onBrowseAsGuest={enterGuestBrowse}
+        onForgotPassword={() => setAuthView("forgot")}
+        onRequireEmailVerification={(verifyEmail) => {
+          setPendingVerifyEmail(verifyEmail);
+          setPendingVerifyEmailState(verifyEmail);
+          setAuthView("verify_email");
+        }}
+        onAuthenticated={handleAuthenticated}
+        onModeChange={(nextMode) => setAuthView(nextMode)}
+      />
+    );
+  }
 
-        <MobileAuth
-          onAuthenticated={() => {
-            setAuthConfigurationError("");
-            setAuthScreen("login");
-          }}
-          onForgotPassword={() => setAuthScreen("forgot")}
-          onScreenChange={(screen) => setAuthScreen(screen)}
-        />
-      </>
+  const nextDecision = resolvePostSplashRoute({
+    shouldShowOnboarding: false,
+    hasSession: Boolean(session),
+    isGuestMode: guestMode,
+  });
+  if (nextDecision.stage !== "app") {
+    return (
+      <WelcomeScreen
+        bannerMessage={welcomeBanner}
+        onBrowseAsGuest={enterGuestBrowse}
+        onSignIn={() => promptSignIn("login", null)}
+        onCreateAccount={() => promptSignIn("signup", null)}
+        onReplayTour={handleReplayOnboarding}
+      />
     );
   }
 
@@ -697,7 +967,6 @@ export default function MobileApp() {
           onClick={() => {
             setMenuOpen((open) => !open);
             setThemeMenuOpen(false);
-            setNotificationOpen(false);
           }}
         >
           {menuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -729,7 +998,6 @@ export default function MobileApp() {
             onClick={() => {
               setThemeMenuOpen((open) => !open);
               setMenuOpen(false);
-              setNotificationOpen(false);
             }}
           >
             <CurrentThemeIcon size={18} />
@@ -737,17 +1005,29 @@ export default function MobileApp() {
 
           <button
             type="button"
-            className="mobile-icon-button mobile-notification-button"
-            aria-label="Notifications"
-            aria-expanded={notificationOpen}
+            className="mobile-icon-button mobile-notification-button relative"
+            aria-label={
+              unreadNotificationsCount > 0
+                ? `Notifications (${unreadNotificationsCount} unread)`
+                : "Notifications"
+            }
+            aria-current={activeTab === "notifications" ? "page" : undefined}
             onClick={() => {
-              setNotificationOpen((open) => !open);
-              setMenuOpen(false);
-              setThemeMenuOpen(false);
+              if (activeTab === "notifications") {
+                goBackScreen();
+              } else {
+                openSubScreen("notifications");
+              }
             }}
           >
             <Bell size={19} />
-            <span className="mobile-notification-dot" />
+            {unreadNotificationsCount > 0 && (
+              <span className="absolute -top-1 -right-1 grid min-h-[18px] min-w-[18px] place-items-center rounded-full bg-gradient-to-r from-[#8b5cf6] to-[#ec4899] px-1 text-[10px] font-extrabold text-white shadow">
+                {unreadNotificationsCount > 9
+                  ? "9+"
+                  : unreadNotificationsCount}
+              </span>
+            )}
           </button>
         </div>
 
@@ -783,60 +1063,131 @@ export default function MobileApp() {
           <button type="button" onClick={() => selectTab("explore")}>
             Explore
           </button>
+          <button type="button" onClick={() => handleOpenWallpapersListing("All")}>
+            Wallpapers
+          </button>
+          <button type="button" onClick={() => openSubScreen("wallpaper_categories")}>
+            Wallpaper Styles
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setDownloadScreenTab("history");
+              setActiveWallpaperDetail(null);
+              openSubScreen("wallpaper_download");
+            }}
+          >
+            Download History
+          </button>
+          <button type="button" onClick={() => openSubScreen("categories")}>
+            All Categories
+          </button>
+          <button type="button" onClick={() => openSubScreen("trending")}>
+            Trending
+          </button>
+          <button type="button" onClick={() => openSubScreen("latest")}>
+            Latest
+          </button>
+          <button type="button" onClick={() => openSubScreen("notifications")}>
+            Notifications
+            {unreadNotificationsCount > 0
+              ? ` (${unreadNotificationsCount})`
+              : ""}
+          </button>
           <button type="button" onClick={() => selectTab("saved")}>
             Library
           </button>
           <button type="button" onClick={() => selectTab("profile")}>
             Profile
           </button>
-          <button type="button" onClick={() => selectTab("demo")}>
+          <button type="button" onClick={() => openSubScreen("demo")}>
             Theme Preview
           </button>
           <button type="button" onClick={handleOpenUpload}>
             Upload content
           </button>
+          <button type="button" onClick={handleReplayOnboarding}>
+            Replay tour
+          </button>
+          {!session && (
+            <button type="button" onClick={() => promptSignIn("login")}>
+              Sign in / Create account
+            </button>
+          )}
         </nav>
       )}
 
-      {notificationOpen && (
-        <section
-          className="mobile-notification-panel"
-          aria-label="Notifications"
+      {!session && guestMode && (
+        <div
+          className="mx-4 mb-2 flex items-center justify-between gap-2 rounded-2xl border border-purple-400/25 bg-purple-500/10 px-3 py-2 text-xs"
+          role="status"
         >
-          <strong>Notifications</strong>
-          <p>You’re all caught up.</p>
-        </section>
+          <span className="truncate opacity-85">
+            Browsing as Guest · Sign in to upload & earn
+          </span>
+          <button
+            type="button"
+            onClick={() => promptSignIn("login")}
+            className="min-h-[34px] shrink-0 rounded-xl bg-gradient-to-r from-[#8b5cf6] to-[#c026d3] px-3 text-[11px] font-bold text-white"
+          >
+            Sign In
+          </button>
+        </div>
       )}
 
-      <form
-        className="mobile-search-bar"
-        role="search"
-        onSubmit={(event) => {
-          event.preventDefault();
-          selectTab("search");
-        }}
-      >
-        <Search size={17} aria-hidden="true" />
-        <input
-          type="search"
-          value={searchQuery}
-          onChange={(event) => setSearchQuery(event.target.value)}
-          placeholder="Search wallpapers, themes..."
-          aria-label="Search wallpapers and themes"
-        />
-      </form>
+      {activeTab !== "search" &&
+        activeTab !== "search_results" &&
+        activeTab !== "notifications" &&
+        activeTab !== "categories" &&
+        activeTab !== "trending" &&
+        activeTab !== "latest" &&
+        activeTab !== "explore" &&
+        activeTab !== "wallpapers" &&
+        activeTab !== "wallpaper_categories" &&
+        activeTab !== "wallpaper_detail" &&
+        activeTab !== "wallpaper_fullscreen" &&
+        activeTab !== "wallpaper_download" &&
+        activeTab !== "wallpaper_apply" && (
+          <form
+            className="mobile-search-bar"
+            role="search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              handleSubmitSearch(searchQuery, "all");
+            }}
+          >
+            <Search size={17} aria-hidden="true" />
+            <input
+              type="search"
+              value={searchQuery}
+              onFocus={() => {
+                if (!searchQuery.trim()) {
+                  handleOpenUniversalSearch();
+                }
+              }}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Search wallpapers, themes..."
+              aria-label="Search wallpapers and themes"
+            />
+          </form>
+        )}
 
-      {!uploadFlowOpen && !lastUploadedContent && !selectedWallpaper && (
-        <button
-          type="button"
-          className="mobile-upload-content-cta"
-          onClick={handleOpenUpload}
-          aria-label="Upload content"
-        >
-          <Plus size={20} strokeWidth={2.5} aria-hidden="true" />
-          <span>Upload content</span>
-        </button>
-      )}
+      {!uploadFlowOpen &&
+        !lastUploadedContent &&
+        activeTab !== "wallpaper_detail" &&
+        activeTab !== "wallpaper_fullscreen" &&
+        activeTab !== "wallpaper_download" &&
+        activeTab !== "wallpaper_apply" && (
+          <button
+            type="button"
+            className="mobile-upload-content-cta"
+            onClick={handleOpenUpload}
+            aria-label="Upload content"
+          >
+            <Plus size={20} strokeWidth={2.5} aria-hidden="true" />
+            <span>Upload content</span>
+          </button>
+        )}
       {uploadFlowOpen ? (
         <UploadContentFlow
           onBack={handleUploadBack}
@@ -872,133 +1223,18 @@ export default function MobileApp() {
             Upload Another
           </button>
         </section>
-      ) : selectedWallpaper ? (
-        <section className="mobile-content mobile-detail-preview">
-          <button
-            type="button"
-            className="mobile-text-link"
-            onClick={() => {
-              setSelectedWallpaper(null);
-              setDetailStatus(null);
-            }}
-          >
-            ← Back to collection
-          </button>
-
-          <div
-            className="mobile-detail-image"
-            style={{
-              backgroundImage: `url("${selectedWallpaper.imageUrl}")`,
-            }}
-            role="img"
-            aria-label={selectedWallpaper.title}
-          />
-
-          <h1>{selectedWallpaper.title}</h1>
-          <p className="mobile-intro">
-            {selectedWallpaper.category}
-            {selectedWallpaper.resolution
-              ? ` • ${selectedWallpaper.resolution}`
-              : ""}
-            {typeof selectedWallpaper.downloadsCount === "number" &&
-            selectedWallpaper.isLive
-              ? ` • ${selectedWallpaper.downloadsCount} downloads`
-              : ""}
-          </p>
-          {selectedWallpaper.description && (
-            <p className="mobile-detail-description">
-              {selectedWallpaper.description}
-            </p>
-          )}
-
-          <div className="mobile-detail-actions">
-            <button
-              type="button"
-              className={`mobile-detail-btn mobile-detail-btn-secondary${savedIds.includes(selectedWallpaper.id) ? " is-saved" : ""}`}
-              onClick={() => handleToggleSave(selectedWallpaper.id)}
-            >
-              <Heart
-                size={17}
-                fill={
-                  savedIds.includes(selectedWallpaper.id)
-                    ? "currentColor"
-                    : "none"
-                }
-              />
-              <span>
-                {savedIds.includes(selectedWallpaper.id) ? "Saved" : "Save"}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className="mobile-detail-btn mobile-detail-btn-primary"
-              disabled={detailBusyAction !== null}
-              onClick={() => void handleDownloadWallpaper(selectedWallpaper)}
-            >
-              <Download size={17} />
-              <span>
-                {detailBusyAction === "download"
-                  ? "Saving..."
-                  : "Download"}
-              </span>
-            </button>
-          </div>
-
-          <div className="mobile-detail-wallpaper-apply">
-            <span className="mobile-detail-apply-label">
-              <Smartphone size={14} /> Set device wallpaper
-            </span>
-            <div className="mobile-detail-apply-row">
-              {(
-                [
-                  { id: "home", label: "Home Screen" },
-                  { id: "lock", label: "Lock Screen" },
-                  { id: "both", label: "Both" },
-                ] as const
-              ).map((target) => (
-                <button
-                  key={target.id}
-                  type="button"
-                  className="mobile-detail-chip-btn"
-                  disabled={detailBusyAction !== null}
-                  onClick={() =>
-                    void handleApplyDeviceWallpaper(
-                      selectedWallpaper,
-                      target.id,
-                    )
-                  }
-                >
-                  {detailBusyAction === target.id ? "Applying..." : target.label}
-                </button>
-              ))}
-            </div>
-            {!isNativeAndroid() && (
-              <p className="mobile-detail-hint">
-                Direct apply works in the Android app. On browser, use Download.
-              </p>
-            )}
-          </div>
-
-          {detailStatus && (
-            <p
-              className={`mobile-detail-status${detailStatus.ok ? " is-ok" : " is-error"}`}
-              role="status"
-            >
-              {detailStatus.message}
-            </p>
-          )}
-        </section>
       ) : activeTab === "home" ? (
-        <MobileHome
-          searchQuery={searchQuery}
-          onExplore={() => selectTab("explore")}
-          onSelectWallpaper={handleSelectWallpaper}
-          onUploadContent={handleOpenUpload}
-          wallpapers={liveWallpapers}
+        <HomeFeaturedScreen
           savedIds={savedIds}
-          onToggleSave={handleToggleSave}
           uploadedItems={library}
+          onOpenExplore={handleOpenExplore}
+          onOpenUniversalSearch={handleOpenUniversalSearch}
+          onOpenCategories={() => openSubScreen("categories")}
+          onOpenTrending={() => openSubScreen("trending")}
+          onOpenLatest={() => openSubScreen("latest")}
+          onSelectWallpaper={handleSelectWallpaper}
+          onToggleSave={handleToggleSave}
+          onUploadContent={handleOpenUpload}
         />
       ) : activeTab === "demo" ? (
         <GlassyThemeDemo />
@@ -1127,72 +1363,178 @@ export default function MobileApp() {
           )}
         </section>
       ) : activeTab === "explore" ? (
-        <section className="mobile-content" key="explore">
-          <h1>Explore</h1>
-          <p className="mobile-intro">
-            Browse live community wallpapers from Vignify.
-          </p>
-
-          <div className="mobile-library-tabs mobile-explore-chips">
-            {exploreCategories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                className={`mobile-library-tab${exploreCategory === cat ? " active" : ""}`}
-                onClick={() => setExploreCategory(cat)}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-
-          {wallpapersLoading && liveWallpapers.length === 0 ? (
-            <p className="mobile-empty-state">Loading live wallpapers...</p>
-          ) : exploreFiltered.length === 0 ? (
-            <p className="mobile-empty-state">
-              No wallpapers found for this filter yet.
-            </p>
-          ) : (
-            <div className="mobile-wallpaper-grid mobile-explore-grid">
-              {exploreFiltered.map((wallpaper) => (
-                <MobileWallpaperCard
-                  key={wallpaper.id}
-                  wallpaper={wallpaper}
-                  isSaved={savedIds.includes(wallpaper.id)}
-                  onToggleSave={handleToggleSave}
-                  onSelect={handleSelectWallpaper}
-                />
-              ))}
-            </div>
-          )}
-        </section>
+        <ExploreScreen
+          category={exploreCategory}
+          queryFilter={exploreQuery}
+          savedIds={savedIds}
+          onCategoryChange={(nextCat) => setExploreCategory(nextCat)}
+          onClearQueryFilter={() => setExploreQuery("")}
+          onOpenUniversalSearch={handleOpenUniversalSearch}
+          onOpenCategories={() => openSubScreen("categories")}
+          onToggleSave={handleToggleSave}
+          onSelect={handleSelectWallpaper}
+        />
       ) : activeTab === "search" ? (
-        <section className="mobile-content" key="search">
-          <h1>Search</h1>
-          <p className="mobile-intro">
-            {searchQuery.trim()
-              ? `Results for "${searchQuery.trim()}" (${searchFiltered.length})`
-              : `Showing ${searchFiltered.length} community wallpapers.`}
-          </p>
-
-          {searchFiltered.length === 0 ? (
-            <p className="mobile-empty-state">
-              No matching wallpapers found. Try another keyword.
-            </p>
-          ) : (
-            <div className="mobile-wallpaper-grid mobile-explore-grid">
-              {searchFiltered.map((wallpaper) => (
-                <MobileWallpaperCard
-                  key={wallpaper.id}
-                  wallpaper={wallpaper}
-                  isSaved={savedIds.includes(wallpaper.id)}
-                  onToggleSave={handleToggleSave}
-                  onSelect={handleSelectWallpaper}
-                />
-              ))}
-            </div>
-          )}
-        </section>
+        <UniversalSearchScreen
+          initialQuery={searchQuery}
+          initialCategory={searchCategory}
+          knownItems={knownDiscoveryItems}
+          onBack={goBackScreen}
+          onSubmitSearch={handleSubmitSearch}
+          onSelectItem={handleSelectWallpaper}
+        />
+      ) : activeTab === "search_results" ? (
+        <SearchResultsScreen
+          query={searchQuery}
+          category={searchCategory}
+          savedIds={savedIds}
+          onBackToSearch={() => openSubScreen("search")}
+          onEditSearch={() => openSubScreen("search")}
+          onCategoryChange={(nextCat) => setSearchCategory(nextCat)}
+          onResetSearch={() => {
+            setSearchQuery("");
+            setSearchCategory("all");
+          }}
+          onToggleSave={handleToggleSave}
+          onSelect={handleSelectWallpaper}
+        />
+      ) : activeTab === "wallpapers" ? (
+        <WallpapersListingScreen
+          initialStyle={wallpaperStyleFilter}
+          savedIds={savedIds}
+          onBack={goBackScreen}
+          onOpenCategories={() => openSubScreen("wallpaper_categories")}
+          onOpenSearch={handleOpenUniversalSearch}
+          onOpenDownloadHistory={() => {
+            setDownloadScreenTab("history");
+            setActiveWallpaperDetail(null);
+            openSubScreen("wallpaper_download");
+          }}
+          onToggleSave={handleToggleSave}
+          onSelectWallpaper={handleSelectWallpaper}
+        />
+      ) : activeTab === "wallpaper_categories" ? (
+        <WallpaperCategoriesScreen
+          savedIds={savedIds}
+          onBack={goBackScreen}
+          onSelectStyleForListing={(styleName) =>
+            handleOpenWallpapersListing(styleName)
+          }
+          onSelectWallpaper={handleSelectWallpaper}
+          onToggleSave={handleToggleSave}
+        />
+      ) : activeTab === "wallpaper_detail" && selectedWallpaperId ? (
+        <WallpaperDetailScreen
+          wallpaperId={selectedWallpaperId}
+          initialItem={selectedWallpaperItem}
+          currentUserId={session?.user?.id ?? null}
+          savedIds={savedIds}
+          onBack={goBackScreen}
+          onOpenFullscreen={(detail) => {
+            setActiveWallpaperDetail(detail);
+            openSubScreen("wallpaper_fullscreen");
+          }}
+          onOpenDownload={(detail) => {
+            setActiveWallpaperDetail(detail);
+            setDownloadScreenTab("current");
+            openSubScreen("wallpaper_download");
+          }}
+          onOpenApply={(detail) => {
+            setActiveWallpaperDetail(detail);
+            openSubScreen("wallpaper_apply");
+          }}
+          onToggleSave={handleToggleSave}
+          onSelectRelated={(item) => handleSelectWallpaper(item)}
+          onSearchTag={(tag) => handleSubmitSearch(tag, "wallpapers")}
+          onRequireSignIn={() => promptSignIn("login")}
+        />
+      ) : activeTab === "wallpaper_fullscreen" && activeWallpaperDetail ? (
+        <FullscreenWallpaperPreviewScreen
+          wallpaper={activeWallpaperDetail}
+          isSaved={savedIds.includes(activeWallpaperDetail.id)}
+          onBack={goBackScreen}
+          onToggleSave={handleToggleSave}
+          onOpenDownload={(detail) => {
+            setActiveWallpaperDetail(detail);
+            setDownloadScreenTab("current");
+            openSubScreen("wallpaper_download");
+          }}
+          onOpenApply={(detail) => {
+            setActiveWallpaperDetail(detail);
+            openSubScreen("wallpaper_apply");
+          }}
+        />
+      ) : activeTab === "wallpaper_download" ? (
+        <WallpaperDownloadScreen
+          wallpaper={activeWallpaperDetail}
+          initialTab={downloadScreenTab}
+          currentUserId={session?.user?.id ?? null}
+          onBack={goBackScreen}
+          onOpenApply={(detail) => {
+            setActiveWallpaperDetail(detail);
+            openSubScreen("wallpaper_apply");
+          }}
+          onSelectHistoryWallpaper={(entry) =>
+            handleSelectWallpaper({
+              id: entry.wallpaperId,
+              title: entry.title,
+              category: entry.category,
+              imageUrl: entry.imageUrl,
+            })
+          }
+        />
+      ) : activeTab === "wallpaper_apply" && activeWallpaperDetail ? (
+        <ApplyWallpaperScreen
+          wallpaper={activeWallpaperDetail}
+          currentUserId={session?.user?.id ?? null}
+          onBack={goBackScreen}
+          onOpenDownload={(detail) => {
+            setActiveWallpaperDetail(detail);
+            setDownloadScreenTab("current");
+            openSubScreen("wallpaper_download");
+          }}
+        />
+      ) : activeTab === "categories" ? (
+        <CategoriesScreen
+          onBack={goBackScreen}
+          onSelectCategory={(slug) => handleOpenExplore(slug)}
+          onOpenTrending={() => openSubScreen("trending")}
+          onOpenLatest={() => openSubScreen("latest")}
+        />
+      ) : activeTab === "trending" ? (
+        <DiscoveryFeedScreen
+          mode="trending"
+          initialCategory={exploreCategory}
+          savedIds={savedIds}
+          onBack={goBackScreen}
+          onOpenSearch={handleOpenUniversalSearch}
+          onToggleSave={handleToggleSave}
+          onSelect={handleSelectWallpaper}
+        />
+      ) : activeTab === "latest" ? (
+        <DiscoveryFeedScreen
+          mode="latest"
+          initialCategory={exploreCategory}
+          savedIds={savedIds}
+          onBack={goBackScreen}
+          onOpenSearch={handleOpenUniversalSearch}
+          onToggleSave={handleToggleSave}
+          onSelect={handleSelectWallpaper}
+        />
+      ) : activeTab === "notifications" ? (
+        <NotificationsScreen
+          notifications={notifications}
+          loading={notificationsLoading}
+          refreshing={notificationsRefreshing}
+          networkStatus={notificationsNetworkStatus}
+          errorMessage={notificationsError}
+          fromCache={notificationsFromCache}
+          onBack={goBackScreen}
+          onRefresh={() => refreshNotifications(true)}
+          onMarkRead={handleMarkNotificationRead}
+          onMarkAllRead={handleMarkAllNotificationsRead}
+          onNavigateTarget={handleNavigateNotificationTarget}
+        />
       ) : (
         <section className="mobile-content mobile-profile-view" key="profile">
           <h1>Profile</h1>
@@ -1245,19 +1587,40 @@ export default function MobileApp() {
             </button>
             <button
               type="button"
-              className="mobile-text-link"
-              onClick={() => void handleSignOut()}
+              className="mobile-detail-btn mobile-detail-btn-secondary"
+              onClick={handleReplayOnboarding}
             >
-              <LogOut size={16} />
-              Sign out
+              <Sparkles size={17} />
+              <span>Replay Intro Tour</span>
             </button>
+            {session ? (
+              <button
+                type="button"
+                className="mobile-text-link"
+                onClick={() => void handleSignOut()}
+              >
+                <LogOut size={16} />
+                Sign out
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="mobile-detail-btn mobile-detail-btn-primary"
+                onClick={() => promptSignIn("login", "profile")}
+              >
+                <UserRound size={17} />
+                <span>Sign In / Create Account</span>
+              </button>
+            )}
           </div>
         </section>
       )}
 
-      {!uploadFlowOpen && !lastUploadedContent && (
-        <MobileBottomNav activeTab={activeTab} onTabChange={selectTab} />
-      )}
+      {!uploadFlowOpen &&
+        !lastUploadedContent &&
+        activeTab !== "wallpaper_fullscreen" && (
+          <MobileBottomNav activeTab={activeTab} onTabChange={selectTab} />
+        )}
     </main>
   );
 }

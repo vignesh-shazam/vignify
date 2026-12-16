@@ -4,6 +4,7 @@ import android.app.WallpaperManager;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.media.MediaScannerConnection;
@@ -11,6 +12,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.provider.MediaStore;
+import androidx.core.content.FileProvider;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -41,8 +43,8 @@ public class VignifyWallpaperPlugin extends Plugin {
         String rawUrl = call.getString("url", "");
         String rawFilename = call.getString("filename", "vignify-wallpaper.jpg");
 
-        if (!isAllowedHttpUrl(rawUrl)) {
-            call.reject("Invalid wallpaper URL.");
+        if (!isAllowedWallpaperSource(rawUrl)) {
+            call.reject("Invalid wallpaper source.");
             return;
         }
 
@@ -50,11 +52,13 @@ public class VignifyWallpaperPlugin extends Plugin {
 
         executor.execute(() -> {
             try {
-                ImagePayload payload = fetchImageBytes(rawUrl);
+                ImagePayload payload = fetchWallpaperBytes(getContext(), rawUrl);
                 String savedTo = saveToGallery(getContext(), payload.bytes, safeFilename, payload.mimeType);
                 JSObject result = new JSObject();
                 result.put("savedTo", savedTo);
                 call.resolve(result);
+            } catch (SecurityException secEx) {
+                call.reject("Storage permission is required on this Android version to save wallpapers.", secEx);
             } catch (Exception ex) {
                 call.reject("Unable to download wallpaper: " + ex.getMessage(), ex);
             }
@@ -66,8 +70,8 @@ public class VignifyWallpaperPlugin extends Plugin {
         String rawUrl = call.getString("url", "");
         String target = call.getString("target", "both");
 
-        if (!isAllowedHttpUrl(rawUrl)) {
-            call.reject("Invalid wallpaper URL.");
+        if (!isAllowedWallpaperSource(rawUrl)) {
+            call.reject("Invalid wallpaper source.");
             return;
         }
 
@@ -86,7 +90,7 @@ public class VignifyWallpaperPlugin extends Plugin {
         executor.execute(() -> {
             Bitmap bitmap = null;
             try {
-                ImagePayload payload = fetchImageBytes(rawUrl);
+                ImagePayload payload = fetchWallpaperBytes(getContext(), rawUrl);
                 bitmap = BitmapFactory.decodeByteArray(payload.bytes, 0, payload.bytes.length);
                 if (bitmap == null) {
                     call.reject("Unable to decode wallpaper image.");
@@ -109,6 +113,53 @@ public class VignifyWallpaperPlugin extends Plugin {
         });
     }
 
+    @PluginMethod
+    public void openWallpaperChooser(PluginCall call) {
+        String rawUrl = call.getString("url", "");
+        if (!isAllowedWallpaperSource(rawUrl)) {
+            call.reject("Invalid wallpaper source.");
+            return;
+        }
+
+        executor.execute(() -> {
+            try {
+                Context context = getContext();
+                ImagePayload payload = fetchWallpaperBytes(context, rawUrl);
+                String ext = payload.mimeType.contains("png") ? ".png" : ".jpg";
+                File cacheFile = new File(context.getCacheDir(), "vignify-wallpaper-apply" + ext);
+                try (FileOutputStream fos = new FileOutputStream(cacheFile)) {
+                    fos.write(payload.bytes);
+                }
+
+                Uri contentUri = FileProvider.getUriForFile(
+                    context,
+                    context.getPackageName() + ".fileprovider",
+                    cacheFile
+                );
+
+                Intent intent;
+                try {
+                    intent = WallpaperManager.getInstance(context).getCropAndSetWallpaperIntent(contentUri);
+                } catch (IllegalArgumentException ignored) {
+                    Intent attach = new Intent(Intent.ACTION_ATTACH_DATA);
+                    attach.setDataAndType(contentUri, payload.mimeType);
+                    attach.putExtra("mimeType", payload.mimeType);
+                    attach.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    intent = Intent.createChooser(attach, "Set wallpaper via");
+                }
+
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                context.startActivity(intent);
+
+                JSObject result = new JSObject();
+                result.put("opened", true);
+                call.resolve(result);
+            } catch (Exception ex) {
+                call.reject("Unable to open system wallpaper chooser: " + ex.getMessage(), ex);
+            }
+        });
+    }
+
     @Override
     protected void handleOnDestroy() {
         executor.shutdownNow();
@@ -119,6 +170,40 @@ public class VignifyWallpaperPlugin extends Plugin {
         if (value == null) return false;
         String lower = value.trim().toLowerCase(Locale.US);
         return lower.startsWith("https://") || lower.startsWith("http://");
+    }
+
+    private static boolean isBundledAssetPath(String value) {
+        if (value == null) return false;
+        String trimmed = value.trim();
+        if (!trimmed.startsWith("/images/")) return false;
+        if (trimmed.contains("..") || trimmed.contains("\\") || trimmed.contains("?")) return false;
+        return trimmed.toLowerCase(Locale.US).matches("^/images/[a-zA-Z0-9._/-]+\\.(jpg|jpeg|png|webp)$");
+    }
+
+    private static boolean isAllowedWallpaperSource(String value) {
+        return isAllowedHttpUrl(value) || isBundledAssetPath(value);
+    }
+
+    private static ImagePayload fetchWallpaperBytes(Context context, String rawUrl) throws IOException {
+        if (isBundledAssetPath(rawUrl)) {
+            String assetPath = "public" + rawUrl.trim();
+            String lower = assetPath.toLowerCase(Locale.US);
+            String mimeType = lower.endsWith(".png")
+                ? "image/png"
+                : lower.endsWith(".webp")
+                    ? "image/webp"
+                    : "image/jpeg";
+            try (InputStream input = context.getAssets().open(assetPath);
+                 ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+                byte[] buffer = new byte[8192];
+                int read;
+                while ((read = input.read(buffer)) != -1) {
+                    output.write(buffer, 0, read);
+                }
+                return new ImagePayload(output.toByteArray(), mimeType);
+            }
+        }
+        return fetchImageBytes(rawUrl);
     }
 
     private static String sanitizeFilename(String input) {

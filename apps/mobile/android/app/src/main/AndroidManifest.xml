@@ -22,7 +22,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Vignify password recovery deep link -->
+            <!-- Vignify password recovery & email verification deep links -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
 
@@ -32,6 +32,9 @@
                 <data
                     android:scheme="vignify"
                     android:host="reset-password" />
+                <data
+                    android:scheme="vignify"
+                    android:host="auth" />
             </intent-filter>
 
         </activity>

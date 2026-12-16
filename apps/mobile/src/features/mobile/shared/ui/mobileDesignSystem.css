@@ -1,0 +1,257 @@
+/* ==========================================================================
+   Vignify Mobile Design System — Dark / Light / Glass Primitives & Touch UI
+   ========================================================================== */
+
+.vignify-mobile-root[data-theme="glass"] {
+  --mobile-bg: #07081a;
+  --mobile-surface: rgba(20, 22, 52, 0.72);
+  --mobile-surface-raised: rgba(34, 30, 78, 0.78);
+  --mobile-text: #f8f9ff;
+  --mobile-muted: #b5b8d9;
+  --mobile-border: rgba(192, 132, 252, 0.28);
+  --mobile-accent: #c084fc;
+  --mobile-accent-strong: #9333ea;
+  --mobile-cyan: #22d3ee;
+}
+
+.vm-safe-screen {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 440px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: calc(14px + env(safe-area-inset-top)) 18px
+    calc(20px + env(safe-area-inset-bottom));
+  background: var(--mobile-bg);
+  color: var(--mobile-text);
+}
+
+.vm-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 46px;
+}
+
+.vm-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--mobile-border);
+  border-radius: 14px;
+  background: var(--mobile-surface);
+  color: var(--mobile-text);
+  cursor: pointer;
+  transition: transform 140ms ease, border-color 140ms ease, background 140ms ease;
+}
+
+.vm-icon-btn:active {
+  transform: scale(0.94);
+}
+
+.vm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 140ms ease, filter 160ms ease, opacity 160ms ease;
+}
+
+.vm-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.vm-btn:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+.vm-btn-primary {
+  background: linear-gradient(135deg, #8b5cf6, #c026d3);
+  color: #ffffff;
+  box-shadow: 0 10px 26px rgba(139, 92, 246, 0.35);
+}
+
+.vm-btn-secondary {
+  background: var(--mobile-surface);
+  border-color: var(--mobile-border);
+  color: var(--mobile-text);
+}
+
+.vm-btn-ghost {
+  background: transparent;
+  color: var(--mobile-muted);
+}
+
+.vm-btn-danger {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(248, 113, 113, 0.42);
+  color: #fca5a5;
+}
+
+.vm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vm-field-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--mobile-muted);
+}
+
+.vm-field-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 13px;
+  border: 1px solid var(--mobile-border);
+  border-radius: 15px;
+  background: var(--mobile-surface);
+  color: var(--mobile-text);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.vm-field-box:focus-within {
+  border-color: var(--mobile-accent);
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
+}
+
+.vm-field-box.has-error {
+  border-color: rgba(248, 113, 113, 0.72);
+}
+
+.vm-field-input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mobile-text);
+  font-size: 14.5px;
+  outline: none;
+}
+
+.vm-field-input::placeholder {
+  color: var(--mobile-muted);
+  opacity: 0.72;
+}
+
+.vm-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 1px solid;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.vm-banner.is-error {
+  border-color: rgba(248, 113, 113, 0.45);
+  background: rgba(127, 29, 29, 0.28);
+  color: #fecaca;
+}
+
+.vm-banner.is-success {
+  border-color: rgba(52, 211, 153, 0.42);
+  background: rgba(6, 78, 59, 0.32);
+  color: #a7f3d0;
+}
+
+.vm-banner.is-warning,
+.vm-banner.is-offline {
+  border-color: rgba(251, 191, 36, 0.42);
+  background: rgba(120, 53, 15, 0.28);
+  color: #fde68a;
+}
+
+.vm-banner.is-info {
+  border-color: rgba(167, 139, 250, 0.35);
+  background: rgba(76, 29, 149, 0.24);
+  color: #ddd6fe;
+}
+
+.vignify-mobile-root[data-theme="light"] .vm-banner.is-error {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.vignify-mobile-root[data-theme="light"] .vm-banner.is-success {
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.vignify-mobile-root[data-theme="light"] .vm-banner.is-warning,
+.vignify-mobile-root[data-theme="light"] .vm-banner.is-offline {
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.vignify-mobile-root[data-theme="light"] .vm-banner.is-info {
+  background: #f5f3ff;
+  color: #5b21b6;
+}
+
+.vm-skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: rgba(148, 163, 184, 0.14);
+}
+
+.vm-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.1),
+    transparent
+  );
+  animation: vm-shimmer 1.3s infinite;
+}
+
+@keyframes vm-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.vm-spin {
+  animation: vm-rotate 900ms linear infinite;
+}
+
+@keyframes vm-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vm-skeleton::after,
+  .vm-spin,
+  .vm-btn,
+  .vm-icon-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}
