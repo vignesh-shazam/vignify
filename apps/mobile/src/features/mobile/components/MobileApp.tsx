@@ -85,6 +85,17 @@ import { IconPackDetailScreen } from "@/features/mobile/modules/icons/IconPackDe
 import { IconPackPreviewScreen } from "@/features/mobile/modules/icons/IconPackPreviewScreen";
 import { IconPackDownloadScreen } from "@/features/mobile/modules/icons/IconPackDownloadScreen";
 import { ApplyIconsScreen } from "@/features/mobile/modules/icons/ApplyIconsScreen";
+import {
+  CURATED_RINGTONES,
+  type RingtoneDetailRecord,
+} from "@/features/mobile/core/domain/ringtoneModels";
+import { ringtoneAudioController } from "@/features/mobile/core/services/ringtoneAudioController";
+import { RingtonesListingScreen } from "@/features/mobile/modules/ringtones/RingtonesListingScreen";
+import { RingtoneCategoriesScreen } from "@/features/mobile/modules/ringtones/RingtoneCategoriesScreen";
+import { RingtoneDetailScreen } from "@/features/mobile/modules/ringtones/RingtoneDetailScreen";
+import { AudioPlayerScreen } from "@/features/mobile/modules/ringtones/AudioPlayerScreen";
+import { RingtoneDownloadScreen } from "@/features/mobile/modules/ringtones/RingtoneDownloadScreen";
+import { SetRingtoneScreen } from "@/features/mobile/modules/ringtones/SetRingtoneScreen";
 import VignifyLogo from "@/features/mobile/components/VignifyLogo";
 import {
   clearOnboardingVersion,
@@ -218,6 +229,16 @@ export default function MobileApp() {
     useState<IconPackDetailRecord | null>(null);
   const [iconStyleFilter, setIconStyleFilter] = useState<string>("All");
   const [iconDownloadTab, setIconDownloadTab] = useState<
+    "current" | "history"
+  >("current");
+  const [selectedRingtoneId, setSelectedRingtoneId] = useState<string | null>(
+    null,
+  );
+  const [selectedRingtoneRecord, setSelectedRingtoneRecord] =
+    useState<RingtoneDetailRecord | null>(null);
+  const [ringtoneCategoryFilter, setRingtoneCategoryFilter] =
+    useState<string>("All");
+  const [ringtoneDownloadTab, setRingtoneDownloadTab] = useState<
     "current" | "history"
   >("current");
   const [searchQuery, setSearchQuery] = useState("");
@@ -645,6 +666,46 @@ export default function MobileApp() {
     openSubScreen("icon_detail");
   }
 
+  function discoveryItemToRingtoneRecord(
+    item: DiscoveryItem | RingtoneDetailRecord,
+  ): RingtoneDetailRecord {
+    if ("durationSeconds" in item && "synthPreset" in item) {
+      return item;
+    }
+    const curatedMatch = CURATED_RINGTONES.find((r) => r.id === item.id);
+    if (curatedMatch) return curatedMatch;
+    return {
+      ...item,
+      ringtoneCategory: "BGM",
+      mood: "Energetic",
+      durationSeconds: 30,
+      formatLabel: "WAV PCM",
+      bitrateKbps: 320,
+      sampleRateHz: 44100,
+      fileSizeBytes: 1323044,
+      synthPreset: CURATED_RINGTONES[0].synthPreset,
+      waveformPeaks: CURATED_RINGTONES[0].waveformPeaks,
+      isOwned: false,
+      licenseName: item.isFree
+        ? "Standard Personal Ringtone License"
+        : "Premium Creator Audio License",
+      licenseSummary: item.isFree
+        ? "Free personal usage for Android ringtones, notifications, and alarms."
+        : "Requires checkout unlock in Payments (Phase 16).",
+    };
+  }
+
+  function handleSelectRingtone(
+    ringtoneItem: RingtoneDetailRecord | DiscoveryItem,
+  ) {
+    const record = discoveryItemToRingtoneRecord(ringtoneItem);
+    setSelectedRingtoneId(record.id);
+    setSelectedRingtoneRecord(record);
+    setUploadFlowOpen(false);
+    setLastUploadedContent(null);
+    openSubScreen("ringtone_detail");
+  }
+
   function handleSelectWallpaper(wallpaper: MobileWallpaper | DiscoveryItem) {
     const normalized = normalizeWallpaperForDetail(wallpaper);
     if (
@@ -659,6 +720,13 @@ export default function MobileApp() {
       normalized.category.toLowerCase() === "icons"
     ) {
       handleSelectIconPack(normalized);
+      return;
+    }
+    if (
+      normalized.categorySlug === "ringtones" ||
+      normalized.category.toLowerCase() === "ringtones"
+    ) {
+      handleSelectRingtone(normalized);
       return;
     }
     setSelectedWallpaperId(normalized.id);
@@ -892,9 +960,19 @@ export default function MobileApp() {
       openSubScreen("icons");
       return;
     }
+    if (category === "ringtones" && !query.trim()) {
+      setRingtoneCategoryFilter("All");
+      openSubScreen("ringtones");
+      return;
+    }
     setExploreCategory(category);
     setExploreQuery(query);
     selectTab("explore");
+  }
+
+  function handleOpenRingtonesListing(categoryName = "All") {
+    setRingtoneCategoryFilter(categoryName);
+    openSubScreen("ringtones");
   }
 
   function handleOpenIconsListing(styleName = "All") {
@@ -1013,6 +1091,9 @@ export default function MobileApp() {
     setSelectedThemeRecord(null);
     setSelectedIconPackId(null);
     setSelectedIconPackRecord(null);
+    ringtoneAudioController.stop();
+    setSelectedRingtoneId(null);
+    setSelectedRingtoneRecord(null);
     setUploadFlowOpen(false);
     setLastUploadedContent(null);
     setLibrary([]);
@@ -1265,6 +1346,25 @@ export default function MobileApp() {
           <button type="button" onClick={() => handleOpenIconsListing("All")}>
             Icons
           </button>
+          <button type="button" onClick={() => handleOpenRingtonesListing("All")}>
+            Ringtones
+          </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("ringtone_categories")}
+          >
+            Ringtone Categories
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setRingtoneDownloadTab("history");
+              setSelectedRingtoneRecord(null);
+              openSubScreen("ringtone_download");
+            }}
+          >
+            Audio Downloads
+          </button>
           <button type="button" onClick={() => openSubScreen("icons_of_the_day")}>
             Icons of the Day
           </button>
@@ -1364,7 +1464,13 @@ export default function MobileApp() {
         activeTab !== "icon_detail" &&
         activeTab !== "icon_preview" &&
         activeTab !== "icon_download" &&
-        activeTab !== "icon_apply" && (
+        activeTab !== "icon_apply" &&
+        activeTab !== "ringtones" &&
+        activeTab !== "ringtone_categories" &&
+        activeTab !== "ringtone_detail" &&
+        activeTab !== "ringtone_player" &&
+        activeTab !== "ringtone_download" &&
+        activeTab !== "ringtone_set" && (
           <form
             className="mobile-search-bar"
             role="search"
@@ -1402,7 +1508,11 @@ export default function MobileApp() {
         activeTab !== "icon_detail" &&
         activeTab !== "icon_preview" &&
         activeTab !== "icon_download" &&
-        activeTab !== "icon_apply" && (
+        activeTab !== "icon_apply" &&
+        activeTab !== "ringtone_detail" &&
+        activeTab !== "ringtone_player" &&
+        activeTab !== "ringtone_download" &&
+        activeTab !== "ringtone_set" && (
           <button
             type="button"
             className="mobile-upload-content-cta"
@@ -1932,6 +2042,111 @@ export default function MobileApp() {
             setSelectedIconPackRecord(detail);
             setIconDownloadTab("current");
             openSubScreen("icon_download");
+          }}
+        />
+      ) : activeTab === "ringtones" ? (
+        <RingtonesListingScreen
+          initialCategory={ringtoneCategoryFilter}
+          savedIds={savedIds}
+          onBack={goBackScreen}
+          onOpenCategories={() => openSubScreen("ringtone_categories")}
+          onOpenSearch={handleOpenUniversalSearch}
+          onOpenDownloadHistory={() => {
+            setRingtoneDownloadTab("history");
+            setSelectedRingtoneRecord(null);
+            openSubScreen("ringtone_download");
+          }}
+          onToggleSave={(ringtone) => handleToggleSave(ringtone.id, "content")}
+          onSelectRingtone={handleSelectRingtone}
+        />
+      ) : activeTab === "ringtone_categories" ? (
+        <RingtoneCategoriesScreen
+          savedIds={savedIds}
+          onBack={goBackScreen}
+          onSelectCategoryForListing={(category) =>
+            handleOpenRingtonesListing(category)
+          }
+          onSelectRingtone={handleSelectRingtone}
+          onToggleSave={(ringtone) => handleToggleSave(ringtone.id, "content")}
+        />
+      ) : activeTab === "ringtone_detail" && selectedRingtoneId ? (
+        <RingtoneDetailScreen
+          ringtoneId={selectedRingtoneId}
+          initialRingtone={selectedRingtoneRecord}
+          currentUserId={session?.user?.id ?? null}
+          savedIds={savedIds}
+          onBack={goBackScreen}
+          onOpenPlayer={(detail) => {
+            setSelectedRingtoneRecord(detail);
+            openSubScreen("ringtone_player");
+          }}
+          onOpenDownload={(detail) => {
+            setSelectedRingtoneRecord(detail);
+            setRingtoneDownloadTab("current");
+            openSubScreen("ringtone_download");
+          }}
+          onOpenSetInstructions={(detail) => {
+            setSelectedRingtoneRecord(detail);
+            openSubScreen("ringtone_set");
+          }}
+          onToggleSave={(ringtone) => handleToggleSave(ringtone.id, "content")}
+          onSelectRelated={(ringtone) => handleSelectRingtone(ringtone)}
+          onRequireSignIn={() => promptSignIn("login", "favorites")}
+        />
+      ) : activeTab === "ringtone_player" && selectedRingtoneRecord ? (
+        <AudioPlayerScreen
+          ringtone={selectedRingtoneRecord}
+          isSaved={savedIds.includes(selectedRingtoneRecord.id)}
+          onBack={goBackScreen}
+          onToggleSave={(ringtone) => handleToggleSave(ringtone.id, "content")}
+          onOpenDownload={(detail) => {
+            setSelectedRingtoneRecord(detail);
+            setRingtoneDownloadTab("current");
+            openSubScreen("ringtone_download");
+          }}
+          onOpenSetInstructions={(detail) => {
+            setSelectedRingtoneRecord(detail);
+            openSubScreen("ringtone_set");
+          }}
+        />
+      ) : activeTab === "ringtone_download" ? (
+        <RingtoneDownloadScreen
+          ringtone={selectedRingtoneRecord}
+          initialTab={ringtoneDownloadTab}
+          currentUserId={session?.user?.id ?? null}
+          onBack={goBackScreen}
+          onOpenSetInstructions={(detail) => {
+            setSelectedRingtoneRecord(detail);
+            openSubScreen("ringtone_set");
+          }}
+          onSelectHistoryRingtone={(entry) =>
+            handleSelectRingtone({
+              id: entry.ringtoneId,
+              title: entry.title,
+              category: "Ringtones",
+              categorySlug: "ringtones",
+              style: entry.ringtoneCategory,
+              imageUrl: entry.imageUrl,
+              creatorHandle: "@vignifycreator",
+              downloadsCount: 0,
+              viewsCount: 0,
+              likesCount: 0,
+              isFree: entry.isFree,
+              priceInr: entry.priceInr,
+              createdAt: entry.downloadedAt,
+              isLive: false,
+            })
+          }
+        />
+      ) : activeTab === "ringtone_set" && selectedRingtoneRecord ? (
+        <SetRingtoneScreen
+          ringtone={selectedRingtoneRecord}
+          currentUserId={session?.user?.id ?? null}
+          onBack={goBackScreen}
+          onOpenDownload={(detail) => {
+            setSelectedRingtoneRecord(detail);
+            setRingtoneDownloadTab("current");
+            openSubScreen("ringtone_download");
           }}
         />
       ) : activeTab === "categories" ? (
