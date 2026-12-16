@@ -19,6 +19,7 @@ import {
   type ControlPackConfig,
   type ControlPackDetailRecord,
 } from "../../core/domain/controlsModels";
+import { hasPaidLocalPurchase } from "../../core/services/collectionsStorage";
 import {
   fetchControlDetailById,
   fetchRelatedControlPacks,
@@ -169,7 +170,7 @@ export function ControlPackDetailScreen({
     priceInr: detail.priceInr,
     creatorId: detail.creatorId,
     currentUserId,
-    isOwnedOrExported: detail.isOwned,
+    isOwnedOrExported: detail.isOwned || hasPaidLocalPurchase(detail.id),
   });
   const compat = checkControlCompatibility(detail);
 

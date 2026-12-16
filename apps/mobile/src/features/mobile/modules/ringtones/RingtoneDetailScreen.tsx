@@ -37,6 +37,7 @@ import { MobileButton } from "../../shared/ui/MobileButton.tsx";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner.tsx";
 import { MobileStatusView } from "../../shared/ui/MobileStatusView.tsx";
 import { RingtoneCatalogCard } from "./RingtoneCatalogCard.tsx";
+import { hasPaidLocalPurchase } from "../../core/services/collectionsStorage.ts";
 import { useRingtonePlayer } from "./useRingtonePlayer.ts";
 
 type RingtoneDetailScreenProps = {
@@ -51,6 +52,7 @@ type RingtoneDetailScreenProps = {
   onToggleSave: (ringtone: RingtoneDetailRecord) => void;
   onSelectRelated: (ringtone: RingtoneDetailRecord) => void;
   onRequireSignIn: () => void;
+  onStartCheckout?: (detail: RingtoneDetailRecord) => void;
 };
 
 export function RingtoneDetailScreen({
@@ -65,6 +67,7 @@ export function RingtoneDetailScreen({
   onToggleSave,
   onSelectRelated,
   onRequireSignIn,
+  onStartCheckout,
 }: RingtoneDetailScreenProps) {
   const [detail, setDetail] = useState<RingtoneDetailRecord | null>(
     initialRingtone ?? null,
@@ -201,7 +204,7 @@ export function RingtoneDetailScreen({
     priceInr: detail.priceInr,
     creatorId: detail.creatorId,
     currentUserId,
-    isOwnedOrDownloaded: detail.isOwned,
+    isOwnedOrDownloaded: detail.isOwned || hasPaidLocalPurchase(detail.id),
   });
 
   const isCurrentActive = player.isTrackActive(detail.id);
@@ -536,27 +539,30 @@ export function RingtoneDetailScreen({
               </button>
             </div>
             <p className="text-xs leading-relaxed opacity-85">
-              Paid audio track checkout ({priceLabel}) opens in Payments & Credits
-              (Phase 16). You can still preview playback live in the audio player
-              or save it for later.
+              Unlock <strong>{detail.title}</strong> ({priceLabel}) via Vignify
+              Payments &amp; Credits checkout to export high-bitrate audio for
+              Android ringtones, alarms, and notifications.
             </p>
             <div className="grid grid-cols-2 gap-2">
               <MobileButton
                 type="button"
                 variant="secondary"
-                onClick={() => setPurchaseSheetOpen(false)}
-              >
-                Close
-              </MobileButton>
-              <MobileButton
-                type="button"
-                variant="primary"
                 onClick={() => {
                   if (!isSaved) onToggleSave(detail);
                   setPurchaseSheetOpen(false);
                 }}
               >
                 {isSaved ? "Saved in Library" : "Save Ringtone"}
+              </MobileButton>
+              <MobileButton
+                type="button"
+                variant="primary"
+                onClick={() => {
+                  setPurchaseSheetOpen(false);
+                  onStartCheckout?.(detail);
+                }}
+              >
+                Unlock ({priceLabel})
               </MobileButton>
             </div>
           </div>

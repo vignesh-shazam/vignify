@@ -21,6 +21,7 @@ import {
   evaluateWallpaperEntitlement,
   type WallpaperDetailRecord,
 } from "../../core/domain/wallpaperModels.ts";
+import { hasPaidLocalPurchase } from "../../core/services/collectionsStorage.ts";
 import { MobileButton } from "../../shared/ui/MobileButton.tsx";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner.tsx";
 
@@ -50,7 +51,8 @@ export function ApplyWallpaperScreen({
     priceInr: wallpaper.priceInr,
     creatorId: wallpaper.creatorId,
     currentUserId,
-    isOwnedOrDownloaded: wallpaper.isOwned,
+    isOwnedOrDownloaded:
+      wallpaper.isOwned || hasPaidLocalPurchase(wallpaper.id),
   });
 
   const nativeSupported = isNativeAndroid();

@@ -6,6 +6,7 @@ import {
   formatIconCountLabel,
   type IconPackDetailRecord,
 } from "../../core/domain/iconPackModels.ts";
+import { hasPaidLocalPurchase } from "../../core/services/collectionsStorage.ts";
 import { MobileButton } from "../../shared/ui/MobileButton.tsx";
 
 type ApplyIconsScreenProps = {
@@ -30,7 +31,7 @@ export function ApplyIconsScreen({
     priceInr: pack.priceInr,
     creatorId: pack.creatorId,
     currentUserId,
-    isOwnedOrDownloaded: pack.isOwned,
+    isOwnedOrDownloaded: pack.isOwned || hasPaidLocalPurchase(pack.id),
   });
 
   return (

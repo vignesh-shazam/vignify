@@ -18,6 +18,7 @@ import {
   getBatteryImpactGuidance,
   type LiveWallpaperDetailRecord,
 } from "../../core/domain/liveWallpaperModels";
+import { hasPaidLocalPurchase } from "../../core/services/collectionsStorage";
 import {
   fetchLiveWallpaperDetailById,
   fetchRelatedLiveWallpapers,
@@ -163,7 +164,7 @@ export function LiveWallpaperDetailScreen({
     priceInr: detail.priceInr,
     creatorId: detail.creatorId,
     currentUserId,
-    isOwnedOrDownloaded: detail.isOwned,
+    isOwnedOrDownloaded: detail.isOwned || hasPaidLocalPurchase(detail.id),
   });
   const battery = getBatteryImpactGuidance(detail.batteryImpact);
   const compat = checkLiveWallpaperCompatibility(detail);

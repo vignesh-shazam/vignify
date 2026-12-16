@@ -28,6 +28,7 @@ import {
   type WallpaperDetailRecord,
 } from "../../core/domain/wallpaperModels.ts";
 import type { DiscoveryNetworkStatus } from "../../core/services/mobileDiscoveryService.ts";
+import { hasPaidLocalPurchase } from "../../core/services/collectionsStorage.ts";
 import {
   fetchRelatedWallpapers,
   fetchWallpaperDetailById,
@@ -51,6 +52,7 @@ type WallpaperDetailScreenProps = {
   onSelectRelated: (item: DiscoveryItem) => void;
   onSearchTag: (tag: string) => void;
   onRequireSignIn: () => void;
+  onStartCheckout?: (detail: WallpaperDetailRecord) => void;
 };
 
 export function WallpaperDetailScreen({
@@ -66,6 +68,7 @@ export function WallpaperDetailScreen({
   onSelectRelated,
   onSearchTag,
   onRequireSignIn,
+  onStartCheckout,
 }: WallpaperDetailScreenProps) {
   const [detail, setDetail] = useState<WallpaperDetailRecord | null>(null);
   const [related, setRelated] = useState<DiscoveryItem[]>([]);
@@ -204,7 +207,7 @@ export function WallpaperDetailScreen({
     priceInr: detail.priceInr,
     creatorId: detail.creatorId,
     currentUserId,
-    isOwnedOrDownloaded: detail.isOwned,
+    isOwnedOrDownloaded: detail.isOwned || hasPaidLocalPurchase(detail.id),
   });
   const priceLabel = formatInrPrice(detail.isFree, detail.priceInr);
 
@@ -573,27 +576,29 @@ export function WallpaperDetailScreen({
             </div>
             <p className="text-xs leading-relaxed opacity-85">
               <strong>{detail.title}</strong> is a paid creator drop ({priceLabel}).
-              Server-verified checkout and wallet/UPI purchase handoff unlock in{" "}
-              <strong>Payments & Credits (Phase 16)</strong>. Save this wallpaper to
-              your Library now to unlock it when checkout opens.
+              Proceed to Vignify Payments &amp; Credits checkout to unlock full-resolution
+              download and apply access immediately after verification.
             </p>
             <div className="grid grid-cols-2 gap-2 pt-1">
               <MobileButton
                 type="button"
                 variant="secondary"
-                onClick={() => setPurchaseSheetOpen(false)}
-              >
-                Close
-              </MobileButton>
-              <MobileButton
-                type="button"
-                variant="primary"
                 onClick={() => {
                   if (!isSaved) onToggleSave(detail.id);
                   setPurchaseSheetOpen(false);
                 }}
               >
                 {isSaved ? "Saved in Library" : "Save for Later"}
+              </MobileButton>
+              <MobileButton
+                type="button"
+                variant="primary"
+                onClick={() => {
+                  setPurchaseSheetOpen(false);
+                  onStartCheckout?.(detail);
+                }}
+              >
+                Unlock ({priceLabel})
               </MobileButton>
             </div>
           </div>

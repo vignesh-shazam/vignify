@@ -25,6 +25,7 @@ import {
   getActiveControlStyleId,
   resetActiveControlStyleToSystemDefault,
 } from "../../core/services/mobileControlsService";
+import { hasPaidLocalPurchase } from "../../core/services/collectionsStorage";
 import { openAndroidSystemControlPanel } from "@/lib/native-wallpaper";
 import { MobileButton } from "../../shared/ui/MobileButton";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner";
@@ -36,6 +37,7 @@ type ApplyControlsScreenProps = {
   currentUserId?: string | null;
   onBack: () => void;
   onOpenCustomize: (pack: ControlPackDetailRecord, config: ControlPackConfig) => void;
+  onStartCheckout?: (pack: ControlPackDetailRecord) => void;
 };
 
 export function ApplyControlsScreen({
@@ -44,6 +46,7 @@ export function ApplyControlsScreen({
   currentUserId = null,
   onBack,
   onOpenCustomize,
+  onStartCheckout,
 }: ApplyControlsScreenProps) {
   const effectiveConfig = config ?? createDefaultControlConfig(pack);
   const [selectedGuideId, setSelectedGuideId] = useState<string>(
@@ -68,7 +71,7 @@ export function ApplyControlsScreen({
     priceInr: pack.priceInr,
     creatorId: pack.creatorId,
     currentUserId,
-    isOwnedOrExported: pack.isOwned,
+    isOwnedOrExported: pack.isOwned || hasPaidLocalPurchase(pack.id),
   });
   const compat = checkControlCompatibility(pack);
   const activeGuide =
@@ -358,17 +361,26 @@ export function ApplyControlsScreen({
               className="text-xs leading-relaxed"
               style={{ color: "var(--mobile-muted)" }}
             >
-              In-app checkout launches in Payments (Phase 16). You can preview
-              and test all interactive tiles right now or export free control
-              presets immediately.
+              Proceed to Vignify Payments &amp; Credits checkout to unlock{" "}
+              {pack.title} for full Quick Settings tile export and activation.
             </p>
-            <MobileButton
-              variant="primary"
-              fullWidth
-              onClick={() => setCheckoutOpen(false)}
-            >
-              Got it
-            </MobileButton>
+            <div className="grid grid-cols-2 gap-2">
+              <MobileButton
+                variant="secondary"
+                onClick={() => setCheckoutOpen(false)}
+              >
+                Close
+              </MobileButton>
+              <MobileButton
+                variant="primary"
+                onClick={() => {
+                  setCheckoutOpen(false);
+                  onStartCheckout?.(pack);
+                }}
+              >
+                Unlock (₹{Math.round(pack.priceInr)})
+              </MobileButton>
+            </div>
           </div>
         </div>
       )}

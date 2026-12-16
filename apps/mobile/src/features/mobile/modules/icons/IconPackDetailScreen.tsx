@@ -37,6 +37,7 @@ import {
   fetchRelatedIconPacks,
   submitIconPackReport,
 } from "../../core/services/mobileIconService.ts";
+import { hasPaidLocalPurchase } from "../../core/services/collectionsStorage.ts";
 import { MobileButton } from "../../shared/ui/MobileButton.tsx";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner.tsx";
 import { MobileStatusView } from "../../shared/ui/MobileStatusView.tsx";
@@ -55,6 +56,7 @@ type IconPackDetailScreenProps = {
   onToggleSave: (pack: IconPackDetailRecord) => void;
   onSelectRelated: (pack: IconPackDetailRecord) => void;
   onRequireSignIn: () => void;
+  onStartCheckout?: (detail: IconPackDetailRecord) => void;
 };
 
 export function IconPackDetailScreen({
@@ -69,6 +71,7 @@ export function IconPackDetailScreen({
   onToggleSave,
   onSelectRelated,
   onRequireSignIn,
+  onStartCheckout,
 }: IconPackDetailScreenProps) {
   const [detail, setDetail] = useState<IconPackDetailRecord | null>(
     initialPack ?? null,
@@ -228,7 +231,7 @@ export function IconPackDetailScreen({
     priceInr: detail.priceInr,
     creatorId: detail.creatorId,
     currentUserId,
-    isOwnedOrDownloaded: detail.isOwned,
+    isOwnedOrDownloaded: detail.isOwned || hasPaidLocalPurchase(detail.id),
   });
 
   return (
@@ -627,27 +630,30 @@ export function IconPackDetailScreen({
               </button>
             </div>
             <p className="text-xs leading-relaxed opacity-85">
-              Paid icon pack checkout ({priceLabel}) connects once Payments &
-              Credits (Phase 16) launches. Save it now or test its adaptive shape
-              masking in Interactive Preview.
+              Unlock <strong>{detail.title}</strong> ({priceLabel}) via Vignify
+              Payments &amp; Credits checkout to download the adaptive icon pack
+              manifest for your launcher.
             </p>
             <div className="grid grid-cols-2 gap-2">
               <MobileButton
                 type="button"
                 variant="secondary"
-                onClick={() => setPurchaseSheetOpen(false)}
-              >
-                Close
-              </MobileButton>
-              <MobileButton
-                type="button"
-                variant="primary"
                 onClick={() => {
                   if (!isSaved) onToggleSave(detail);
                   setPurchaseSheetOpen(false);
                 }}
               >
                 {isSaved ? "Saved in Library" : "Save Icon Pack"}
+              </MobileButton>
+              <MobileButton
+                type="button"
+                variant="primary"
+                onClick={() => {
+                  setPurchaseSheetOpen(false);
+                  onStartCheckout?.(detail);
+                }}
+              >
+                Unlock ({priceLabel})
               </MobileButton>
             </div>
           </div>

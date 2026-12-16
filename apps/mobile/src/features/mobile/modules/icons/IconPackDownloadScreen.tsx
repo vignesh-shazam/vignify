@@ -19,6 +19,7 @@ import {
 } from "../../core/domain/iconPackModels.ts";
 import { formatPackageSize } from "../../core/domain/themeModels.ts";
 import { formatInrPrice } from "../../core/domain/wallpaperModels.ts";
+import { hasPaidLocalPurchase } from "../../core/services/collectionsStorage.ts";
 import { isDeviceOffline } from "../../core/services/mobileAuthService.ts";
 import {
   downloadIconPackManifest,
@@ -35,6 +36,7 @@ type IconPackDownloadScreenProps = {
   onBack: () => void;
   onOpenApply: (detail: IconPackDetailRecord) => void;
   onSelectHistoryPack: (entry: IconDownloadHistoryEntry) => void;
+  onStartCheckout?: (detail: IconPackDetailRecord) => void;
 };
 
 type DownloadStage = "idle" | "verifying" | "downloading" | "success" | "error";
@@ -46,6 +48,7 @@ export function IconPackDownloadScreen({
   onBack,
   onOpenApply,
   onSelectHistoryPack,
+  onStartCheckout,
 }: IconPackDownloadScreenProps) {
   const [activeTab, setActiveTab] = useState<"current" | "history">(
     pack ? initialTab : "history",
@@ -80,16 +83,20 @@ export function IconPackDownloadScreen({
         priceInr: pack.priceInr,
         creatorId: pack.creatorId,
         currentUserId,
-        isOwnedOrDownloaded: pack.isOwned,
+        isOwnedOrDownloaded: pack.isOwned || hasPaidLocalPurchase(pack.id),
       })
     : null;
 
   async function handleDownloadPack() {
     if (!pack || !entitlement) return;
     if (!entitlement.canDownloadDirect) {
+      if (onStartCheckout) {
+        onStartCheckout(pack);
+        return;
+      }
       setStage("error");
       setStatusMessage(
-        `Paid pack (${formatInrPrice(pack.isFree, pack.priceInr)}). Complete payment once Payments (Phase 16) launches.`,
+        `Paid pack (${formatInrPrice(pack.isFree, pack.priceInr)}). Complete checkout first to download the pack manifest.`,
       );
       return;
     }

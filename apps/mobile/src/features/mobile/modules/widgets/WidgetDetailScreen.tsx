@@ -25,6 +25,7 @@ import {
   formatWidgetLikes,
   submitWidgetReport,
 } from "../../core/services/mobileWidgetService";
+import { hasPaidLocalPurchase } from "../../core/services/collectionsStorage";
 import { getReportedWidgetIds } from "../../core/services/widgetStorage";
 import { MobileButton } from "../../shared/ui/MobileButton";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner";
@@ -183,7 +184,7 @@ export function WidgetDetailScreen({
     priceInr: detail.priceInr,
     creatorId: detail.creatorId,
     currentUserId,
-    isOwnedOrExported: detail.isOwned,
+    isOwnedOrExported: detail.isOwned || hasPaidLocalPurchase(detail.id),
   });
 
   return (

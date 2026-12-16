@@ -23,6 +23,7 @@ import {
   type DownloadHistoryEntry,
   type WallpaperDetailRecord,
 } from "../../core/domain/wallpaperModels.ts";
+import { hasPaidLocalPurchase } from "../../core/services/collectionsStorage.ts";
 import { fetchUserDownloadHistory } from "../../core/services/mobileWallpaperService.ts";
 import { recordLocalDownloadHistory } from "../../core/services/wallpaperStorage.ts";
 import { isDeviceOffline } from "../../core/services/mobileAuthService.ts";
@@ -37,6 +38,7 @@ type WallpaperDownloadScreenProps = {
   onBack: () => void;
   onOpenApply: (detail: WallpaperDetailRecord) => void;
   onSelectHistoryWallpaper: (entry: DownloadHistoryEntry) => void;
+  onStartCheckout?: (detail: WallpaperDetailRecord) => void;
 };
 
 type DownloadStage =
@@ -54,6 +56,7 @@ export function WallpaperDownloadScreen({
   onBack,
   onOpenApply,
   onSelectHistoryWallpaper,
+  onStartCheckout,
 }: WallpaperDownloadScreenProps) {
   const [activeTab, setActiveTab] = useState<"current" | "history">(
     wallpaper ? initialTab : "history",
@@ -83,16 +86,21 @@ export function WallpaperDownloadScreen({
         priceInr: wallpaper.priceInr,
         creatorId: wallpaper.creatorId,
         currentUserId,
-        isOwnedOrDownloaded: wallpaper.isOwned,
+        isOwnedOrDownloaded:
+          wallpaper.isOwned || hasPaidLocalPurchase(wallpaper.id),
       })
     : null;
 
   async function handleStartDownload() {
     if (!wallpaper || !entitlement) return;
     if (!entitlement.canDownloadDirect) {
+      if (onStartCheckout) {
+        onStartCheckout(wallpaper);
+        return;
+      }
       setStage("error");
       setStatusMessage(
-        `This wallpaper is premium (${formatInrPrice(wallpaper.isFree, wallpaper.priceInr)}). Complete purchase when Payments (Phase 16) launches.`,
+        `This wallpaper is premium (${formatInrPrice(wallpaper.isFree, wallpaper.priceInr)}). Complete purchase checkout first to unlock download.`,
       );
       return;
     }

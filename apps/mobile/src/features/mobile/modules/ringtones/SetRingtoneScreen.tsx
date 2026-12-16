@@ -14,6 +14,7 @@ import {
   type RingtoneDetailRecord,
   type SetRingtoneTarget,
 } from "../../core/domain/ringtoneModels.ts";
+import { hasPaidLocalPurchase } from "../../core/services/collectionsStorage.ts";
 import { MobileButton } from "../../shared/ui/MobileButton.tsx";
 
 type SetRingtoneScreenProps = {
@@ -37,7 +38,8 @@ export function SetRingtoneScreen({
     priceInr: ringtone.priceInr,
     creatorId: ringtone.creatorId,
     currentUserId,
-    isOwnedOrDownloaded: ringtone.isOwned,
+    isOwnedOrDownloaded:
+      ringtone.isOwned || hasPaidLocalPurchase(ringtone.id),
   });
 
   return (

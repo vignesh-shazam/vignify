@@ -118,7 +118,7 @@ export type AiGenerationJob = {
 export type AiUsageLedgerEntry = {
   id: string;
   jobId: string;
-  kind: "free_quota_debit" | "credit_debit" | "failed_job_refund" | "daily_reset";
+  kind: "free_quota_debit" | "credit_debit" | "failed_job_refund" | "daily_reset" | "credit_topup";
   title: string;
   freeQuotaDelta: number;
   creditDelta: number;
@@ -501,7 +501,7 @@ export function estimateAiGenerationCost(params: {
       hasSufficientBalance: hasCredits,
       blockingReason: hasCredits
         ? undefined
-        : `Insufficient purchased credits (${params.quota.purchasedCreditsBalance} available, ${creditCost} needed). Switch to Free Community Tier or await Phase 16 credit top-up.`,
+        : `Insufficient purchased credits (${params.quota.purchasedCreditsBalance} available, ${creditCost} needed). Top up in AI Credit Wallet or switch to Free Community Tier.`,
       uncertaintyNote:
         "Actual credit settlement & storage bandwidth are reconciled by the backend after job completion. Failed jobs refund deducted credits.",
     };

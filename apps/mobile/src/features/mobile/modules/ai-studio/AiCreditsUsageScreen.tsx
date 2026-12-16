@@ -7,11 +7,15 @@ import { MobileStatusView } from "../../shared/ui/MobileStatusView";
 type AiCreditsUsageScreenProps = {
   onBack: () => void;
   onOpenSettings: () => void;
+  onOpenWallet?: () => void;
+  onOpenCreditLedger?: () => void;
 };
 
 export function AiCreditsUsageScreen({
   onBack,
   onOpenSettings,
+  onOpenWallet,
+  onOpenCreditLedger,
 }: AiCreditsUsageScreenProps) {
   const [quota, setQuota] = useState(() => getSavedAiQuota());
 
@@ -126,13 +130,28 @@ export function AiCreditsUsageScreen({
         >
           <Info size={16} className="mt-0.5 shrink-0 text-cyan-400" />
           <div className="leading-relaxed" style={{ color: "var(--mobile-muted)" }}>
-            <strong>Quota, Refund & Infrastructure Policy:</strong> Daily free
+            <strong>Quota, Refund &amp; Infrastructure Policy:</strong> Daily free
             model units ({quota.dailyFreeLimit}/day) are kept separate from paid
             credits. Failed or canceled jobs automatically refund debited units.
-            Server GPU & credit top-ups reconcile with Vignify&apos;s backend
-            ledger once Phase 16 payment providers are enabled.
+            Priority AI credit packs can be purchased anytime in the AI Credit Wallet.
           </div>
         </div>
+
+        {(onOpenWallet || onOpenCreditLedger) && (
+          <div className="grid grid-cols-2 gap-2">
+            {onOpenWallet && (
+              <MobileButton variant="primary" onClick={onOpenWallet}>
+                <Coins size={15} />
+                <span>Buy Credits</span>
+              </MobileButton>
+            )}
+            {onOpenCreditLedger && (
+              <MobileButton variant="secondary" onClick={onOpenCreditLedger}>
+                <span>Credit Ledger</span>
+              </MobileButton>
+            )}
+          </div>
+        )}
 
         <MobileButton variant="secondary" fullWidth onClick={onOpenSettings}>
           <span>Configure Default Provider Tier</span>

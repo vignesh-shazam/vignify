@@ -13,6 +13,7 @@ import {
   type ThemeDetailRecord,
 } from "../../core/domain/themeModels.ts";
 import type { VignitiThemeV1 } from "../../themes/types.ts";
+import { hasPaidLocalPurchase } from "../../core/services/collectionsStorage.ts";
 import { MobileButton } from "../../shared/ui/MobileButton.tsx";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner.tsx";
 
@@ -44,7 +45,7 @@ export function ApplyThemeScreen({
     priceInr: theme.priceInr,
     creatorId: theme.creatorId,
     currentUserId,
-    isOwnedOrDownloaded: theme.isOwned,
+    isOwnedOrDownloaded: theme.isOwned || hasPaidLocalPurchase(theme.id),
   });
 
   function handleLiveApplyToggle() {

@@ -16,6 +16,8 @@ type MyPurchasesScreenProps = {
   onBack: () => void;
   onBrowseStore: () => void;
   onSelectPurchasedAsset: (asset: UnifiedOwnedAsset) => void;
+  onOpenOrderHistory?: () => void;
+  onOpenCreditWallet?: () => void;
 };
 
 export function MyPurchasesScreen({
@@ -23,6 +25,8 @@ export function MyPurchasesScreen({
   onBack,
   onBrowseStore,
   onSelectPurchasedAsset,
+  onOpenOrderHistory,
+  onOpenCreditWallet,
 }: MyPurchasesScreenProps) {
   const [statusFilter, setStatusFilter] = useState<
     "all" | "paid" | "inactive"
@@ -141,8 +145,31 @@ export function MyPurchasesScreen({
 
         <MobileFeedbackBanner
           tone="info"
-          message="Checkout & paid INR wallet purchases arrive in Payments (Phase 16). Any verified orders, refunds, or revoked entitlements appear here automatically."
+          message="Verified purchases, GST receipts, pending webhooks, and refunds appear across Order History and My Purchases automatically."
         />
+
+        {(onOpenOrderHistory || onOpenCreditWallet) && (
+          <div className="grid grid-cols-2 gap-2">
+            {onOpenOrderHistory && (
+              <button
+                type="button"
+                onClick={onOpenOrderHistory}
+                className="min-h-[38px] rounded-xl border border-violet-400/40 bg-violet-500/15 px-3 text-xs font-bold text-violet-200"
+              >
+                Order History &amp; Receipts
+              </button>
+            )}
+            {onOpenCreditWallet && (
+              <button
+                type="button"
+                onClick={onOpenCreditWallet}
+                className="min-h-[38px] rounded-xl border border-amber-400/40 bg-amber-500/15 px-3 text-xs font-bold text-amber-200"
+              >
+                AI Credit Wallet
+              </button>
+            )}
+          </div>
+        )}
 
         <div className="grid grid-cols-3 gap-1.5">
           {(

@@ -28,6 +28,7 @@ import {
   type ContentReportReason,
 } from "../../core/domain/wallpaperModels.ts";
 import type { DiscoveryNetworkStatus } from "../../core/services/mobileDiscoveryService.ts";
+import { hasPaidLocalPurchase } from "../../core/services/collectionsStorage.ts";
 import {
   fetchRelatedThemes,
   fetchThemeDetailById,
@@ -54,6 +55,7 @@ type ThemeDetailScreenProps = {
   onToggleSave: (theme: ThemeDetailRecord) => void;
   onSelectRelated: (theme: ThemeDetailRecord) => void;
   onRequireSignIn: () => void;
+  onStartCheckout?: (detail: ThemeDetailRecord) => void;
 };
 
 export function ThemeDetailScreen({
@@ -71,6 +73,7 @@ export function ThemeDetailScreen({
   onToggleSave,
   onSelectRelated,
   onRequireSignIn,
+  onStartCheckout,
 }: ThemeDetailScreenProps) {
   const [detail, setDetail] = useState<ThemeDetailRecord | null>(
     initialTheme ?? null,
@@ -210,7 +213,7 @@ export function ThemeDetailScreen({
     priceInr: detail.priceInr,
     creatorId: detail.creatorId,
     currentUserId,
-    isOwnedOrDownloaded: detail.isOwned,
+    isOwnedOrDownloaded: detail.isOwned || hasPaidLocalPurchase(detail.id),
   });
 
   return (
@@ -602,27 +605,30 @@ export function ThemeDetailScreen({
               </button>
             </div>
             <p className="text-xs leading-relaxed opacity-85">
-              Paid theme package purchases ({priceLabel}) unlock once Payments &
-              Credits checkout (Phase 16) is enabled. Save this theme now or
-              preview it in interactive mode.
+              Unlock <strong>{detail.title}</strong> ({priceLabel}) via Vignify
+              Payments &amp; Credits checkout to access the full manifest download
+              and live theme package apply.
             </p>
             <div className="grid grid-cols-2 gap-2">
               <MobileButton
                 type="button"
                 variant="secondary"
-                onClick={() => setPurchaseSheetOpen(false)}
-              >
-                Close
-              </MobileButton>
-              <MobileButton
-                type="button"
-                variant="primary"
                 onClick={() => {
                   if (!isSaved) onToggleSave(detail);
                   setPurchaseSheetOpen(false);
                 }}
               >
                 {isSaved ? "Saved in Library" : "Save Theme"}
+              </MobileButton>
+              <MobileButton
+                type="button"
+                variant="primary"
+                onClick={() => {
+                  setPurchaseSheetOpen(false);
+                  onStartCheckout?.(detail);
+                }}
+              >
+                Unlock ({priceLabel})
               </MobileButton>
             </div>
           </div>

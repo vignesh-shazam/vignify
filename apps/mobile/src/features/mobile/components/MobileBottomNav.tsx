@@ -115,6 +115,13 @@ export type MobileTab =
   | "change_password"
   | "connected_devices"
   | "delete_account"
+  | "payment_methods"
+  | "purchase_confirmation"
+  | "payment_success"
+  | "payment_failed"
+  | "order_history"
+  | "ai_credit_wallet"
+  | "credit_transaction_history"
   | "demo";
 
 type MobileBottomNavProps = {
@@ -241,6 +248,13 @@ const PROFILE_SUB_TABS: readonly MobileTab[] = [
   "change_password",
   "connected_devices",
   "delete_account",
+  "payment_methods",
+  "purchase_confirmation",
+  "payment_success",
+  "payment_failed",
+  "order_history",
+  "ai_credit_wallet",
+  "credit_transaction_history",
 ];
 
 export default function MobileBottomNav({

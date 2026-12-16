@@ -21,6 +21,7 @@ import {
   formatFileSizeBytes,
   formatInrPrice,
 } from "../../core/domain/wallpaperModels.ts";
+import { hasPaidLocalPurchase } from "../../core/services/collectionsStorage.ts";
 import { isDeviceOffline } from "../../core/services/mobileAuthService.ts";
 import {
   exportRingtoneAudioFile,
@@ -37,6 +38,7 @@ type RingtoneDownloadScreenProps = {
   onBack: () => void;
   onOpenSetInstructions: (detail: RingtoneDetailRecord) => void;
   onSelectHistoryRingtone: (entry: RingtoneDownloadHistoryEntry) => void;
+  onStartCheckout?: (detail: RingtoneDetailRecord) => void;
 };
 
 type DownloadStage = "idle" | "preparing" | "downloading" | "success" | "error";
@@ -48,6 +50,7 @@ export function RingtoneDownloadScreen({
   onBack,
   onOpenSetInstructions,
   onSelectHistoryRingtone,
+  onStartCheckout,
 }: RingtoneDownloadScreenProps) {
   const [activeTab, setActiveTab] = useState<"current" | "history">(
     ringtone ? initialTab : "history",
@@ -77,16 +80,21 @@ export function RingtoneDownloadScreen({
         priceInr: ringtone.priceInr,
         creatorId: ringtone.creatorId,
         currentUserId,
-        isOwnedOrDownloaded: ringtone.isOwned,
+        isOwnedOrDownloaded:
+          ringtone.isOwned || hasPaidLocalPurchase(ringtone.id),
       })
     : null;
 
   async function handleDownloadAudio() {
     if (!ringtone || !entitlement) return;
     if (!entitlement.canDownloadDirect) {
+      if (onStartCheckout) {
+        onStartCheckout(ringtone);
+        return;
+      }
       setStage("error");
       setStatusMessage(
-        `Paid track (${formatInrPrice(ringtone.isFree, ringtone.priceInr)}). Purchase opens in Payments (Phase 16).`,
+        `Paid track (${formatInrPrice(ringtone.isFree, ringtone.priceInr)}). Complete checkout first to export the audio file.`,
       );
       return;
     }

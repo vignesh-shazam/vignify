@@ -23,6 +23,7 @@ import {
   exportWidgetPresetFile,
   saveWidgetConfiguration,
 } from "../../core/services/mobileWidgetService";
+import { hasPaidLocalPurchase } from "../../core/services/collectionsStorage";
 import { requestPinNativeWidget } from "@/lib/native-wallpaper";
 import { MobileButton } from "../../shared/ui/MobileButton";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner";
@@ -37,6 +38,7 @@ type AddWidgetScreenProps = {
     detail: WidgetDetailRecord,
     config: WidgetCustomizationConfig,
   ) => void;
+  onStartCheckout?: (detail: WidgetDetailRecord) => void;
 };
 
 export function AddWidgetScreen({
@@ -45,6 +47,7 @@ export function AddWidgetScreen({
   currentUserId = null,
   onBack,
   onOpenCustomize,
+  onStartCheckout,
 }: AddWidgetScreenProps) {
   const effectiveConfig = config ?? createDefaultWidgetConfig(widget);
   const [selectedGuideId, setSelectedGuideId] = useState<string>(
@@ -64,7 +67,7 @@ export function AddWidgetScreen({
     priceInr: widget.priceInr,
     creatorId: widget.creatorId,
     currentUserId,
-    isOwnedOrExported: widget.isOwned,
+    isOwnedOrExported: widget.isOwned || hasPaidLocalPurchase(widget.id),
   });
 
   const compat = checkWidgetLauncherCompatibility(
@@ -329,17 +332,26 @@ export function AddWidgetScreen({
               </strong>
             </div>
             <p className="text-xs leading-relaxed" style={{ color: "var(--mobile-muted)" }}>
-              In-app checkout for premium widgets arrives in Payments (Phase 16).
-              You can continue previewing and customizing this widget layout now,
-              and browse free widgets with instant home-screen pinning.
+              Proceed to Vignify Payments &amp; Credits checkout to unlock{" "}
+              {widget.title} for home-screen pinning and KWGT preset export.
             </p>
-            <MobileButton
-              variant="primary"
-              fullWidth
-              onClick={() => setCheckoutSheetOpen(false)}
-            >
-              Got it
-            </MobileButton>
+            <div className="grid grid-cols-2 gap-2">
+              <MobileButton
+                variant="secondary"
+                onClick={() => setCheckoutSheetOpen(false)}
+              >
+                Close
+              </MobileButton>
+              <MobileButton
+                variant="primary"
+                onClick={() => {
+                  setCheckoutSheetOpen(false);
+                  onStartCheckout?.(widget);
+                }}
+              >
+                Unlock (₹{Math.round(widget.priceInr)})
+              </MobileButton>
+            </div>
           </div>
         </div>
       )}

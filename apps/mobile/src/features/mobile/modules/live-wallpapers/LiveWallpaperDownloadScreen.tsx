@@ -18,6 +18,7 @@ import {
   downloadLiveWallpaperMedia,
   fetchLiveWallpaperDownloadHistory,
 } from "../../core/services/mobileLiveWallpaperService";
+import { hasPaidLocalPurchase } from "../../core/services/collectionsStorage";
 import { MobileButton } from "../../shared/ui/MobileButton";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner";
 import { MobileStatusView } from "../../shared/ui/MobileStatusView";
@@ -29,6 +30,7 @@ type LiveWallpaperDownloadScreenProps = {
   onBack: () => void;
   onOpenApply: (detail: LiveWallpaperDetailRecord) => void;
   onSelectHistoryWallpaper: (entry: LiveWallpaperDownloadHistoryEntry) => void;
+  onStartCheckout?: (detail: LiveWallpaperDetailRecord) => void;
 };
 
 export function LiveWallpaperDownloadScreen({
@@ -38,6 +40,7 @@ export function LiveWallpaperDownloadScreen({
   onBack,
   onOpenApply,
   onSelectHistoryWallpaper,
+  onStartCheckout,
 }: LiveWallpaperDownloadScreenProps) {
   const [activeTab, setActiveTab] = useState<"current" | "history">(
     wallpaper ? initialTab : "history",
@@ -74,7 +77,8 @@ export function LiveWallpaperDownloadScreen({
       priceInr: wallpaper.priceInr,
       creatorId: wallpaper.creatorId,
       currentUserId,
-      isOwnedOrDownloaded: wallpaper.isOwned,
+      isOwnedOrDownloaded:
+        wallpaper.isOwned || hasPaidLocalPurchase(wallpaper.id),
     });
     if (!entitlement.canDownloadDirect) {
       setCheckoutOpen(true);
@@ -103,7 +107,8 @@ export function LiveWallpaperDownloadScreen({
         priceInr: wallpaper.priceInr,
         creatorId: wallpaper.creatorId,
         currentUserId,
-        isOwnedOrDownloaded: wallpaper.isOwned,
+        isOwnedOrDownloaded:
+          wallpaper.isOwned || hasPaidLocalPurchase(wallpaper.id),
       })
     : null;
   const compat = wallpaper ? checkLiveWallpaperCompatibility(wallpaper) : null;
@@ -336,16 +341,27 @@ export function LiveWallpaperDownloadScreen({
               className="text-xs leading-relaxed"
               style={{ color: "var(--mobile-muted)" }}
             >
-              In-app checkout launches in Payments (Phase 16). You can preview
-              this animation live right now or apply free 4K live loops anytime.
+              Complete Vignify Payments &amp; Credits checkout to unlock loop
+              downloads and wallpaper installation, or keep previewing animations
+              live now.
             </p>
-            <MobileButton
-              variant="primary"
-              fullWidth
-              onClick={() => setCheckoutOpen(false)}
-            >
-              Understood
-            </MobileButton>
+            <div className="grid grid-cols-2 gap-2">
+              <MobileButton
+                variant="secondary"
+                onClick={() => setCheckoutOpen(false)}
+              >
+                Close
+              </MobileButton>
+              <MobileButton
+                variant="primary"
+                onClick={() => {
+                  setCheckoutOpen(false);
+                  onStartCheckout?.(wallpaper);
+                }}
+              >
+                Unlock (₹{Math.round(wallpaper.priceInr)})
+              </MobileButton>
+            </div>
           </div>
         </div>
       )}

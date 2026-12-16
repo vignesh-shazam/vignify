@@ -19,6 +19,7 @@ import {
   type ThemeDownloadHistoryEntry,
 } from "../../core/domain/themeModels.ts";
 import { formatInrPrice } from "../../core/domain/wallpaperModels.ts";
+import { hasPaidLocalPurchase } from "../../core/services/collectionsStorage.ts";
 import { isDeviceOffline } from "../../core/services/mobileAuthService.ts";
 import {
   downloadThemeManifestPackage,
@@ -35,6 +36,7 @@ type ThemeDownloadScreenProps = {
   onBack: () => void;
   onOpenApply: (detail: ThemeDetailRecord) => void;
   onSelectHistoryTheme: (entry: ThemeDownloadHistoryEntry) => void;
+  onStartCheckout?: (detail: ThemeDetailRecord) => void;
 };
 
 type DownloadStage =
@@ -51,6 +53,7 @@ export function ThemeDownloadScreen({
   onBack,
   onOpenApply,
   onSelectHistoryTheme,
+  onStartCheckout,
 }: ThemeDownloadScreenProps) {
   const [activeTab, setActiveTab] = useState<"current" | "history">(
     theme ? initialTab : "history",
@@ -83,7 +86,7 @@ export function ThemeDownloadScreen({
         priceInr: theme.priceInr,
         creatorId: theme.creatorId,
         currentUserId,
-        isOwnedOrDownloaded: theme.isOwned,
+        isOwnedOrDownloaded: theme.isOwned || hasPaidLocalPurchase(theme.id),
       })
     : null;
 
@@ -94,9 +97,13 @@ export function ThemeDownloadScreen({
   async function handleDownloadPackage() {
     if (!theme || !entitlement) return;
     if (!entitlement.canDownloadDirect) {
+      if (onStartCheckout) {
+        onStartCheckout(theme);
+        return;
+      }
       setStage("error");
       setStatusMessage(
-        `This theme requires purchase (${formatInrPrice(theme.isFree, theme.priceInr)}). Complete payment once Payments (Phase 16) opens.`,
+        `This theme requires purchase (${formatInrPrice(theme.isFree, theme.priceInr)}). Complete checkout first to download the manifest.`,
       );
       return;
     }

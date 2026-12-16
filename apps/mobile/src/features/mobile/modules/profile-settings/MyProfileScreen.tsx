@@ -4,6 +4,7 @@ import {
   BadgeCheck,
   Camera,
   ChevronRight,
+  Coins,
   Edit3,
   FolderHeart,
   Layers,
@@ -36,6 +37,7 @@ type MyProfileScreenProps = {
   onOpenCreatorDashboard: () => void;
   onOpenCollections: () => void;
   onOpenCreators: () => void;
+  onOpenWallet?: () => void;
   onOpenThemeDemo: () => void;
   onReplayOnboarding: () => void;
   onSignIn: () => void;
@@ -54,6 +56,7 @@ export function MyProfileScreen({
   onOpenCreatorDashboard,
   onOpenCollections,
   onOpenCreators,
+  onOpenWallet,
   onOpenThemeDemo,
   onReplayOnboarding,
   onSignIn,
@@ -306,6 +309,16 @@ export function MyProfileScreen({
               Icon: Sparkles,
               action: onOpenAiStudio,
             },
+            ...(onOpenWallet
+              ? [
+                  {
+                    label: "AI Credit Wallet & Billing",
+                    sub: "Buy priority credits, payment methods & GST orders",
+                    Icon: Coins,
+                    action: onOpenWallet,
+                  },
+                ]
+              : []),
             {
               label: "Creator Dashboard",
               sub: "Uploads, analytics, payout beneficiary & ledger",

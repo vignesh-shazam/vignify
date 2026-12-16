@@ -208,6 +208,26 @@ import { SecuritySettingsScreen } from "@/features/mobile/modules/profile-settin
 import { ChangePasswordScreen } from "@/features/mobile/modules/profile-settings/ChangePasswordScreen";
 import { ConnectedDevicesScreen } from "@/features/mobile/modules/profile-settings/ConnectedDevicesScreen";
 import { DeleteAccountScreen } from "@/features/mobile/modules/profile-settings/DeleteAccountScreen";
+import {
+  clearLocalPurchaseTransactions,
+  hasPaidLocalPurchase,
+} from "@/features/mobile/core/services/collectionsStorage";
+import type {
+  AiCreditPackDefinition,
+  AssetCheckoutTarget,
+  CheckoutTargetDescriptor,
+  PaymentOrderRecord,
+  SavedPaymentMethodRecord,
+} from "@/features/mobile/core/domain/paymentsCreditsModels";
+import { clearPaymentsCreditsStorage } from "@/features/mobile/core/services/paymentsCreditsStorage";
+import { getDefaultPaymentMethod } from "@/features/mobile/core/services/mobilePaymentsCreditsService";
+import { PaymentMethodsScreen } from "@/features/mobile/modules/payments-credits/PaymentMethodsScreen";
+import { PurchaseConfirmationScreen } from "@/features/mobile/modules/payments-credits/PurchaseConfirmationScreen";
+import { PaymentSuccessScreen } from "@/features/mobile/modules/payments-credits/PaymentSuccessScreen";
+import { PaymentFailedScreen } from "@/features/mobile/modules/payments-credits/PaymentFailedScreen";
+import { OrderHistoryScreen } from "@/features/mobile/modules/payments-credits/OrderHistoryScreen";
+import { AiCreditWalletScreen } from "@/features/mobile/modules/payments-credits/AiCreditWalletScreen";
+import { CreditTransactionHistoryScreen } from "@/features/mobile/modules/payments-credits/CreditTransactionHistoryScreen";
 import VignifyLogo from "@/features/mobile/components/VignifyLogo";
 import {
   clearOnboardingVersion,
@@ -390,6 +410,14 @@ export default function MobileApp() {
     useState<AiGeneratedVariant | null>(null);
   const [loadedUserProfile, setLoadedUserProfile] =
     useState<UserProfileRecord | null>(null);
+  const [checkoutTarget, setCheckoutTarget] =
+    useState<CheckoutTargetDescriptor | null>(null);
+  const [activePaymentOrder, setActivePaymentOrder] =
+    useState<PaymentOrderRecord | null>(null);
+  const [selectedPaymentMethod, setSelectedPaymentMethod] =
+    useState<SavedPaymentMethodRecord | null>(null);
+  const [paymentMethodReturnCheckout, setPaymentMethodReturnCheckout] =
+    useState(false);
 
   useEffect(() => {
     applyAppearanceAttributesToDocument(getSavedAppearancePreferences());
@@ -627,6 +655,8 @@ export default function MobileApp() {
     } else if (pendingAction === "creator_dashboard") {
       activeTabRef.current = "creator_dashboard";
       setActiveTab("creator_dashboard");
+    } else if (pendingAction === "purchase") {
+      openSubScreen("purchase_confirmation");
     }
     setPendingAction(null);
   }
@@ -725,7 +755,8 @@ export default function MobileApp() {
       licenseSummary: item.isFree
         ? "Allowed for personal home and lock screens."
         : "Licensed for personal device use after unlock.",
-      isOwned: isLocallyDownloadedWallpaper(item.id),
+      isOwned:
+        isLocallyDownloadedWallpaper(item.id) || hasPaidLocalPurchase(item.id),
     };
   }
 
@@ -759,13 +790,13 @@ export default function MobileApp() {
         },
       ],
       screenshots: [{ id: "main", label: "Preview", imageUrl: item.imageUrl }],
-      isOwned: false,
+      isOwned: hasPaidLocalPurchase(item.id),
       licenseName: item.isFree
         ? "Standard Personal Theme License"
         : "Premium Creator Theme License",
       licenseSummary: item.isFree
         ? "Allowed for personal Android customization."
-        : "Requires purchase unlock in Payments (Phase 16).",
+        : "Unlock via Vignify Payments & Credits checkout.",
     };
   }
 
@@ -811,13 +842,13 @@ export default function MobileApp() {
         },
       ],
       sampleApps: CURATED_ICON_PACKS[0].sampleApps,
-      isOwned: false,
+      isOwned: hasPaidLocalPurchase(item.id),
       licenseName: item.isFree
         ? "Standard Personal Icon License"
         : "Premium Creator Icon License",
       licenseSummary: item.isFree
         ? "Free personal usage for Android launchers."
-        : "Requires checkout unlock in Payments (Phase 16).",
+        : "Unlock via Vignify Payments & Credits checkout.",
     };
   }
 
@@ -851,13 +882,13 @@ export default function MobileApp() {
       fileSizeBytes: 1323044,
       synthPreset: CURATED_RINGTONES[0].synthPreset,
       waveformPeaks: CURATED_RINGTONES[0].waveformPeaks,
-      isOwned: false,
+      isOwned: hasPaidLocalPurchase(item.id),
       licenseName: item.isFree
         ? "Standard Personal Ringtone License"
         : "Premium Creator Audio License",
       licenseSummary: item.isFree
         ? "Free personal usage for Android ringtones, notifications, and alarms."
-        : "Requires checkout unlock in Payments (Phase 16).",
+        : "Unlock via Vignify Payments & Credits checkout.",
     };
   }
 
@@ -1049,6 +1080,93 @@ export default function MobileApp() {
       live_wallpaper: "ai_live_wallpaper_gen",
     };
     openSubScreen(tabMap[typeId]);
+  }
+
+  function startAssetCheckout(asset: Omit<AssetCheckoutTarget, "kind">) {
+    setCheckoutTarget({
+      kind: "asset",
+      ...asset,
+      basePriceInr: Math.max(19, Math.round(asset.basePriceInr || 49)),
+    });
+    setActivePaymentOrder(null);
+    setSelectedPaymentMethod(getDefaultPaymentMethod());
+    setPaymentMethodReturnCheckout(false);
+    openSubScreen("purchase_confirmation");
+  }
+
+  function startCreditPackCheckout(pack: AiCreditPackDefinition) {
+    setCheckoutTarget({
+      kind: "ai_credits",
+      packId: pack.id,
+      title: pack.title,
+      imageUrl: "/images/vignify/bg-hero.jpg",
+      creditsToGrant: pack.totalCredits,
+      basePriceInr: pack.basePriceInr,
+    });
+    setActivePaymentOrder(null);
+    setSelectedPaymentMethod(getDefaultPaymentMethod());
+    setPaymentMethodReturnCheckout(false);
+    openSubScreen("purchase_confirmation");
+  }
+
+  function handlePaymentOrderResolved(order: PaymentOrderRecord) {
+    setActivePaymentOrder(order);
+    if (order.status === "paid" && order.target.kind === "asset") {
+      const unlockedId = order.target.assetId;
+      setActiveWallpaperDetail((prev) =>
+        prev?.id === unlockedId ? { ...prev, isOwned: true } : prev,
+      );
+      setSelectedThemeRecord((prev) =>
+        prev?.id === unlockedId ? { ...prev, isOwned: true } : prev,
+      );
+      setSelectedIconPackRecord((prev) =>
+        prev?.id === unlockedId ? { ...prev, isOwned: true } : prev,
+      );
+      setSelectedRingtoneRecord((prev) =>
+        prev?.id === unlockedId ? { ...prev, isOwned: true } : prev,
+      );
+      setSelectedWidgetRecord((prev) =>
+        prev?.id === unlockedId ? { ...prev, isOwned: true } : prev,
+      );
+      setSelectedLiveWallpaperRecord((prev) =>
+        prev?.id === unlockedId ? { ...prev, isOwned: true } : prev,
+      );
+      setSelectedControlPackRecord((prev) =>
+        prev?.id === unlockedId ? { ...prev, isOwned: true } : prev,
+      );
+    }
+    if (order.status === "paid") {
+      openSubScreen("payment_success");
+      return;
+    }
+    if (order.status === "failed" || order.status === "canceled") {
+      openSubScreen("payment_failed");
+      return;
+    }
+    openSubScreen("order_history");
+  }
+
+  function handleOpenUnlockedOrderAsset(order: PaymentOrderRecord) {
+    if (order.target.kind !== "asset") {
+      openSubScreen("ai_credit_wallet");
+      return;
+    }
+    const target = order.target;
+    handleSelectWallpaper({
+      id: target.assetId,
+      title: target.title,
+      category: target.assetType,
+      categorySlug: normalizeCategorySlug(target.categorySlug),
+      imageUrl: target.imageUrl,
+      creatorHandle: target.creatorHandle || "@vignifycreator",
+      downloadsCount: 0,
+      viewsCount: 0,
+      likesCount: 0,
+      isFree: false,
+      priceInr: target.basePriceInr,
+      createdAt: order.verifiedAt ?? order.updatedAt,
+      isLive: target.assetType === "Live Wallpaper",
+    });
   }
 
   // Load live published wallpapers from Supabase whenever the user enters the app (authenticated or guest)
@@ -1451,10 +1569,16 @@ export default function MobileApp() {
     setActiveAiJob(null);
     setActiveAiVariant(null);
     setLoadedUserProfile(null);
+    setCheckoutTarget(null);
+    setActivePaymentOrder(null);
+    setSelectedPaymentMethod(null);
+    setPaymentMethodReturnCheckout(false);
     clearCreatorLocalData();
     clearCreatorDashboardStorage();
     clearAiStudioStorage();
     clearProfileSettingsStorage();
+    clearPaymentsCreditsStorage();
+    clearLocalPurchaseTransactions();
     setUploadFlowOpen(false);
     setLastUploadedContent(null);
     setLibrary([]);
@@ -1861,6 +1985,27 @@ export default function MobileApp() {
           </button>
           <button
             type="button"
+            onClick={() => openSubScreen("ai_credit_wallet")}
+          >
+            AI Credit Wallet
+          </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("order_history")}
+          >
+            Order History
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPaymentMethodReturnCheckout(false);
+              openSubScreen("payment_methods");
+            }}
+          >
+            Payment Methods
+          </button>
+          <button
+            type="button"
             onClick={() => openSubScreen("account_settings")}
           >
             Account Settings
@@ -2024,6 +2169,13 @@ export default function MobileApp() {
         activeTab !== "change_password" &&
         activeTab !== "connected_devices" &&
         activeTab !== "delete_account" &&
+        activeTab !== "payment_methods" &&
+        activeTab !== "purchase_confirmation" &&
+        activeTab !== "payment_success" &&
+        activeTab !== "payment_failed" &&
+        activeTab !== "order_history" &&
+        activeTab !== "ai_credit_wallet" &&
+        activeTab !== "credit_transaction_history" &&
         !activeTab.startsWith("ai_") && (
           <form
             className="mobile-search-bar"
@@ -2112,6 +2264,13 @@ export default function MobileApp() {
         activeTab !== "change_password" &&
         activeTab !== "connected_devices" &&
         activeTab !== "delete_account" &&
+        activeTab !== "payment_methods" &&
+        activeTab !== "purchase_confirmation" &&
+        activeTab !== "payment_success" &&
+        activeTab !== "payment_failed" &&
+        activeTab !== "order_history" &&
+        activeTab !== "ai_credit_wallet" &&
+        activeTab !== "credit_transaction_history" &&
         !activeTab.startsWith("ai_") && (
           <button
             type="button"
@@ -2391,6 +2550,17 @@ export default function MobileApp() {
           onSelectRelated={(item) => handleSelectWallpaper(item)}
           onSearchTag={(tag) => handleSubmitSearch(tag, "wallpapers")}
           onRequireSignIn={() => promptSignIn("login")}
+          onStartCheckout={(detail) =>
+            startAssetCheckout({
+              assetId: detail.id,
+              assetType: "Wallpaper",
+              categorySlug: "wallpapers",
+              title: detail.title,
+              imageUrl: detail.imageUrl,
+              creatorHandle: detail.creatorHandle,
+              basePriceInr: detail.priceInr,
+            })
+          }
         />
       ) : activeTab === "wallpaper_fullscreen" && activeWallpaperDetail ? (
         <FullscreenWallpaperPreviewScreen
@@ -2424,6 +2594,17 @@ export default function MobileApp() {
               title: entry.title,
               category: entry.category,
               imageUrl: entry.imageUrl,
+            })
+          }
+          onStartCheckout={(detail) =>
+            startAssetCheckout({
+              assetId: detail.id,
+              assetType: "Wallpaper",
+              categorySlug: "wallpapers",
+              title: detail.title,
+              imageUrl: detail.imageUrl,
+              creatorHandle: detail.creatorHandle,
+              basePriceInr: detail.priceInr,
             })
           }
         />
@@ -2491,6 +2672,17 @@ export default function MobileApp() {
           onToggleSave={(themeItem) => handleToggleSave(themeItem.id, "content")}
           onSelectRelated={(themeItem) => handleSelectTheme(themeItem)}
           onRequireSignIn={() => promptSignIn("login")}
+          onStartCheckout={(detail) =>
+            startAssetCheckout({
+              assetId: detail.id,
+              assetType: "Theme",
+              categorySlug: "themes",
+              title: detail.title,
+              imageUrl: detail.imageUrl,
+              creatorHandle: detail.creatorHandle,
+              basePriceInr: detail.priceInr,
+            })
+          }
         />
       ) : activeTab === "theme_preview" && selectedThemeRecord ? (
         <ThemePreviewScreen
@@ -2535,6 +2727,17 @@ export default function MobileApp() {
               priceInr: entry.priceInr,
               createdAt: entry.downloadedAt,
               isLive: false,
+            })
+          }
+          onStartCheckout={(detail) =>
+            startAssetCheckout({
+              assetId: detail.id,
+              assetType: "Theme",
+              categorySlug: "themes",
+              title: detail.title,
+              imageUrl: detail.imageUrl,
+              creatorHandle: detail.creatorHandle,
+              basePriceInr: detail.priceInr,
             })
           }
         />
@@ -2598,6 +2801,17 @@ export default function MobileApp() {
           onToggleSave={(pack) => handleToggleSave(pack.id, "content")}
           onSelectRelated={(pack) => handleSelectIconPack(pack)}
           onRequireSignIn={() => promptSignIn("login")}
+          onStartCheckout={(detail) =>
+            startAssetCheckout({
+              assetId: detail.id,
+              assetType: "Icons",
+              categorySlug: "icon-packs",
+              title: detail.title,
+              imageUrl: detail.imageUrl,
+              creatorHandle: detail.creatorHandle,
+              basePriceInr: detail.priceInr,
+            })
+          }
         />
       ) : activeTab === "icon_preview" && selectedIconPackRecord ? (
         <IconPackPreviewScreen
@@ -2639,6 +2853,17 @@ export default function MobileApp() {
               priceInr: entry.priceInr,
               createdAt: entry.downloadedAt,
               isLive: false,
+            })
+          }
+          onStartCheckout={(detail) =>
+            startAssetCheckout({
+              assetId: detail.id,
+              assetType: "Icons",
+              categorySlug: "icon-packs",
+              title: detail.title,
+              imageUrl: detail.imageUrl,
+              creatorHandle: detail.creatorHandle,
+              basePriceInr: detail.priceInr,
             })
           }
         />
@@ -2701,6 +2926,17 @@ export default function MobileApp() {
           onToggleSave={(ringtone) => handleToggleSave(ringtone.id, "content")}
           onSelectRelated={(ringtone) => handleSelectRingtone(ringtone)}
           onRequireSignIn={() => promptSignIn("login", "favorites")}
+          onStartCheckout={(detail) =>
+            startAssetCheckout({
+              assetId: detail.id,
+              assetType: "Ringtone",
+              categorySlug: "ringtones",
+              title: detail.title,
+              imageUrl: detail.imageUrl,
+              creatorHandle: detail.creatorHandle,
+              basePriceInr: detail.priceInr,
+            })
+          }
         />
       ) : activeTab === "ringtone_player" && selectedRingtoneRecord ? (
         <AudioPlayerScreen
@@ -2744,6 +2980,17 @@ export default function MobileApp() {
               priceInr: entry.priceInr,
               createdAt: entry.downloadedAt,
               isLive: false,
+            })
+          }
+          onStartCheckout={(detail) =>
+            startAssetCheckout({
+              assetId: detail.id,
+              assetType: "Ringtone",
+              categorySlug: "ringtones",
+              title: detail.title,
+              imageUrl: detail.imageUrl,
+              creatorHandle: detail.creatorHandle,
+              basePriceInr: detail.priceInr,
             })
           }
         />
@@ -2844,6 +3091,17 @@ export default function MobileApp() {
             setSelectedWidgetConfig(cfg);
             openSubScreen("widget_customize");
           }}
+          onStartCheckout={(detail) =>
+            startAssetCheckout({
+              assetId: detail.id,
+              assetType: "Widget",
+              categorySlug: "widgets",
+              title: detail.title,
+              imageUrl: detail.imageUrl,
+              creatorHandle: detail.creatorHandle,
+              basePriceInr: detail.priceInr,
+            })
+          }
         />
       ) : activeTab === "live_wallpapers" ? (
         <LiveWallpapersListingScreen
@@ -2937,6 +3195,17 @@ export default function MobileApp() {
               isLive: false,
             })
           }
+          onStartCheckout={(detail) =>
+            startAssetCheckout({
+              assetId: detail.id,
+              assetType: "Live Wallpaper",
+              categorySlug: "live-wallpapers",
+              title: detail.title,
+              imageUrl: detail.imageUrl,
+              creatorHandle: detail.creatorHandle,
+              basePriceInr: detail.priceInr,
+            })
+          }
         />
       ) : activeTab === "live_wallpaper_apply" && selectedLiveWallpaperRecord ? (
         <ApplyLiveWallpaperScreen
@@ -2948,6 +3217,17 @@ export default function MobileApp() {
             setLiveWallpaperDownloadTab("current");
             openSubScreen("live_wallpaper_download");
           }}
+          onStartCheckout={(detail) =>
+            startAssetCheckout({
+              assetId: detail.id,
+              assetType: "Live Wallpaper",
+              categorySlug: "live-wallpapers",
+              title: detail.title,
+              imageUrl: detail.imageUrl,
+              creatorHandle: detail.creatorHandle,
+              basePriceInr: detail.priceInr,
+            })
+          }
         />
       ) : activeTab === "controls" ? (
         <ControlsListingScreen
@@ -3035,6 +3315,17 @@ export default function MobileApp() {
             setSelectedControlPackConfig(cfg);
             openSubScreen("control_customize");
           }}
+          onStartCheckout={(pack) =>
+            startAssetCheckout({
+              assetId: pack.id,
+              assetType: "Controls",
+              categorySlug: "controls",
+              title: pack.title,
+              imageUrl: pack.imageUrl,
+              creatorHandle: pack.creatorHandle,
+              basePriceInr: pack.priceInr,
+            })
+          }
         />
       ) : activeTab === "collections_hub" ? (
         <MyCollectionsHubScreen
@@ -3071,6 +3362,8 @@ export default function MobileApp() {
           onBack={goBackScreen}
           onBrowseStore={() => handleOpenExplore("all")}
           onSelectPurchasedAsset={handleSelectOwnedAsset}
+          onOpenOrderHistory={() => openSubScreen("order_history")}
+          onOpenCreditWallet={() => openSubScreen("ai_credit_wallet")}
         />
       ) : activeTab === "downloaded_items" ? (
         <DownloadedItemsScreen
@@ -3630,6 +3923,10 @@ export default function MobileApp() {
         <AiCreditsUsageScreen
           onBack={goBackScreen}
           onOpenSettings={() => openSubScreen("ai_advanced_settings")}
+          onOpenWallet={() => openSubScreen("ai_credit_wallet")}
+          onOpenCreditLedger={() =>
+            openSubScreen("credit_transaction_history")
+          }
         />
       ) : activeTab.startsWith("ai_") ? (
         <AiStudioDashboardScreen
@@ -3689,6 +3986,95 @@ export default function MobileApp() {
           onMarkAllRead={handleMarkAllNotificationsRead}
           onNavigateTarget={handleNavigateNotificationTarget}
         />
+      ) : activeTab === "payment_methods" ? (
+        <PaymentMethodsScreen
+          returnToCheckout={paymentMethodReturnCheckout}
+          onBack={goBackScreen}
+          onMethodSelected={(method) => {
+            setSelectedPaymentMethod(method);
+            setPaymentMethodReturnCheckout(false);
+            openSubScreen("purchase_confirmation");
+          }}
+          onOpenOrderHistory={() => openSubScreen("order_history")}
+          onOpenWallet={() => openSubScreen("ai_credit_wallet")}
+        />
+      ) : activeTab === "purchase_confirmation" ? (
+        <PurchaseConfirmationScreen
+          target={checkoutTarget}
+          existingOrder={activePaymentOrder}
+          selectedMethod={selectedPaymentMethod}
+          isAuthenticated={Boolean(session)}
+          onBack={goBackScreen}
+          onRequireSignIn={() => promptSignIn("login", "purchase")}
+          onChangePaymentMethod={() => {
+            setPaymentMethodReturnCheckout(true);
+            openSubScreen("payment_methods");
+          }}
+          onOpenWallet={() => openSubScreen("ai_credit_wallet")}
+          onOpenOrderHistory={() => openSubScreen("order_history")}
+          onOrderResolved={handlePaymentOrderResolved}
+        />
+      ) : activeTab === "payment_success" ? (
+        <PaymentSuccessScreen
+          order={activePaymentOrder}
+          onOpenUnlockedAsset={handleOpenUnlockedOrderAsset}
+          onOpenWallet={() => openSubScreen("ai_credit_wallet")}
+          onOpenAiStudio={() => openSubScreen("ai_studio")}
+          onOpenOrderHistory={() => openSubScreen("order_history")}
+          onBackToCheckout={() => openSubScreen("purchase_confirmation")}
+        />
+      ) : activeTab === "payment_failed" ? (
+        <PaymentFailedScreen
+          order={activePaymentOrder}
+          onBack={goBackScreen}
+          onRetryOrder={(order) => {
+            setCheckoutTarget(order.target);
+            setActivePaymentOrder(order);
+            openSubScreen("purchase_confirmation");
+          }}
+          onSwitchPaymentMethod={() => {
+            setPaymentMethodReturnCheckout(true);
+            openSubScreen("payment_methods");
+          }}
+          onOpenOrderHistory={() => openSubScreen("order_history")}
+        />
+      ) : activeTab === "order_history" ? (
+        <OrderHistoryScreen
+          onBack={goBackScreen}
+          onRetryOrder={(order) => {
+            setCheckoutTarget(order.target);
+            setActivePaymentOrder(order);
+            openSubScreen("purchase_confirmation");
+          }}
+          onOpenReceiptSuccess={(order) => {
+            setActivePaymentOrder(order);
+            openSubScreen("payment_success");
+          }}
+          onOpenWallet={() => openSubScreen("ai_credit_wallet")}
+          onOpenCreditLedger={() =>
+            openSubScreen("credit_transaction_history")
+          }
+        />
+      ) : activeTab === "ai_credit_wallet" ? (
+        <AiCreditWalletScreen
+          onBack={goBackScreen}
+          onSelectCreditPackForCheckout={startCreditPackCheckout}
+          onOpenPaymentMethods={() => {
+            setPaymentMethodReturnCheckout(false);
+            openSubScreen("payment_methods");
+          }}
+          onOpenCreditLedger={() =>
+            openSubScreen("credit_transaction_history")
+          }
+          onOpenOrderHistory={() => openSubScreen("order_history")}
+          onOpenAiStudio={() => openSubScreen("ai_studio")}
+        />
+      ) : activeTab === "credit_transaction_history" ? (
+        <CreditTransactionHistoryScreen
+          onBack={goBackScreen}
+          onOpenWallet={() => openSubScreen("ai_credit_wallet")}
+          onOpenOrderHistory={() => openSubScreen("order_history")}
+        />
       ) : activeTab === "edit_profile" ? (
         <EditProfileScreen
           userId={session?.user?.id ?? null}
@@ -3728,6 +4114,11 @@ export default function MobileApp() {
           onOpenSecurity={() => openSubScreen("security_settings")}
           onOpenChangePassword={() => openSubScreen("change_password")}
           onOpenConnectedDevices={() => openSubScreen("connected_devices")}
+          onOpenPaymentMethods={() => {
+            setPaymentMethodReturnCheckout(false);
+            openSubScreen("payment_methods");
+          }}
+          onOpenWallet={() => openSubScreen("ai_credit_wallet")}
           onOpenDeleteAccount={() => openSubScreen("delete_account")}
           onSignIn={() => promptSignIn("login", "profile")}
           onSignOut={() => void handleSignOut()}
@@ -3799,6 +4190,7 @@ export default function MobileApp() {
           onOpenCreatorDashboard={() => openSubScreen("creator_dashboard")}
           onOpenCollections={() => openSubScreen("collections_hub")}
           onOpenCreators={() => openSubScreen("creators")}
+          onOpenWallet={() => openSubScreen("ai_credit_wallet")}
           onOpenThemeDemo={() => selectTab("demo")}
           onReplayOnboarding={handleReplayOnboarding}
           onSignIn={() => promptSignIn("login", "profile")}

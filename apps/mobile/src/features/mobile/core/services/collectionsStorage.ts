@@ -46,6 +46,39 @@ export function getLocalPurchaseTransactions(): PurchaseTransactionRecord[] {
   return Array.isArray(list) ? list : [];
 }
 
+export function saveLocalPurchaseTransactions(
+  transactions: readonly PurchaseTransactionRecord[],
+): boolean {
+  return safeWriteJson(USER_PURCHASES_KEY, transactions.slice(0, 100));
+}
+
+export function upsertLocalPurchaseTransaction(
+  tx: PurchaseTransactionRecord,
+): PurchaseTransactionRecord[] {
+  const current = getLocalPurchaseTransactions();
+  const idx = current.findIndex((item) => item.orderId === tx.orderId);
+  const next =
+    idx >= 0
+      ? current.map((item, pos) => (pos === idx ? tx : item))
+      : [tx, ...current];
+  saveLocalPurchaseTransactions(next);
+  return next;
+}
+
+export function hasPaidLocalPurchase(assetId: string): boolean {
+  return getLocalPurchaseTransactions().some(
+    (tx) => tx.assetId === assetId && tx.status === "paid",
+  );
+}
+
+export function clearLocalPurchaseTransactions(): void {
+  try {
+    window.localStorage.removeItem(USER_PURCHASES_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
 export function getSavedUploadDraft(): UploadDraftInput | null {
   return safeReadJson<UploadDraftInput | null>(UPLOAD_DRAFT_KEY, null);
 }

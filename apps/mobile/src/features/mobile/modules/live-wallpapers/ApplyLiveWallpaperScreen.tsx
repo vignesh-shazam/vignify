@@ -20,6 +20,7 @@ import {
   setDeviceWallpaper,
   type WallpaperTarget,
 } from "@/lib/native-wallpaper";
+import { hasPaidLocalPurchase } from "../../core/services/collectionsStorage";
 import { MobileButton } from "../../shared/ui/MobileButton";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner";
 
@@ -28,6 +29,7 @@ type ApplyLiveWallpaperScreenProps = {
   currentUserId?: string | null;
   onBack: () => void;
   onOpenDownload: (detail: LiveWallpaperDetailRecord) => void;
+  onStartCheckout?: (detail: LiveWallpaperDetailRecord) => void;
 };
 
 export function ApplyLiveWallpaperScreen({
@@ -35,6 +37,7 @@ export function ApplyLiveWallpaperScreen({
   currentUserId = null,
   onBack,
   onOpenDownload,
+  onStartCheckout,
 }: ApplyLiveWallpaperScreenProps) {
   const [selectedGuideId, setSelectedGuideId] = useState<string>(
     "android_live_picker",
@@ -53,7 +56,8 @@ export function ApplyLiveWallpaperScreen({
     priceInr: wallpaper.priceInr,
     creatorId: wallpaper.creatorId,
     currentUserId,
-    isOwnedOrDownloaded: wallpaper.isOwned,
+    isOwnedOrDownloaded:
+      wallpaper.isOwned || hasPaidLocalPurchase(wallpaper.id),
   });
   const compat = checkLiveWallpaperCompatibility(wallpaper);
   const activeGuide =
@@ -319,16 +323,26 @@ export function ApplyLiveWallpaperScreen({
               className="text-xs leading-relaxed"
               style={{ color: "var(--mobile-muted)" }}
             >
-              In-app checkout launches in Payments (Phase 16). You can keep
-              previewing animations now or switch to free live wallpapers.
+              Proceed to Vignify Payments &amp; Credits checkout to unlock{" "}
+              {wallpaper.title} for native Android Live Wallpaper picker installation.
             </p>
-            <MobileButton
-              variant="primary"
-              fullWidth
-              onClick={() => setCheckoutOpen(false)}
-            >
-              Got it
-            </MobileButton>
+            <div className="grid grid-cols-2 gap-2">
+              <MobileButton
+                variant="secondary"
+                onClick={() => setCheckoutOpen(false)}
+              >
+                Close
+              </MobileButton>
+              <MobileButton
+                variant="primary"
+                onClick={() => {
+                  setCheckoutOpen(false);
+                  onStartCheckout?.(wallpaper);
+                }}
+              >
+                Unlock (₹{Math.round(wallpaper.priceInr)})
+              </MobileButton>
+            </div>
           </div>
         </div>
       )}

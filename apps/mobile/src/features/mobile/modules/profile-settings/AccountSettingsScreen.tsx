@@ -2,6 +2,8 @@ import {
   ArrowLeft,
   Bell,
   ChevronRight,
+  Coins,
+  CreditCard,
   KeyRound,
   Lock,
   LogOut,
@@ -26,6 +28,8 @@ type AccountSettingsScreenProps = {
   onOpenSecurity: () => void;
   onOpenChangePassword: () => void;
   onOpenConnectedDevices: () => void;
+  onOpenPaymentMethods?: () => void;
+  onOpenWallet?: () => void;
   onOpenDeleteAccount: () => void;
   onSignIn: () => void;
   onSignOut: () => void;
@@ -43,6 +47,8 @@ export function AccountSettingsScreen({
   onOpenSecurity,
   onOpenChangePassword,
   onOpenConnectedDevices,
+  onOpenPaymentMethods,
+  onOpenWallet,
   onOpenDeleteAccount,
   onSignIn,
   onSignOut,
@@ -140,6 +146,26 @@ export function AccountSettingsScreen({
               Icon: Smartphone,
               action: onOpenConnectedDevices,
             },
+            ...(onOpenPaymentMethods
+              ? [
+                  {
+                    label: "Payment Methods",
+                    sub: "Manage Play Billing, UPI, masked cards & NetBanking",
+                    Icon: CreditCard,
+                    action: onOpenPaymentMethods,
+                  },
+                ]
+              : []),
+            ...(onOpenWallet
+              ? [
+                  {
+                    label: "AI Credit Wallet & Orders",
+                    sub: "Credits balance, GST receipts & transaction ledger",
+                    Icon: Coins,
+                    action: onOpenWallet,
+                  },
+                ]
+              : []),
           ].map(({ label, sub, Icon, action }) => (
             <button
               key={label}
