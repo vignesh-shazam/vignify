@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./glassy/styles.css";
+@import "../shared/ui/mobileDesignSystem.css";
 
 * {
   box-sizing: border-box;

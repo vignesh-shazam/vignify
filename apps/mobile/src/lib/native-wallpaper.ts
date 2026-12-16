@@ -11,10 +11,24 @@ interface VignifyWallpaperPlugin {
     url: string;
     target: WallpaperTarget;
   }): Promise<{ appliedTo: WallpaperTarget }>;
+  openWallpaperChooser(options: {
+    url: string;
+  }): Promise<{ opened: boolean }>;
 }
 
 const VignifyWallpaper =
   registerPlugin<VignifyWallpaperPlugin>("VignifyWallpaper");
+
+export function normalizeNativeSourceUrl(url: string): string {
+  const trimmed = url.trim();
+  if (typeof window !== "undefined" && window.location?.origin) {
+    const prefix = `${window.location.origin}/images/`;
+    if (trimmed.startsWith(prefix)) {
+      return trimmed.slice(window.location.origin.length);
+    }
+  }
+  return trimmed;
+}
 
 export function isNativeAndroid(): boolean {
   return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
@@ -32,22 +46,25 @@ function sanitizeFilename(title: string): string {
 export async function downloadWallpaperImage(
   imageUrl: string,
   title: string,
-): Promise<{ ok: boolean; message: string }> {
+): Promise<{ ok: boolean; savedTo?: string; message: string }> {
   if (!imageUrl) {
     return { ok: false, message: "No wallpaper image URL available." };
   }
 
   const filename = sanitizeFilename(title);
+  const nativeUrl = normalizeNativeSourceUrl(imageUrl);
 
   if (isNativeAndroid()) {
     try {
       const result = await VignifyWallpaper.downloadWallpaper({
-        url: imageUrl,
+        url: nativeUrl,
         filename,
       });
+      const destination = result.savedTo || `Pictures/Vignify/${filename}`;
       return {
         ok: true,
-        message: `Saved to ${result.savedTo || `Pictures/Vignify/${filename}`}`,
+        savedTo: destination,
+        message: `Saved to ${destination}`,
       };
     } catch (err) {
       return {
@@ -75,10 +92,18 @@ export async function downloadWallpaperImage(
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-    return { ok: true, message: `Downloading ${filename}` };
+    return {
+      ok: true,
+      savedTo: `Browser Downloads/${filename}`,
+      message: `Downloading ${filename}`,
+    };
   } catch {
     window.open(imageUrl, "_blank", "noopener,noreferrer");
-    return { ok: true, message: "Opened wallpaper image in a new tab." };
+    return {
+      ok: true,
+      savedTo: "Opened in Browser Tab",
+      message: "Opened wallpaper image in a new tab.",
+    };
   }
 }
 
@@ -100,7 +125,7 @@ export async function setDeviceWallpaper(
 
   try {
     const result = await VignifyWallpaper.setWallpaper({
-      url: imageUrl,
+      url: normalizeNativeSourceUrl(imageUrl),
       target,
     });
     const label =
@@ -118,6 +143,40 @@ export async function setDeviceWallpaper(
       ok: false,
       message:
         err instanceof Error ? err.message : "Failed to apply wallpaper.",
+    };
+  }
+}
+
+export async function openSystemWallpaperPicker(
+  imageUrl: string,
+): Promise<{ ok: boolean; message: string }> {
+  if (!imageUrl) {
+    return { ok: false, message: "No wallpaper image URL available." };
+  }
+
+  if (!isNativeAndroid()) {
+    return {
+      ok: false,
+      message:
+        "System Wallpaper Picker is only available inside the installed Vignify Android app.",
+    };
+  }
+
+  try {
+    await VignifyWallpaper.openWallpaperChooser({
+      url: normalizeNativeSourceUrl(imageUrl),
+    });
+    return {
+      ok: true,
+      message: "Opened Android system wallpaper chooser.",
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      message:
+        err instanceof Error
+          ? err.message
+          : "Unable to launch system wallpaper chooser.",
     };
   }
 }

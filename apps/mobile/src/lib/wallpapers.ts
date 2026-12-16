@@ -57,7 +57,7 @@ function createUuid(): string {
   return `${Date.now()}-${Math.random().toString(16).slice(2)}-${Math.random().toString(16).slice(2)}`;
 }
 
-async function resolveSignedImageUrls(
+export async function resolveSignedImageUrls(
   paths: string[],
 ): Promise<Map<string, string>> {
   const resolved = new Map<string, string>();
@@ -65,7 +65,11 @@ async function resolveSignedImageUrls(
 
   for (const path of paths) {
     if (!path) continue;
-    if (path.startsWith("http://") || path.startsWith("https://")) {
+    if (
+      path.startsWith("http://") ||
+      path.startsWith("https://") ||
+      path.startsWith("/")
+    ) {
       resolved.set(path, path);
     } else {
       storagePaths.push(path);
