@@ -4,4 +4,6 @@
     <string name="title_activity_main">Vignify</string>
     <string name="package_name">com.vignify.app</string>
     <string name="custom_url_scheme">com.vignify.app</string>
+    <string name="vignify_widget_name">Vignify Clock &amp; Status</string>
+    <string name="vignify_widget_description">Configurable glass clock and customizable status widget from Vignify.</string>
 </resources>

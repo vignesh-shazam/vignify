@@ -96,6 +96,19 @@ import { RingtoneDetailScreen } from "@/features/mobile/modules/ringtones/Ringto
 import { AudioPlayerScreen } from "@/features/mobile/modules/ringtones/AudioPlayerScreen";
 import { RingtoneDownloadScreen } from "@/features/mobile/modules/ringtones/RingtoneDownloadScreen";
 import { SetRingtoneScreen } from "@/features/mobile/modules/ringtones/SetRingtoneScreen";
+import {
+  createDefaultWidgetConfig,
+  type WidgetCustomizationConfig,
+  type WidgetDetailRecord,
+} from "@/features/mobile/core/domain/widgetModels";
+import { discoveryItemToWidgetRecord } from "@/features/mobile/core/services/mobileWidgetService";
+import { getSavedWidgetConfigById } from "@/features/mobile/core/services/widgetStorage";
+import { WidgetsListingScreen } from "@/features/mobile/modules/widgets/WidgetsListingScreen";
+import { WidgetCategoriesScreen } from "@/features/mobile/modules/widgets/WidgetCategoriesScreen";
+import { WidgetDetailScreen } from "@/features/mobile/modules/widgets/WidgetDetailScreen";
+import { WidgetPreviewScreen } from "@/features/mobile/modules/widgets/WidgetPreviewScreen";
+import { WidgetCustomizationScreen } from "@/features/mobile/modules/widgets/WidgetCustomizationScreen";
+import { AddWidgetScreen } from "@/features/mobile/modules/widgets/AddWidgetScreen";
 import VignifyLogo from "@/features/mobile/components/VignifyLogo";
 import {
   clearOnboardingVersion,
@@ -241,6 +254,13 @@ export default function MobileApp() {
   const [ringtoneDownloadTab, setRingtoneDownloadTab] = useState<
     "current" | "history"
   >("current");
+  const [selectedWidgetId, setSelectedWidgetId] = useState<string | null>(null);
+  const [selectedWidgetRecord, setSelectedWidgetRecord] =
+    useState<WidgetDetailRecord | null>(null);
+  const [selectedWidgetConfig, setSelectedWidgetConfig] =
+    useState<WidgetCustomizationConfig | null>(null);
+  const [widgetCategoryFilter, setWidgetCategoryFilter] =
+    useState<string>("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [liveWallpapers, setLiveWallpapers] = useState<LiveWallpaper[]>([]);
   const [savedIds, setSavedIds] = useState<string[]>(() => {
@@ -706,6 +726,18 @@ export default function MobileApp() {
     openSubScreen("ringtone_detail");
   }
 
+  function handleSelectWidget(widgetItem: WidgetDetailRecord | DiscoveryItem) {
+    const record = discoveryItemToWidgetRecord(widgetItem);
+    const savedCfg =
+      getSavedWidgetConfigById(record.id) ?? createDefaultWidgetConfig(record);
+    setSelectedWidgetId(record.id);
+    setSelectedWidgetRecord(record);
+    setSelectedWidgetConfig(savedCfg);
+    setUploadFlowOpen(false);
+    setLastUploadedContent(null);
+    openSubScreen("widget_detail");
+  }
+
   function handleSelectWallpaper(wallpaper: MobileWallpaper | DiscoveryItem) {
     const normalized = normalizeWallpaperForDetail(wallpaper);
     if (
@@ -727,6 +759,13 @@ export default function MobileApp() {
       normalized.category.toLowerCase() === "ringtones"
     ) {
       handleSelectRingtone(normalized);
+      return;
+    }
+    if (
+      normalized.categorySlug === "widgets" ||
+      normalized.category.toLowerCase() === "widgets"
+    ) {
+      handleSelectWidget(normalized);
       return;
     }
     setSelectedWallpaperId(normalized.id);
@@ -965,9 +1004,19 @@ export default function MobileApp() {
       openSubScreen("ringtones");
       return;
     }
+    if (category === "widgets" && !query.trim()) {
+      setWidgetCategoryFilter("All");
+      openSubScreen("widgets");
+      return;
+    }
     setExploreCategory(category);
     setExploreQuery(query);
     selectTab("explore");
+  }
+
+  function handleOpenWidgetsListing(categoryName = "All") {
+    setWidgetCategoryFilter(categoryName);
+    openSubScreen("widgets");
   }
 
   function handleOpenRingtonesListing(categoryName = "All") {
@@ -1094,6 +1143,9 @@ export default function MobileApp() {
     ringtoneAudioController.stop();
     setSelectedRingtoneId(null);
     setSelectedRingtoneRecord(null);
+    setSelectedWidgetId(null);
+    setSelectedWidgetRecord(null);
+    setSelectedWidgetConfig(null);
     setUploadFlowOpen(false);
     setLastUploadedContent(null);
     setLibrary([]);
@@ -1365,6 +1417,15 @@ export default function MobileApp() {
           >
             Audio Downloads
           </button>
+          <button type="button" onClick={() => handleOpenWidgetsListing("All")}>
+            Widgets
+          </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("widget_categories")}
+          >
+            Widget Categories
+          </button>
           <button type="button" onClick={() => openSubScreen("icons_of_the_day")}>
             Icons of the Day
           </button>
@@ -1470,7 +1531,13 @@ export default function MobileApp() {
         activeTab !== "ringtone_detail" &&
         activeTab !== "ringtone_player" &&
         activeTab !== "ringtone_download" &&
-        activeTab !== "ringtone_set" && (
+        activeTab !== "ringtone_set" &&
+        activeTab !== "widgets" &&
+        activeTab !== "widget_categories" &&
+        activeTab !== "widget_detail" &&
+        activeTab !== "widget_preview" &&
+        activeTab !== "widget_customize" &&
+        activeTab !== "widget_add" && (
           <form
             className="mobile-search-bar"
             role="search"
@@ -1512,7 +1579,11 @@ export default function MobileApp() {
         activeTab !== "ringtone_detail" &&
         activeTab !== "ringtone_player" &&
         activeTab !== "ringtone_download" &&
-        activeTab !== "ringtone_set" && (
+        activeTab !== "ringtone_set" &&
+        activeTab !== "widget_detail" &&
+        activeTab !== "widget_preview" &&
+        activeTab !== "widget_customize" &&
+        activeTab !== "widget_add" && (
           <button
             type="button"
             className="mobile-upload-content-cta"
@@ -2147,6 +2218,93 @@ export default function MobileApp() {
             setSelectedRingtoneRecord(detail);
             setRingtoneDownloadTab("current");
             openSubScreen("ringtone_download");
+          }}
+        />
+      ) : activeTab === "widgets" ? (
+        <WidgetsListingScreen
+          initialCategory={widgetCategoryFilter}
+          savedIds={savedIds}
+          onBack={goBackScreen}
+          onOpenCategories={() => openSubScreen("widget_categories")}
+          onOpenSearch={handleOpenUniversalSearch}
+          onToggleSave={(widget) => handleToggleSave(widget.id, "content")}
+          onSelectWidget={handleSelectWidget}
+        />
+      ) : activeTab === "widget_categories" ? (
+        <WidgetCategoriesScreen
+          savedIds={savedIds}
+          onBack={goBackScreen}
+          onSelectCategoryForListing={(category) =>
+            handleOpenWidgetsListing(category)
+          }
+          onSelectWidget={handleSelectWidget}
+          onToggleSave={(widget) => handleToggleSave(widget.id, "content")}
+        />
+      ) : activeTab === "widget_detail" && selectedWidgetId ? (
+        <WidgetDetailScreen
+          widgetId={selectedWidgetId}
+          initialWidget={selectedWidgetRecord}
+          activeConfig={selectedWidgetConfig}
+          currentUserId={session?.user?.id ?? null}
+          savedIds={savedIds}
+          onBack={goBackScreen}
+          onOpenPreview={(detail, cfg) => {
+            setSelectedWidgetRecord(detail);
+            setSelectedWidgetConfig(cfg);
+            openSubScreen("widget_preview");
+          }}
+          onOpenCustomize={(detail, cfg) => {
+            setSelectedWidgetRecord(detail);
+            setSelectedWidgetConfig(cfg);
+            openSubScreen("widget_customize");
+          }}
+          onOpenAddInstructions={(detail, cfg) => {
+            setSelectedWidgetRecord(detail);
+            setSelectedWidgetConfig(cfg);
+            openSubScreen("widget_add");
+          }}
+          onToggleSave={(widget) => handleToggleSave(widget.id, "content")}
+          onSelectRelated={(widget) => handleSelectWidget(widget)}
+          onRequireSignIn={() => promptSignIn("login", "favorites")}
+        />
+      ) : activeTab === "widget_preview" && selectedWidgetRecord ? (
+        <WidgetPreviewScreen
+          widget={selectedWidgetRecord}
+          config={selectedWidgetConfig}
+          onBack={goBackScreen}
+          onOpenCustomize={(detail, cfg) => {
+            setSelectedWidgetRecord(detail);
+            setSelectedWidgetConfig(cfg);
+            openSubScreen("widget_customize");
+          }}
+          onOpenAddInstructions={(detail, cfg) => {
+            setSelectedWidgetRecord(detail);
+            setSelectedWidgetConfig(cfg);
+            openSubScreen("widget_add");
+          }}
+        />
+      ) : activeTab === "widget_customize" && selectedWidgetRecord ? (
+        <WidgetCustomizationScreen
+          widget={selectedWidgetRecord}
+          initialConfig={selectedWidgetConfig}
+          onBack={goBackScreen}
+          onConfigSaved={(nextConfig) => setSelectedWidgetConfig(nextConfig)}
+          onOpenAddInstructions={(detail, cfg) => {
+            setSelectedWidgetRecord(detail);
+            setSelectedWidgetConfig(cfg);
+            openSubScreen("widget_add");
+          }}
+        />
+      ) : activeTab === "widget_add" && selectedWidgetRecord ? (
+        <AddWidgetScreen
+          widget={selectedWidgetRecord}
+          config={selectedWidgetConfig}
+          currentUserId={session?.user?.id ?? null}
+          onBack={goBackScreen}
+          onOpenCustomize={(detail, cfg) => {
+            setSelectedWidgetRecord(detail);
+            setSelectedWidgetConfig(cfg);
+            openSubScreen("widget_customize");
           }}
         />
       ) : activeTab === "categories" ? (
