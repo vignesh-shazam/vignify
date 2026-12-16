@@ -73,6 +73,17 @@ export type MobileTab =
   | "creator_following"
   | "creator_followers"
   | "creator_reviews"
+  | "become_creator"
+  | "creator_dashboard"
+  | "creator_upload_wizard"
+  | "creator_upload_detail"
+  | "creator_upload_preview"
+  | "creator_content_manager"
+  | "creator_performance"
+  | "creator_earnings"
+  | "creator_payout_account"
+  | "creator_withdrawal"
+  | "creator_transactions"
   | "demo";
 
 type MobileBottomNavProps = {
@@ -155,6 +166,21 @@ const SAVED_SUB_TABS: readonly MobileTab[] = [
   "saved_collections",
 ];
 
+const PROFILE_SUB_TABS: readonly MobileTab[] = [
+  "profile",
+  "become_creator",
+  "creator_dashboard",
+  "creator_upload_wizard",
+  "creator_upload_detail",
+  "creator_upload_preview",
+  "creator_content_manager",
+  "creator_performance",
+  "creator_earnings",
+  "creator_payout_account",
+  "creator_withdrawal",
+  "creator_transactions",
+];
+
 export default function MobileBottomNav({
 activeTab,
 onTabChange,
@@ -167,7 +193,9 @@ const active =
     ? EXPLORE_SUB_TABS.includes(activeTab)
     : id === "saved"
       ? SAVED_SUB_TABS.includes(activeTab)
-      : activeTab === id;
+      : id === "profile"
+        ? PROFILE_SUB_TABS.includes(activeTab)
+        : activeTab === id;
 
     return (
       <button
