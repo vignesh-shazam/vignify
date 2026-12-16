@@ -65,6 +65,16 @@ import { WallpaperDetailScreen } from "@/features/mobile/modules/wallpapers/Wall
 import { FullscreenWallpaperPreviewScreen } from "@/features/mobile/modules/wallpapers/FullscreenWallpaperPreviewScreen";
 import { WallpaperDownloadScreen } from "@/features/mobile/modules/wallpapers/WallpaperDownloadScreen";
 import { ApplyWallpaperScreen } from "@/features/mobile/modules/wallpapers/ApplyWallpaperScreen";
+import {
+  CURATED_THEME_CATALOG,
+  type ThemeDetailRecord,
+} from "@/features/mobile/core/domain/themeModels";
+import { ThemesListingScreen } from "@/features/mobile/modules/themes/ThemesListingScreen";
+import { ThemeCategoriesScreen } from "@/features/mobile/modules/themes/ThemeCategoriesScreen";
+import { ThemeDetailScreen } from "@/features/mobile/modules/themes/ThemeDetailScreen";
+import { ThemePreviewScreen } from "@/features/mobile/modules/themes/ThemePreviewScreen";
+import { ThemeDownloadScreen } from "@/features/mobile/modules/themes/ThemeDownloadScreen";
+import { ApplyThemeScreen } from "@/features/mobile/modules/themes/ApplyThemeScreen";
 import VignifyLogo from "@/features/mobile/components/VignifyLogo";
 import {
   clearOnboardingVersion,
@@ -181,6 +191,14 @@ export default function MobileApp() {
   const [wallpaperStyleFilter, setWallpaperStyleFilter] =
     useState<string>("All");
   const [downloadScreenTab, setDownloadScreenTab] = useState<
+    "current" | "history"
+  >("current");
+  const [selectedThemeId, setSelectedThemeId] = useState<string | null>(null);
+  const [selectedThemeRecord, setSelectedThemeRecord] =
+    useState<ThemeDetailRecord | null>(null);
+  const [themePlatformFilter, setThemePlatformFilter] =
+    useState<string>("All");
+  const [themeDownloadTab, setThemeDownloadTab] = useState<
     "current" | "history"
   >("current");
   const [searchQuery, setSearchQuery] = useState("");
@@ -505,8 +523,64 @@ export default function MobileApp() {
     };
   }
 
+  function discoveryItemToThemeRecord(
+    item: DiscoveryItem | ThemeDetailRecord,
+  ): ThemeDetailRecord {
+    if ("version" in item && "paletteColors" in item) {
+      return item;
+    }
+    const curatedMatch = CURATED_THEME_CATALOG.find((t) => t.id === item.id);
+    if (curatedMatch) return curatedMatch;
+    return {
+      ...item,
+      version: "v1.0.0",
+      minAndroidVersion: item.resolution || "Android 13+",
+      supportedLaunchers: ["HyperOS", "Android / AOSP", "Nova Launcher"],
+      supportedBrands: ["xiaomi", "samsung", "pixel", "oneplus"],
+      paletteColors: ["#07081a", "#191c3d", "#9333ea", "#22d3ee"],
+      packageSizeBytes: 16400000,
+      sha256Digest: `sha256:${item.id.slice(0, 8)}...verified`,
+      includedAssets: [
+        {
+          kind: "System Palette",
+          label: "Theme Manifest",
+          detail: "Creator style & accent tokens",
+        },
+        {
+          kind: "Wallpaper Pack",
+          label: "Companion Backdrop",
+          detail: item.resolution || "4K High-Res",
+        },
+      ],
+      screenshots: [{ id: "main", label: "Preview", imageUrl: item.imageUrl }],
+      isOwned: false,
+      licenseName: item.isFree
+        ? "Standard Personal Theme License"
+        : "Premium Creator Theme License",
+      licenseSummary: item.isFree
+        ? "Allowed for personal Android customization."
+        : "Requires purchase unlock in Payments (Phase 16).",
+    };
+  }
+
+  function handleSelectTheme(themeItem: ThemeDetailRecord | DiscoveryItem) {
+    const record = discoveryItemToThemeRecord(themeItem);
+    setSelectedThemeId(record.id);
+    setSelectedThemeRecord(record);
+    setUploadFlowOpen(false);
+    setLastUploadedContent(null);
+    openSubScreen("theme_detail");
+  }
+
   function handleSelectWallpaper(wallpaper: MobileWallpaper | DiscoveryItem) {
     const normalized = normalizeWallpaperForDetail(wallpaper);
+    if (
+      normalized.categorySlug === "themes" ||
+      normalized.category.toLowerCase() === "themes"
+    ) {
+      handleSelectTheme(normalized);
+      return;
+    }
     setSelectedWallpaperId(normalized.id);
     setSelectedWallpaperItem(normalized);
     setActiveWallpaperDetail(toDetailRecordFallback(normalized));
@@ -564,7 +638,10 @@ export default function MobileApp() {
     };
   }, [session?.user?.id]);
 
-  function handleToggleSave(wallpaperId: string) {
+  function handleToggleSave(
+    wallpaperId: string,
+    targetKind: "wallpaper" | "content" = "wallpaper",
+  ) {
     if (!session) {
       promptSignIn("login", "favorites");
       return;
@@ -586,7 +663,12 @@ export default function MobileApp() {
     }
 
     if (session?.user?.id) {
-      void toggleFavoriteWallpaper(session.user.id, wallpaperId, nextSaved);
+      void toggleFavoriteWallpaper(
+        session.user.id,
+        wallpaperId,
+        nextSaved,
+        targetKind,
+      );
     }
   }
 
@@ -720,9 +802,26 @@ export default function MobileApp() {
       openSubScreen("wallpapers");
       return;
     }
+    if (category === "themes" && !query.trim()) {
+      setThemePlatformFilter("All");
+      openSubScreen("themes");
+      return;
+    }
     setExploreCategory(category);
     setExploreQuery(query);
     selectTab("explore");
+  }
+
+  function handleOpenThemesListing(platform = "All") {
+    setThemePlatformFilter(platform);
+    openSubScreen("themes");
+  }
+
+  function handleApplyLiveTheme(themeId: string, parsedTheme: VignitiThemeV1) {
+    if (!mainRef.current) return;
+    applyTheme(parsedTheme, themeId, mainRef.current);
+    setActiveCustomThemeId(themeId);
+    setParsedThemes((prev) => ({ ...prev, [themeId]: parsedTheme }));
   }
 
   function handleOpenWallpapersListing(styleName = "All") {
@@ -820,6 +919,8 @@ export default function MobileApp() {
     setSelectedWallpaperId(null);
     setSelectedWallpaperItem(null);
     setActiveWallpaperDetail(null);
+    setSelectedThemeId(null);
+    setSelectedThemeRecord(null);
     setUploadFlowOpen(false);
     setLastUploadedContent(null);
     setLibrary([]);
@@ -1066,6 +1167,12 @@ export default function MobileApp() {
           <button type="button" onClick={() => handleOpenWallpapersListing("All")}>
             Wallpapers
           </button>
+          <button type="button" onClick={() => handleOpenThemesListing("All")}>
+            Themes
+          </button>
+          <button type="button" onClick={() => openSubScreen("theme_categories")}>
+            Theme Categories
+          </button>
           <button type="button" onClick={() => openSubScreen("wallpaper_categories")}>
             Wallpaper Styles
           </button>
@@ -1147,7 +1254,13 @@ export default function MobileApp() {
         activeTab !== "wallpaper_detail" &&
         activeTab !== "wallpaper_fullscreen" &&
         activeTab !== "wallpaper_download" &&
-        activeTab !== "wallpaper_apply" && (
+        activeTab !== "wallpaper_apply" &&
+        activeTab !== "themes" &&
+        activeTab !== "theme_categories" &&
+        activeTab !== "theme_detail" &&
+        activeTab !== "theme_preview" &&
+        activeTab !== "theme_download" &&
+        activeTab !== "theme_apply" && (
           <form
             className="mobile-search-bar"
             role="search"
@@ -1177,7 +1290,11 @@ export default function MobileApp() {
         activeTab !== "wallpaper_detail" &&
         activeTab !== "wallpaper_fullscreen" &&
         activeTab !== "wallpaper_download" &&
-        activeTab !== "wallpaper_apply" && (
+        activeTab !== "wallpaper_apply" &&
+        activeTab !== "theme_detail" &&
+        activeTab !== "theme_preview" &&
+        activeTab !== "theme_download" &&
+        activeTab !== "theme_apply" && (
           <button
             type="button"
             className="mobile-upload-content-cta"
@@ -1492,6 +1609,120 @@ export default function MobileApp() {
             setActiveWallpaperDetail(detail);
             setDownloadScreenTab("current");
             openSubScreen("wallpaper_download");
+          }}
+        />
+      ) : activeTab === "themes" ? (
+        <ThemesListingScreen
+          initialPlatform={themePlatformFilter}
+          activeCustomThemeId={activeCustomThemeId}
+          savedIds={savedIds}
+          onBack={goBackScreen}
+          onOpenCategories={() => openSubScreen("theme_categories")}
+          onOpenSearch={handleOpenUniversalSearch}
+          onOpenDownloadHistory={() => {
+            setThemeDownloadTab("history");
+            setSelectedThemeRecord(null);
+            openSubScreen("theme_download");
+          }}
+          onToggleSave={(themeItem) => handleToggleSave(themeItem.id, "content")}
+          onSelectTheme={handleSelectTheme}
+        />
+      ) : activeTab === "theme_categories" ? (
+        <ThemeCategoriesScreen
+          activeCustomThemeId={activeCustomThemeId}
+          savedIds={savedIds}
+          onBack={goBackScreen}
+          onSelectPlatformForListing={(platform) =>
+            handleOpenThemesListing(platform)
+          }
+          onSelectTheme={handleSelectTheme}
+          onToggleSave={(themeItem) => handleToggleSave(themeItem.id, "content")}
+        />
+      ) : activeTab === "theme_detail" && selectedThemeId ? (
+        <ThemeDetailScreen
+          themeId={selectedThemeId}
+          initialTheme={selectedThemeRecord}
+          currentUserId={session?.user?.id ?? null}
+          activeCustomThemeId={activeCustomThemeId}
+          savedIds={savedIds}
+          onBack={goBackScreen}
+          onOpenPreviewGallery={(detail) => {
+            setSelectedThemeRecord(detail);
+            openSubScreen("theme_preview");
+          }}
+          onOpenDownload={(detail) => {
+            setSelectedThemeRecord(detail);
+            setThemeDownloadTab("current");
+            openSubScreen("theme_download");
+          }}
+          onOpenApplyInstructions={(detail) => {
+            setSelectedThemeRecord(detail);
+            openSubScreen("theme_apply");
+          }}
+          onApplyLiveTheme={handleApplyLiveTheme}
+          onRemoveLiveTheme={handleRemoveTheme}
+          onToggleSave={(themeItem) => handleToggleSave(themeItem.id, "content")}
+          onSelectRelated={(themeItem) => handleSelectTheme(themeItem)}
+          onRequireSignIn={() => promptSignIn("login")}
+        />
+      ) : activeTab === "theme_preview" && selectedThemeRecord ? (
+        <ThemePreviewScreen
+          theme={selectedThemeRecord}
+          isAppliedLive={activeCustomThemeId === selectedThemeRecord.id}
+          onBack={goBackScreen}
+          onApplyLiveTheme={handleApplyLiveTheme}
+          onRemoveLiveTheme={handleRemoveTheme}
+          onOpenDownload={(detail) => {
+            setSelectedThemeRecord(detail);
+            setThemeDownloadTab("current");
+            openSubScreen("theme_download");
+          }}
+          onOpenApplyInstructions={(detail) => {
+            setSelectedThemeRecord(detail);
+            openSubScreen("theme_apply");
+          }}
+        />
+      ) : activeTab === "theme_download" ? (
+        <ThemeDownloadScreen
+          theme={selectedThemeRecord}
+          initialTab={themeDownloadTab}
+          currentUserId={session?.user?.id ?? null}
+          onBack={goBackScreen}
+          onOpenApply={(detail) => {
+            setSelectedThemeRecord(detail);
+            openSubScreen("theme_apply");
+          }}
+          onSelectHistoryTheme={(entry) =>
+            handleSelectTheme({
+              id: entry.themeId,
+              title: entry.title,
+              category: "Themes",
+              categorySlug: "themes",
+              style: entry.platformStyle,
+              imageUrl: entry.imageUrl,
+              creatorHandle: "@vignifycreator",
+              downloadsCount: 0,
+              viewsCount: 0,
+              likesCount: 0,
+              isFree: entry.isFree,
+              priceInr: entry.priceInr,
+              createdAt: entry.downloadedAt,
+              isLive: false,
+            })
+          }
+        />
+      ) : activeTab === "theme_apply" && selectedThemeRecord ? (
+        <ApplyThemeScreen
+          theme={selectedThemeRecord}
+          currentUserId={session?.user?.id ?? null}
+          isAppliedLive={activeCustomThemeId === selectedThemeRecord.id}
+          onBack={goBackScreen}
+          onApplyLiveTheme={handleApplyLiveTheme}
+          onRemoveLiveTheme={handleRemoveTheme}
+          onOpenDownload={(detail) => {
+            setSelectedThemeRecord(detail);
+            setThemeDownloadTab("current");
+            openSubScreen("theme_download");
           }}
         />
       ) : activeTab === "categories" ? (
