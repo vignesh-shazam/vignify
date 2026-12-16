@@ -36,6 +36,12 @@ export type MobileTab =
   | "icon_preview"
   | "icon_download"
   | "icon_apply"
+  | "ringtones"
+  | "ringtone_categories"
+  | "ringtone_detail"
+  | "ringtone_player"
+  | "ringtone_download"
+  | "ringtone_set"
   | "demo";
 
 type MobileBottomNavProps = {
@@ -75,6 +81,12 @@ const EXPLORE_SUB_TABS: readonly MobileTab[] = [
   "icon_preview",
   "icon_download",
   "icon_apply",
+  "ringtones",
+  "ringtone_categories",
+  "ringtone_detail",
+  "ringtone_player",
+  "ringtone_download",
+  "ringtone_set",
 ];
 
 export default function MobileBottomNav({
