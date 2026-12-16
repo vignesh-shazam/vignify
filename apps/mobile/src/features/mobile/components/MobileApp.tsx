@@ -163,6 +163,38 @@ import { CreatorEarningsScreen } from "@/features/mobile/modules/creator-dashboa
 import { CreatorPayoutAccountScreen } from "@/features/mobile/modules/creator-dashboard/CreatorPayoutAccountScreen";
 import { WithdrawalRequestScreen } from "@/features/mobile/modules/creator-dashboard/WithdrawalRequestScreen";
 import { CreatorTransactionHistoryScreen } from "@/features/mobile/modules/creator-dashboard/CreatorTransactionHistoryScreen";
+import {
+  getAiTypeDescriptor,
+  type AiCreationTypeId,
+  type AiDraftRequest,
+  type AiGeneratedVariant,
+  type AiGenerationJob,
+} from "@/features/mobile/core/domain/aiStudioModels";
+import {
+  clearAiStudioStorage,
+  getSavedAiJobs,
+} from "@/features/mobile/core/services/aiStudioStorage";
+import { AiStudioDashboardScreen } from "@/features/mobile/modules/ai-studio/AiStudioDashboardScreen";
+import { SelectAiCreationTypeScreen } from "@/features/mobile/modules/ai-studio/SelectAiCreationTypeScreen";
+import { AiWallpaperGeneratorScreen } from "@/features/mobile/modules/ai-studio/AiWallpaperGeneratorScreen";
+import { AiThemeGeneratorScreen } from "@/features/mobile/modules/ai-studio/AiThemeGeneratorScreen";
+import { AiIconPackGeneratorScreen } from "@/features/mobile/modules/ai-studio/AiIconPackGeneratorScreen";
+import { AiWidgetGeneratorScreen } from "@/features/mobile/modules/ai-studio/AiWidgetGeneratorScreen";
+import { AiControlsGeneratorScreen } from "@/features/mobile/modules/ai-studio/AiControlsGeneratorScreen";
+import { AiRingtoneGeneratorScreen } from "@/features/mobile/modules/ai-studio/AiRingtoneGeneratorScreen";
+import { AiLiveWallpaperGeneratorScreen } from "@/features/mobile/modules/ai-studio/AiLiveWallpaperGeneratorScreen";
+import { AiPromptBuilderScreen } from "@/features/mobile/modules/ai-studio/AiPromptBuilderScreen";
+import { AiAdvancedSettingsScreen } from "@/features/mobile/modules/ai-studio/AiAdvancedSettingsScreen";
+import { AiGenerationCostPreviewScreen } from "@/features/mobile/modules/ai-studio/AiGenerationCostPreviewScreen";
+import { AiGenerationProgressScreen } from "@/features/mobile/modules/ai-studio/AiGenerationProgressScreen";
+import { AiGenerationResultsScreen } from "@/features/mobile/modules/ai-studio/AiGenerationResultsScreen";
+import { AiPreviewScreen } from "@/features/mobile/modules/ai-studio/AiPreviewScreen";
+import { AiRegenerateScreen } from "@/features/mobile/modules/ai-studio/AiRegenerateScreen";
+import { AiEditStudioScreen } from "@/features/mobile/modules/ai-studio/AiEditStudioScreen";
+import { AiSaveToCollectionsScreen } from "@/features/mobile/modules/ai-studio/AiSaveToCollectionsScreen";
+import { AiPublishToMarketplaceScreen } from "@/features/mobile/modules/ai-studio/AiPublishToMarketplaceScreen";
+import { AiGenerationHistoryScreen } from "@/features/mobile/modules/ai-studio/AiGenerationHistoryScreen";
+import { AiCreditsUsageScreen } from "@/features/mobile/modules/ai-studio/AiCreditsUsageScreen";
 import VignifyLogo from "@/features/mobile/components/VignifyLogo";
 import {
   clearOnboardingVersion,
@@ -338,6 +370,11 @@ export default function MobileApp() {
     useState<CreatorProfileRecord | null>(null);
   const [selectedDashboardSubmission, setSelectedDashboardSubmission] =
     useState<CreatorSubmissionRecord | null>(null);
+  const [aiDraftRequest, setAiDraftRequest] =
+    useState<AiDraftRequest | null>(null);
+  const [activeAiJob, setActiveAiJob] = useState<AiGenerationJob | null>(null);
+  const [activeAiVariant, setActiveAiVariant] =
+    useState<AiGeneratedVariant | null>(null);
   const [selectedCreatorHandle, setSelectedCreatorHandle] =
     useState<string>("@wildlooks");
   const [selectedCreatorUploads, setSelectedCreatorUploads] = useState<
@@ -982,6 +1019,19 @@ export default function MobileApp() {
     });
   }
 
+  function openAiGeneratorForType(typeId: AiCreationTypeId) {
+    const tabMap: Record<AiCreationTypeId, MobileTab> = {
+      wallpaper: "ai_wallpaper_gen",
+      theme: "ai_theme_gen",
+      icon_pack: "ai_icon_gen",
+      widget: "ai_widget_gen",
+      controls: "ai_controls_gen",
+      ringtone: "ai_ringtone_gen",
+      live_wallpaper: "ai_live_wallpaper_gen",
+    };
+    openSubScreen(tabMap[typeId]);
+  }
+
   // Load live published wallpapers from Supabase whenever the user enters the app (authenticated or guest)
   useEffect(() => {
     if (entryStage !== "app") return;
@@ -1384,8 +1434,12 @@ export default function MobileApp() {
     setSelectedCreatorHandle("@wildlooks");
     setSelectedCreatorUploads([]);
     setSelectedDashboardSubmission(null);
+    setAiDraftRequest(null);
+    setActiveAiJob(null);
+    setActiveAiVariant(null);
     clearCreatorLocalData();
     clearCreatorDashboardStorage();
+    clearAiStudioStorage();
     setUploadFlowOpen(false);
     setLastUploadedContent(null);
     setLibrary([]);
@@ -1769,6 +1823,18 @@ export default function MobileApp() {
           >
             Creator Earnings
           </button>
+          <button type="button" onClick={() => openSubScreen("ai_studio")}>
+            AI Creation Studio
+          </button>
+          <button type="button" onClick={() => openSubScreen("ai_history")}>
+            AI Generation History
+          </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("ai_credits_usage")}
+          >
+            AI Credits & Usage
+          </button>
           <button type="button" onClick={() => openSubScreen("icons_of_the_day")}>
             Icons of the Day
           </button>
@@ -1916,7 +1982,8 @@ export default function MobileApp() {
         activeTab !== "creator_earnings" &&
         activeTab !== "creator_payout_account" &&
         activeTab !== "creator_withdrawal" &&
-        activeTab !== "creator_transactions" && (
+        activeTab !== "creator_transactions" &&
+        !activeTab.startsWith("ai_") && (
           <form
             className="mobile-search-bar"
             role="search"
@@ -1992,7 +2059,8 @@ export default function MobileApp() {
         activeTab !== "creator_earnings" &&
         activeTab !== "creator_payout_account" &&
         activeTab !== "creator_withdrawal" &&
-        activeTab !== "creator_transactions" && (
+        activeTab !== "creator_transactions" &&
+        !activeTab.startsWith("ai_") && (
           <button
             type="button"
             className="mobile-upload-content-cta"
@@ -3189,6 +3257,345 @@ export default function MobileApp() {
           localUploads={library}
           onBack={goBackScreen}
         />
+      ) : activeTab === "ai_studio" ? (
+        <AiStudioDashboardScreen
+          onBack={goBackScreen}
+          onSelectCreationTypeHub={() => openSubScreen("ai_select_type")}
+          onSelectTypeGenerator={(typeId) => {
+            openAiGeneratorForType(typeId);
+          }}
+          onOpenPromptBuilder={() => openSubScreen("ai_prompt_builder")}
+          onOpenAdvancedSettings={() => openSubScreen("ai_advanced_settings")}
+          onOpenHistory={() => openSubScreen("ai_history")}
+          onOpenCreditsUsage={() => openSubScreen("ai_credits_usage")}
+          onOpenJob={(job) => {
+            setActiveAiJob(job);
+            setActiveAiVariant(job.variants[0] ?? null);
+            openSubScreen(job.status === "completed" ? "ai_results" : "ai_progress");
+          }}
+        />
+      ) : activeTab === "ai_select_type" ? (
+        <SelectAiCreationTypeScreen
+          onBack={goBackScreen}
+          onSelectType={(typeId) => {
+            openAiGeneratorForType(typeId);
+          }}
+          onOpenPromptBuilder={() => openSubScreen("ai_prompt_builder")}
+        />
+      ) : activeTab === "ai_wallpaper_gen" ? (
+        <AiWallpaperGeneratorScreen
+          externalPromptDraft={aiDraftRequest}
+          onBack={goBackScreen}
+          onOpenPromptBuilder={(draft) => {
+            setAiDraftRequest(draft);
+            openSubScreen("ai_prompt_builder");
+          }}
+          onOpenAdvancedSettings={() => openSubScreen("ai_advanced_settings")}
+          onReviewCostAndGenerate={(draft) => {
+            setAiDraftRequest(draft);
+            openSubScreen("ai_cost_preview");
+          }}
+        />
+      ) : activeTab === "ai_theme_gen" ? (
+        <AiThemeGeneratorScreen
+          externalPromptDraft={aiDraftRequest}
+          onBack={goBackScreen}
+          onOpenPromptBuilder={(draft) => {
+            setAiDraftRequest(draft);
+            openSubScreen("ai_prompt_builder");
+          }}
+          onOpenAdvancedSettings={() => openSubScreen("ai_advanced_settings")}
+          onReviewCostAndGenerate={(draft) => {
+            setAiDraftRequest(draft);
+            openSubScreen("ai_cost_preview");
+          }}
+        />
+      ) : activeTab === "ai_icon_gen" ? (
+        <AiIconPackGeneratorScreen
+          externalPromptDraft={aiDraftRequest}
+          onBack={goBackScreen}
+          onOpenPromptBuilder={(draft) => {
+            setAiDraftRequest(draft);
+            openSubScreen("ai_prompt_builder");
+          }}
+          onOpenAdvancedSettings={() => openSubScreen("ai_advanced_settings")}
+          onReviewCostAndGenerate={(draft) => {
+            setAiDraftRequest(draft);
+            openSubScreen("ai_cost_preview");
+          }}
+        />
+      ) : activeTab === "ai_widget_gen" ? (
+        <AiWidgetGeneratorScreen
+          externalPromptDraft={aiDraftRequest}
+          onBack={goBackScreen}
+          onOpenPromptBuilder={(draft) => {
+            setAiDraftRequest(draft);
+            openSubScreen("ai_prompt_builder");
+          }}
+          onOpenAdvancedSettings={() => openSubScreen("ai_advanced_settings")}
+          onReviewCostAndGenerate={(draft) => {
+            setAiDraftRequest(draft);
+            openSubScreen("ai_cost_preview");
+          }}
+        />
+      ) : activeTab === "ai_controls_gen" ? (
+        <AiControlsGeneratorScreen
+          externalPromptDraft={aiDraftRequest}
+          onBack={goBackScreen}
+          onOpenPromptBuilder={(draft) => {
+            setAiDraftRequest(draft);
+            openSubScreen("ai_prompt_builder");
+          }}
+          onOpenAdvancedSettings={() => openSubScreen("ai_advanced_settings")}
+          onReviewCostAndGenerate={(draft) => {
+            setAiDraftRequest(draft);
+            openSubScreen("ai_cost_preview");
+          }}
+        />
+      ) : activeTab === "ai_ringtone_gen" ? (
+        <AiRingtoneGeneratorScreen
+          externalPromptDraft={aiDraftRequest}
+          onBack={goBackScreen}
+          onOpenPromptBuilder={(draft) => {
+            setAiDraftRequest(draft);
+            openSubScreen("ai_prompt_builder");
+          }}
+          onOpenAdvancedSettings={() => openSubScreen("ai_advanced_settings")}
+          onReviewCostAndGenerate={(draft) => {
+            setAiDraftRequest(draft);
+            openSubScreen("ai_cost_preview");
+          }}
+        />
+      ) : activeTab === "ai_live_wallpaper_gen" ? (
+        <AiLiveWallpaperGeneratorScreen
+          externalPromptDraft={aiDraftRequest}
+          onBack={goBackScreen}
+          onOpenPromptBuilder={(draft) => {
+            setAiDraftRequest(draft);
+            openSubScreen("ai_prompt_builder");
+          }}
+          onOpenAdvancedSettings={() => openSubScreen("ai_advanced_settings")}
+          onReviewCostAndGenerate={(draft) => {
+            setAiDraftRequest(draft);
+            openSubScreen("ai_cost_preview");
+          }}
+        />
+      ) : activeTab === "ai_prompt_builder" ? (
+        <AiPromptBuilderScreen
+          initialDraft={aiDraftRequest}
+          onBack={goBackScreen}
+          onApplyPromptDraft={(draft) => {
+            setAiDraftRequest(draft);
+            openAiGeneratorForType(draft.creationType);
+          }}
+        />
+      ) : activeTab === "ai_advanced_settings" ? (
+        <AiAdvancedSettingsScreen onBack={goBackScreen} />
+      ) : activeTab === "ai_cost_preview" ? (
+        <AiGenerationCostPreviewScreen
+          draft={
+            aiDraftRequest ?? {
+              creationType: "wallpaper",
+              prompt: "Neon cyber horizon 4K AMOLED artwork",
+              negativePrompt: "",
+              aspectRatio: getAiTypeDescriptor("wallpaper").defaultAspectRatio,
+              stylePreset: getAiTypeDescriptor("wallpaper").defaultStyle,
+              typeSpecificOption: getAiTypeDescriptor("wallpaper").defaultOption,
+              variationCount: 4,
+            }
+          }
+          isAuthenticated={Boolean(session)}
+          onBack={goBackScreen}
+          onRequireAuth={handleRequireCreatorAuth}
+          onOpenCreditsUsage={() => openSubScreen("ai_credits_usage")}
+          onOpenSettings={() => openSubScreen("ai_advanced_settings")}
+          onJobQueued={(job) => {
+            setActiveAiJob(job);
+            setActiveAiVariant(job.variants[0] ?? null);
+            openSubScreen("ai_progress");
+          }}
+        />
+      ) : activeTab === "ai_progress" ? (
+        <AiGenerationProgressScreen
+          jobId={activeAiJob?.id ?? getSavedAiJobs()[0]?.id ?? ""}
+          initialJob={activeAiJob}
+          onBack={goBackScreen}
+          onJobUpdated={(job) => {
+            setActiveAiJob(job);
+            if (job.variants[0]) setActiveAiVariant(job.variants[0]);
+          }}
+          onOpenResults={(job) => {
+            setActiveAiJob(job);
+            setActiveAiVariant(job.variants[0] ?? null);
+            openSubScreen("ai_results");
+          }}
+        />
+      ) : activeTab === "ai_results" && (activeAiJob ?? getSavedAiJobs()[0]) ? (
+        <AiGenerationResultsScreen
+          job={(activeAiJob ?? getSavedAiJobs()[0])!}
+          onBack={goBackScreen}
+          onOpenPreview={(job, variant) => {
+            setActiveAiJob(job);
+            setActiveAiVariant(variant);
+            openSubScreen("ai_preview");
+          }}
+          onOpenRefine={(job) => {
+            setActiveAiJob(job);
+            openSubScreen("ai_regenerate");
+          }}
+          onOpenEditStudio={(job, variant) => {
+            setActiveAiJob(job);
+            setActiveAiVariant(variant);
+            openSubScreen("ai_edit_studio");
+          }}
+          onOpenSaveCollections={(job, variant) => {
+            setActiveAiJob(job);
+            setActiveAiVariant(variant);
+            openSubScreen("ai_save_collections");
+          }}
+          onOpenPublishMarketplace={(job, variant) => {
+            setActiveAiJob(job);
+            setActiveAiVariant(variant);
+            openSubScreen("ai_publish_marketplace");
+          }}
+        />
+      ) : activeTab === "ai_preview" && (activeAiJob ?? getSavedAiJobs()[0]) ? (
+        <AiPreviewScreen
+          job={(activeAiJob ?? getSavedAiJobs()[0])!}
+          variant={
+            activeAiVariant ??
+            (activeAiJob ?? getSavedAiJobs()[0])!.variants[0]
+          }
+          onBack={goBackScreen}
+          onOpenEditStudio={(job, variant) => {
+            setActiveAiJob(job);
+            setActiveAiVariant(variant);
+            openSubScreen("ai_edit_studio");
+          }}
+          onOpenRefine={(job) => {
+            setActiveAiJob(job);
+            openSubScreen("ai_regenerate");
+          }}
+          onOpenSaveCollections={(job, variant) => {
+            setActiveAiJob(job);
+            setActiveAiVariant(variant);
+            openSubScreen("ai_save_collections");
+          }}
+          onOpenPublishMarketplace={(job, variant) => {
+            setActiveAiJob(job);
+            setActiveAiVariant(variant);
+            openSubScreen("ai_publish_marketplace");
+          }}
+        />
+      ) : activeTab === "ai_regenerate" && (activeAiJob ?? getSavedAiJobs()[0]) ? (
+        <AiRegenerateScreen
+          parentJob={(activeAiJob ?? getSavedAiJobs()[0])!}
+          onBack={goBackScreen}
+          onReviewRefinedCost={(draft) => {
+            setAiDraftRequest(draft);
+            openSubScreen("ai_cost_preview");
+          }}
+        />
+      ) : activeTab === "ai_edit_studio" && (activeAiJob ?? getSavedAiJobs()[0]) ? (
+        <AiEditStudioScreen
+          job={(activeAiJob ?? getSavedAiJobs()[0])!}
+          variant={
+            activeAiVariant ??
+            (activeAiJob ?? getSavedAiJobs()[0])!.variants[0]
+          }
+          onBack={goBackScreen}
+          onJobUpdated={(job) => {
+            setActiveAiJob(job);
+            const selected =
+              job.variants.find((v) => v.id === job.selectedVariantId) ??
+              job.variants[0];
+            if (selected) setActiveAiVariant(selected);
+          }}
+          onOpenSaveCollections={(job, variant) => {
+            setActiveAiJob(job);
+            setActiveAiVariant(variant);
+            openSubScreen("ai_save_collections");
+          }}
+          onOpenPublishMarketplace={(job, variant) => {
+            setActiveAiJob(job);
+            setActiveAiVariant(variant);
+            openSubScreen("ai_publish_marketplace");
+          }}
+        />
+      ) : activeTab === "ai_save_collections" && (activeAiJob ?? getSavedAiJobs()[0]) ? (
+        <AiSaveToCollectionsScreen
+          job={(activeAiJob ?? getSavedAiJobs()[0])!}
+          variant={
+            activeAiVariant ??
+            (activeAiJob ?? getSavedAiJobs()[0])!.variants[0]
+          }
+          userId={session?.user?.id ?? null}
+          onBack={goBackScreen}
+          onSaveToLibrary={(content) => {
+            setLibrary((prev) => {
+              const updated = [content, ...prev.filter((i) => i.id !== content.id)];
+              try {
+                window.localStorage.setItem(
+                  "vigniti-library",
+                  JSON.stringify(updated),
+                );
+              } catch {
+                /* ignore */
+              }
+              return updated;
+            });
+          }}
+          onOpenSavedCollections={() => openSubScreen("saved_collections")}
+        />
+      ) : activeTab === "ai_publish_marketplace" && (activeAiJob ?? getSavedAiJobs()[0]) ? (
+        <AiPublishToMarketplaceScreen
+          job={(activeAiJob ?? getSavedAiJobs()[0])!}
+          variant={
+            activeAiVariant ??
+            (activeAiJob ?? getSavedAiJobs()[0])!.variants[0]
+          }
+          userId={session?.user?.id ?? null}
+          isAuthenticated={Boolean(session)}
+          onBack={goBackScreen}
+          onRequireAuth={handleRequireCreatorAuth}
+          onPublishedToDashboard={() => openSubScreen("creator_content_manager")}
+        />
+      ) : activeTab === "ai_history" ? (
+        <AiGenerationHistoryScreen
+          onBack={goBackScreen}
+          onStartNewCreation={() => openSubScreen("ai_select_type")}
+          onOpenJob={(job) => {
+            setActiveAiJob(job);
+            setActiveAiVariant(job.variants[0] ?? null);
+            openSubScreen(job.status === "completed" ? "ai_results" : "ai_progress");
+          }}
+          onReusePrompt={(draft) => {
+            setAiDraftRequest(draft);
+            openAiGeneratorForType(draft.creationType);
+          }}
+        />
+      ) : activeTab === "ai_credits_usage" ? (
+        <AiCreditsUsageScreen
+          onBack={goBackScreen}
+          onOpenSettings={() => openSubScreen("ai_advanced_settings")}
+        />
+      ) : activeTab.startsWith("ai_") ? (
+        <AiStudioDashboardScreen
+          onBack={goBackScreen}
+          onSelectCreationTypeHub={() => openSubScreen("ai_select_type")}
+          onSelectTypeGenerator={openAiGeneratorForType}
+          onOpenPromptBuilder={() => openSubScreen("ai_prompt_builder")}
+          onOpenAdvancedSettings={() => openSubScreen("ai_advanced_settings")}
+          onOpenHistory={() => openSubScreen("ai_history")}
+          onOpenCreditsUsage={() => openSubScreen("ai_credits_usage")}
+          onOpenJob={(job) => {
+            setActiveAiJob(job);
+            setActiveAiVariant(job.variants[0] ?? null);
+            openSubScreen(
+              job.status === "completed" ? "ai_results" : "ai_progress",
+            );
+          }}
+        />
       ) : activeTab === "categories" ? (
         <CategoriesScreen
           onBack={goBackScreen}
@@ -3267,6 +3674,14 @@ export default function MobileApp() {
             <button
               type="button"
               className="mobile-detail-btn mobile-detail-btn-primary"
+              onClick={() => openSubScreen("ai_studio")}
+            >
+              <Sparkles size={17} />
+              <span>AI Creation Studio</span>
+            </button>
+            <button
+              type="button"
+              className="mobile-detail-btn mobile-detail-btn-secondary"
               onClick={() => openSubScreen("creator_dashboard")}
             >
               <Sparkles size={17} />

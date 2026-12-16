@@ -84,6 +84,27 @@ export type MobileTab =
   | "creator_payout_account"
   | "creator_withdrawal"
   | "creator_transactions"
+  | "ai_studio"
+  | "ai_select_type"
+  | "ai_wallpaper_gen"
+  | "ai_theme_gen"
+  | "ai_icon_gen"
+  | "ai_widget_gen"
+  | "ai_controls_gen"
+  | "ai_ringtone_gen"
+  | "ai_live_wallpaper_gen"
+  | "ai_prompt_builder"
+  | "ai_advanced_settings"
+  | "ai_cost_preview"
+  | "ai_progress"
+  | "ai_results"
+  | "ai_preview"
+  | "ai_regenerate"
+  | "ai_edit_studio"
+  | "ai_save_collections"
+  | "ai_publish_marketplace"
+  | "ai_history"
+  | "ai_credits_usage"
   | "demo";
 
 type MobileBottomNavProps = {
@@ -179,6 +200,27 @@ const PROFILE_SUB_TABS: readonly MobileTab[] = [
   "creator_payout_account",
   "creator_withdrawal",
   "creator_transactions",
+  "ai_studio",
+  "ai_select_type",
+  "ai_wallpaper_gen",
+  "ai_theme_gen",
+  "ai_icon_gen",
+  "ai_widget_gen",
+  "ai_controls_gen",
+  "ai_ringtone_gen",
+  "ai_live_wallpaper_gen",
+  "ai_prompt_builder",
+  "ai_advanced_settings",
+  "ai_cost_preview",
+  "ai_progress",
+  "ai_results",
+  "ai_preview",
+  "ai_regenerate",
+  "ai_edit_studio",
+  "ai_save_collections",
+  "ai_publish_marketplace",
+  "ai_history",
+  "ai_credits_usage",
 ];
 
 export default function MobileBottomNav({
