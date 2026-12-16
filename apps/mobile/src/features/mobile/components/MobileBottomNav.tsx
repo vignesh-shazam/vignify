@@ -54,6 +54,12 @@ export type MobileTab =
   | "live_wallpaper_preview"
   | "live_wallpaper_download"
   | "live_wallpaper_apply"
+  | "controls"
+  | "control_categories"
+  | "control_detail"
+  | "control_preview"
+  | "control_customize"
+  | "control_apply"
   | "demo";
 
 type MobileBottomNavProps = {
@@ -111,6 +117,12 @@ const EXPLORE_SUB_TABS: readonly MobileTab[] = [
   "live_wallpaper_preview",
   "live_wallpaper_download",
   "live_wallpaper_apply",
+  "controls",
+  "control_categories",
+  "control_detail",
+  "control_preview",
+  "control_customize",
+  "control_apply",
 ];
 
 export default function MobileBottomNav({

@@ -14,6 +14,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -256,6 +257,43 @@ public class VignifyWallpaperPlugin extends Plugin {
             result.put(
                 "message",
                 "This device's OEM ROM hides the standard live wallpaper picker. Follow the Xiaomi/Samsung gallery steps below or apply the keyframe directly."
+            );
+            call.resolve(result);
+        }
+    }
+
+    @PluginMethod
+    public void openSystemControlPanel(PluginCall call) {
+        String panel = call.getString("panel", "volume");
+        try {
+            Context context = getContext();
+            String action;
+            if ("internet".equals(panel)) {
+                action = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                    ? Settings.Panel.ACTION_INTERNET_CONNECTIVITY
+                    : Settings.ACTION_WIFI_SETTINGS;
+            } else if ("display".equals(panel)) {
+                action = Settings.ACTION_DISPLAY_SETTINGS;
+            } else {
+                action = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                    ? Settings.Panel.ACTION_VOLUME
+                    : Settings.ACTION_SOUND_SETTINGS;
+            }
+
+            Intent intent = new Intent(action);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+
+            JSObject result = new JSObject();
+            result.put("opened", true);
+            result.put("message", "Opened Android system " + panel + " controls panel.");
+            call.resolve(result);
+        } catch (Exception ex) {
+            JSObject result = new JSObject();
+            result.put("opened", false);
+            result.put(
+                "message",
+                "Unable to launch this system panel directly on your OEM build. Open Settings manually."
             );
             call.resolve(result);
         }

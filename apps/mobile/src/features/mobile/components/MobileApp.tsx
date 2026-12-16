@@ -117,6 +117,19 @@ import { LiveWallpaperDetailScreen } from "@/features/mobile/modules/live-wallpa
 import { LiveWallpaperPreviewScreen } from "@/features/mobile/modules/live-wallpapers/LiveWallpaperPreviewScreen";
 import { LiveWallpaperDownloadScreen } from "@/features/mobile/modules/live-wallpapers/LiveWallpaperDownloadScreen";
 import { ApplyLiveWallpaperScreen } from "@/features/mobile/modules/live-wallpapers/ApplyLiveWallpaperScreen";
+import {
+  createDefaultControlConfig,
+  type ControlPackConfig,
+  type ControlPackDetailRecord,
+} from "@/features/mobile/core/domain/controlsModels";
+import { discoveryItemToControlRecord } from "@/features/mobile/core/services/mobileControlsService";
+import { getSavedControlConfigById } from "@/features/mobile/core/services/controlsStorage";
+import { ControlsListingScreen } from "@/features/mobile/modules/controls/ControlsListingScreen";
+import { ControlCategoriesScreen } from "@/features/mobile/modules/controls/ControlCategoriesScreen";
+import { ControlPackDetailScreen } from "@/features/mobile/modules/controls/ControlPackDetailScreen";
+import { ControlCenterPreviewScreen } from "@/features/mobile/modules/controls/ControlCenterPreviewScreen";
+import { ControlCustomizationScreen } from "@/features/mobile/modules/controls/ControlCustomizationScreen";
+import { ApplyControlsScreen } from "@/features/mobile/modules/controls/ApplyControlsScreen";
 import VignifyLogo from "@/features/mobile/components/VignifyLogo";
 import {
   clearOnboardingVersion,
@@ -279,6 +292,15 @@ export default function MobileApp() {
   const [liveWallpaperDownloadTab, setLiveWallpaperDownloadTab] = useState<
     "current" | "history"
   >("current");
+  const [selectedControlPackId, setSelectedControlPackId] = useState<
+    string | null
+  >(null);
+  const [selectedControlPackRecord, setSelectedControlPackRecord] =
+    useState<ControlPackDetailRecord | null>(null);
+  const [selectedControlPackConfig, setSelectedControlPackConfig] =
+    useState<ControlPackConfig | null>(null);
+  const [controlCategoryFilter, setControlCategoryFilter] =
+    useState<string>("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [liveWallpapers, setLiveWallpapers] = useState<LiveWallpaper[]>([]);
   const [savedIds, setSavedIds] = useState<string[]>(() => {
@@ -767,6 +789,20 @@ export default function MobileApp() {
     openSubScreen("live_wallpaper_detail");
   }
 
+  function handleSelectControlPack(
+    controlItem: ControlPackDetailRecord | DiscoveryItem,
+  ) {
+    const record = discoveryItemToControlRecord(controlItem);
+    const savedCfg =
+      getSavedControlConfigById(record.id) ?? createDefaultControlConfig(record);
+    setSelectedControlPackId(record.id);
+    setSelectedControlPackRecord(record);
+    setSelectedControlPackConfig(savedCfg);
+    setUploadFlowOpen(false);
+    setLastUploadedContent(null);
+    openSubScreen("control_detail");
+  }
+
   function handleSelectWallpaper(wallpaper: MobileWallpaper | DiscoveryItem) {
     const normalized = normalizeWallpaperForDetail(wallpaper);
     if (
@@ -802,6 +838,13 @@ export default function MobileApp() {
       normalized.category.toLowerCase() === "live wallpapers"
     ) {
       handleSelectLiveWallpaper(normalized);
+      return;
+    }
+    if (
+      normalized.categorySlug === "controls" ||
+      normalized.category.toLowerCase() === "controls"
+    ) {
+      handleSelectControlPack(normalized);
       return;
     }
     setSelectedWallpaperId(normalized.id);
@@ -1050,9 +1093,19 @@ export default function MobileApp() {
       openSubScreen("live_wallpapers");
       return;
     }
+    if (category === "controls" && !query.trim()) {
+      setControlCategoryFilter("All");
+      openSubScreen("controls");
+      return;
+    }
     setExploreCategory(category);
     setExploreQuery(query);
     selectTab("explore");
+  }
+
+  function handleOpenControlsListing(categoryName = "All") {
+    setControlCategoryFilter(categoryName);
+    openSubScreen("controls");
   }
 
   function handleOpenLiveWallpapersListing(categoryName = "All") {
@@ -1194,6 +1247,9 @@ export default function MobileApp() {
     setSelectedWidgetConfig(null);
     setSelectedLiveWallpaperId(null);
     setSelectedLiveWallpaperRecord(null);
+    setSelectedControlPackId(null);
+    setSelectedControlPackRecord(null);
+    setSelectedControlPackConfig(null);
     setUploadFlowOpen(false);
     setLastUploadedContent(null);
     setLibrary([]);
@@ -1496,6 +1552,18 @@ export default function MobileApp() {
           >
             Live Downloads
           </button>
+          <button
+            type="button"
+            onClick={() => handleOpenControlsListing("All")}
+          >
+            Controls
+          </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("control_categories")}
+          >
+            Control Categories
+          </button>
           <button type="button" onClick={() => openSubScreen("icons_of_the_day")}>
             Icons of the Day
           </button>
@@ -1613,7 +1681,13 @@ export default function MobileApp() {
         activeTab !== "live_wallpaper_detail" &&
         activeTab !== "live_wallpaper_preview" &&
         activeTab !== "live_wallpaper_download" &&
-        activeTab !== "live_wallpaper_apply" && (
+        activeTab !== "live_wallpaper_apply" &&
+        activeTab !== "controls" &&
+        activeTab !== "control_categories" &&
+        activeTab !== "control_detail" &&
+        activeTab !== "control_preview" &&
+        activeTab !== "control_customize" &&
+        activeTab !== "control_apply" && (
           <form
             className="mobile-search-bar"
             role="search"
@@ -1663,7 +1737,11 @@ export default function MobileApp() {
         activeTab !== "live_wallpaper_detail" &&
         activeTab !== "live_wallpaper_preview" &&
         activeTab !== "live_wallpaper_download" &&
-        activeTab !== "live_wallpaper_apply" && (
+        activeTab !== "live_wallpaper_apply" &&
+        activeTab !== "control_detail" &&
+        activeTab !== "control_preview" &&
+        activeTab !== "control_customize" &&
+        activeTab !== "control_apply" && (
           <button
             type="button"
             className="mobile-upload-content-cta"
@@ -2489,6 +2567,93 @@ export default function MobileApp() {
             setSelectedLiveWallpaperRecord(detail);
             setLiveWallpaperDownloadTab("current");
             openSubScreen("live_wallpaper_download");
+          }}
+        />
+      ) : activeTab === "controls" ? (
+        <ControlsListingScreen
+          initialCategory={controlCategoryFilter}
+          savedIds={savedIds}
+          onBack={goBackScreen}
+          onOpenCategories={() => openSubScreen("control_categories")}
+          onOpenSearch={handleOpenUniversalSearch}
+          onToggleSave={(pack) => handleToggleSave(pack.id, "content")}
+          onSelectPack={handleSelectControlPack}
+        />
+      ) : activeTab === "control_categories" ? (
+        <ControlCategoriesScreen
+          savedIds={savedIds}
+          onBack={goBackScreen}
+          onSelectCategoryForListing={(category) =>
+            handleOpenControlsListing(category)
+          }
+          onSelectPack={handleSelectControlPack}
+          onToggleSave={(pack) => handleToggleSave(pack.id, "content")}
+        />
+      ) : activeTab === "control_detail" && selectedControlPackId ? (
+        <ControlPackDetailScreen
+          packId={selectedControlPackId}
+          initialPack={selectedControlPackRecord}
+          activeConfig={selectedControlPackConfig}
+          currentUserId={session?.user?.id ?? null}
+          savedIds={savedIds}
+          onBack={goBackScreen}
+          onOpenPreview={(pack, cfg) => {
+            setSelectedControlPackRecord(pack);
+            setSelectedControlPackConfig(cfg);
+            openSubScreen("control_preview");
+          }}
+          onOpenCustomize={(pack, cfg) => {
+            setSelectedControlPackRecord(pack);
+            setSelectedControlPackConfig(cfg);
+            openSubScreen("control_customize");
+          }}
+          onOpenApply={(pack, cfg) => {
+            setSelectedControlPackRecord(pack);
+            setSelectedControlPackConfig(cfg);
+            openSubScreen("control_apply");
+          }}
+          onToggleSave={(pack) => handleToggleSave(pack.id, "content")}
+          onSelectRelated={(pack) => handleSelectControlPack(pack)}
+          onRequireSignIn={() => promptSignIn("login", "favorites")}
+        />
+      ) : activeTab === "control_preview" && selectedControlPackRecord ? (
+        <ControlCenterPreviewScreen
+          pack={selectedControlPackRecord}
+          config={selectedControlPackConfig}
+          onBack={goBackScreen}
+          onOpenCustomize={(pack, cfg) => {
+            setSelectedControlPackRecord(pack);
+            setSelectedControlPackConfig(cfg);
+            openSubScreen("control_customize");
+          }}
+          onOpenApply={(pack, cfg) => {
+            setSelectedControlPackRecord(pack);
+            setSelectedControlPackConfig(cfg);
+            openSubScreen("control_apply");
+          }}
+        />
+      ) : activeTab === "control_customize" && selectedControlPackRecord ? (
+        <ControlCustomizationScreen
+          pack={selectedControlPackRecord}
+          initialConfig={selectedControlPackConfig}
+          onBack={goBackScreen}
+          onConfigSaved={(nextConfig) => setSelectedControlPackConfig(nextConfig)}
+          onOpenApply={(pack, cfg) => {
+            setSelectedControlPackRecord(pack);
+            setSelectedControlPackConfig(cfg);
+            openSubScreen("control_apply");
+          }}
+        />
+      ) : activeTab === "control_apply" && selectedControlPackRecord ? (
+        <ApplyControlsScreen
+          pack={selectedControlPackRecord}
+          config={selectedControlPackConfig}
+          currentUserId={session?.user?.id ?? null}
+          onBack={goBackScreen}
+          onOpenCustomize={(pack, cfg) => {
+            setSelectedControlPackRecord(pack);
+            setSelectedControlPackConfig(cfg);
+            openSubScreen("control_customize");
           }}
         />
       ) : activeTab === "categories" ? (
