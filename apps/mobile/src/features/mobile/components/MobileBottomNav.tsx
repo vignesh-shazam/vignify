@@ -105,6 +105,16 @@ export type MobileTab =
   | "ai_publish_marketplace"
   | "ai_history"
   | "ai_credits_usage"
+  | "edit_profile"
+  | "change_avatar"
+  | "account_settings"
+  | "appearance_settings"
+  | "notification_settings"
+  | "privacy_settings"
+  | "security_settings"
+  | "change_password"
+  | "connected_devices"
+  | "delete_account"
   | "demo";
 
 type MobileBottomNavProps = {
@@ -221,6 +231,16 @@ const PROFILE_SUB_TABS: readonly MobileTab[] = [
   "ai_publish_marketplace",
   "ai_history",
   "ai_credits_usage",
+  "edit_profile",
+  "change_avatar",
+  "account_settings",
+  "appearance_settings",
+  "notification_settings",
+  "privacy_settings",
+  "security_settings",
+  "change_password",
+  "connected_devices",
+  "delete_account",
 ];
 
 export default function MobileBottomNav({

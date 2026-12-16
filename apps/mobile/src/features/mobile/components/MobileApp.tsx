@@ -6,15 +6,11 @@ import {
   Check,
   CheckCircle2,
   Layers,
-  LogOut,
   Menu,
   Moon,
   Plus,
   Search,
-  Sparkles,
   Sun,
-  Upload,
-  UserRound,
   X,
 } from "lucide-react";
 
@@ -195,6 +191,23 @@ import { AiSaveToCollectionsScreen } from "@/features/mobile/modules/ai-studio/A
 import { AiPublishToMarketplaceScreen } from "@/features/mobile/modules/ai-studio/AiPublishToMarketplaceScreen";
 import { AiGenerationHistoryScreen } from "@/features/mobile/modules/ai-studio/AiGenerationHistoryScreen";
 import { AiCreditsUsageScreen } from "@/features/mobile/modules/ai-studio/AiCreditsUsageScreen";
+import type { UserProfileRecord } from "@/features/mobile/core/domain/profileSettingsModels";
+import {
+  applyAppearanceAttributesToDocument,
+  clearProfileSettingsStorage,
+  getSavedAppearancePreferences,
+} from "@/features/mobile/core/services/profileSettingsStorage";
+import { MyProfileScreen } from "@/features/mobile/modules/profile-settings/MyProfileScreen";
+import { EditProfileScreen } from "@/features/mobile/modules/profile-settings/EditProfileScreen";
+import { ChangeAvatarScreen } from "@/features/mobile/modules/profile-settings/ChangeAvatarScreen";
+import { AccountSettingsScreen } from "@/features/mobile/modules/profile-settings/AccountSettingsScreen";
+import { AppearanceSettingsScreen } from "@/features/mobile/modules/profile-settings/AppearanceSettingsScreen";
+import { NotificationSettingsScreen } from "@/features/mobile/modules/profile-settings/NotificationSettingsScreen";
+import { PrivacySettingsScreen } from "@/features/mobile/modules/profile-settings/PrivacySettingsScreen";
+import { SecuritySettingsScreen } from "@/features/mobile/modules/profile-settings/SecuritySettingsScreen";
+import { ChangePasswordScreen } from "@/features/mobile/modules/profile-settings/ChangePasswordScreen";
+import { ConnectedDevicesScreen } from "@/features/mobile/modules/profile-settings/ConnectedDevicesScreen";
+import { DeleteAccountScreen } from "@/features/mobile/modules/profile-settings/DeleteAccountScreen";
 import VignifyLogo from "@/features/mobile/components/VignifyLogo";
 import {
   clearOnboardingVersion,
@@ -375,6 +388,12 @@ export default function MobileApp() {
   const [activeAiJob, setActiveAiJob] = useState<AiGenerationJob | null>(null);
   const [activeAiVariant, setActiveAiVariant] =
     useState<AiGeneratedVariant | null>(null);
+  const [loadedUserProfile, setLoadedUserProfile] =
+    useState<UserProfileRecord | null>(null);
+
+  useEffect(() => {
+    applyAppearanceAttributesToDocument(getSavedAppearancePreferences());
+  }, []);
   const [selectedCreatorHandle, setSelectedCreatorHandle] =
     useState<string>("@wildlooks");
   const [selectedCreatorUploads, setSelectedCreatorUploads] = useState<
@@ -1401,13 +1420,7 @@ export default function MobileApp() {
     setActiveCustomThemeId(null);
   }
 
-  async function handleSignOut() {
-    const res = await signOutSafely("local");
-    if (!res.ok) {
-      console.error("Unable to sign out:", res.error);
-      return;
-    }
-
+  function resetToSignedOutWelcome(bannerMsg: string) {
     setSession(null);
     setGuestMode(false);
     setGuestModeSaved(false);
@@ -1437,9 +1450,11 @@ export default function MobileApp() {
     setAiDraftRequest(null);
     setActiveAiJob(null);
     setActiveAiVariant(null);
+    setLoadedUserProfile(null);
     clearCreatorLocalData();
     clearCreatorDashboardStorage();
     clearAiStudioStorage();
+    clearProfileSettingsStorage();
     setUploadFlowOpen(false);
     setLastUploadedContent(null);
     setLibrary([]);
@@ -1449,8 +1464,17 @@ export default function MobileApp() {
       /* ignore */
     }
     setActiveTab("home");
-    setWelcomeBanner("You have signed out cleanly.");
+    setWelcomeBanner(bannerMsg);
     setEntryStage("welcome");
+  }
+
+  async function handleSignOut() {
+    const res = await signOutSafely("local");
+    if (!res.ok) {
+      console.error("Unable to sign out:", res.error);
+      return;
+    }
+    resetToSignedOutWelcome("You have signed out cleanly.");
   }
 
   function handleReplayOnboarding() {
@@ -1835,6 +1859,12 @@ export default function MobileApp() {
           >
             AI Credits & Usage
           </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("account_settings")}
+          >
+            Account Settings
+          </button>
           <button type="button" onClick={() => openSubScreen("icons_of_the_day")}>
             Icons of the Day
           </button>
@@ -1983,6 +2013,17 @@ export default function MobileApp() {
         activeTab !== "creator_payout_account" &&
         activeTab !== "creator_withdrawal" &&
         activeTab !== "creator_transactions" &&
+        activeTab !== "profile" &&
+        activeTab !== "edit_profile" &&
+        activeTab !== "change_avatar" &&
+        activeTab !== "account_settings" &&
+        activeTab !== "appearance_settings" &&
+        activeTab !== "notification_settings" &&
+        activeTab !== "privacy_settings" &&
+        activeTab !== "security_settings" &&
+        activeTab !== "change_password" &&
+        activeTab !== "connected_devices" &&
+        activeTab !== "delete_account" &&
         !activeTab.startsWith("ai_") && (
           <form
             className="mobile-search-bar"
@@ -2060,6 +2101,17 @@ export default function MobileApp() {
         activeTab !== "creator_payout_account" &&
         activeTab !== "creator_withdrawal" &&
         activeTab !== "creator_transactions" &&
+        activeTab !== "profile" &&
+        activeTab !== "edit_profile" &&
+        activeTab !== "change_avatar" &&
+        activeTab !== "account_settings" &&
+        activeTab !== "appearance_settings" &&
+        activeTab !== "notification_settings" &&
+        activeTab !== "privacy_settings" &&
+        activeTab !== "security_settings" &&
+        activeTab !== "change_password" &&
+        activeTab !== "connected_devices" &&
+        activeTab !== "delete_account" &&
         !activeTab.startsWith("ai_") && (
           <button
             type="button"
@@ -3637,125 +3689,121 @@ export default function MobileApp() {
           onMarkAllRead={handleMarkAllNotificationsRead}
           onNavigateTarget={handleNavigateNotificationTarget}
         />
+      ) : activeTab === "edit_profile" ? (
+        <EditProfileScreen
+          userId={session?.user?.id ?? null}
+          initialProfile={loadedUserProfile}
+          isAuthenticated={Boolean(session)}
+          onBack={goBackScreen}
+          onRequireAuth={handleRequireCreatorAuth}
+          onOpenAvatarPicker={() => openSubScreen("change_avatar")}
+          onSaved={(updated) => {
+            setLoadedUserProfile(updated);
+            openSubScreen("profile");
+          }}
+        />
+      ) : activeTab === "change_avatar" ? (
+        <ChangeAvatarScreen
+          userId={session?.user?.id ?? null}
+          profile={loadedUserProfile}
+          isAuthenticated={Boolean(session)}
+          onBack={goBackScreen}
+          onRequireAuth={handleRequireCreatorAuth}
+          onAvatarUpdated={(avatarUrl, avatarPath) => {
+            setLoadedUserProfile((prev) =>
+              prev ? { ...prev, avatarUrl, avatarPath } : prev,
+            );
+          }}
+        />
+      ) : activeTab === "account_settings" ? (
+        <AccountSettingsScreen
+          email={session?.user?.email ?? null}
+          emailVerified={Boolean(session?.user?.email_confirmed_at)}
+          isAuthenticated={Boolean(session)}
+          installedVersion={installedVersion}
+          onBack={goBackScreen}
+          onOpenAppearance={() => openSubScreen("appearance_settings")}
+          onOpenNotifications={() => openSubScreen("notification_settings")}
+          onOpenPrivacy={() => openSubScreen("privacy_settings")}
+          onOpenSecurity={() => openSubScreen("security_settings")}
+          onOpenChangePassword={() => openSubScreen("change_password")}
+          onOpenConnectedDevices={() => openSubScreen("connected_devices")}
+          onOpenDeleteAccount={() => openSubScreen("delete_account")}
+          onSignIn={() => promptSignIn("login", "profile")}
+          onSignOut={() => void handleSignOut()}
+        />
+      ) : activeTab === "appearance_settings" ? (
+        <AppearanceSettingsScreen
+          activeCustomThemeId={activeCustomThemeId}
+          onRemoveCustomTheme={handleRemoveTheme}
+          onBack={goBackScreen}
+        />
+      ) : activeTab === "notification_settings" ? (
+        <NotificationSettingsScreen onBack={goBackScreen} />
+      ) : activeTab === "privacy_settings" ? (
+        <PrivacySettingsScreen onBack={goBackScreen} />
+      ) : activeTab === "security_settings" ? (
+        <SecuritySettingsScreen
+          isAuthenticated={Boolean(session)}
+          onBack={goBackScreen}
+          onOpenChangePassword={() => openSubScreen("change_password")}
+          onOpenConnectedDevices={() => openSubScreen("connected_devices")}
+          onOpenDeleteAccount={() => openSubScreen("delete_account")}
+          onSignedOutAll={() =>
+            resetToSignedOutWelcome("Signed out from all devices.")
+          }
+        />
+      ) : activeTab === "change_password" ? (
+        <ChangePasswordScreen
+          isAuthenticated={Boolean(session)}
+          onBack={goBackScreen}
+          onRequireAuth={handleRequireCreatorAuth}
+          onOpenConnectedDevices={() => openSubScreen("connected_devices")}
+        />
+      ) : activeTab === "connected_devices" ? (
+        <ConnectedDevicesScreen
+          session={session}
+          onBack={goBackScreen}
+          onSignedOutAll={() =>
+            resetToSignedOutWelcome("Signed out across all active devices.")
+          }
+        />
+      ) : activeTab === "delete_account" ? (
+        <DeleteAccountScreen
+          userId={session?.user?.id ?? null}
+          email={session?.user?.email ?? null}
+          profile={loadedUserProfile}
+          isAuthenticated={Boolean(session)}
+          savedCount={savedIds.length}
+          uploadsCount={library.length}
+          onBack={goBackScreen}
+          onRequireAuth={handleRequireCreatorAuth}
+          onAccountDeleted={(msg) => resetToSignedOutWelcome(msg)}
+        />
       ) : (
-        <section className="mobile-content mobile-profile-view" key="profile">
-          <h1>Profile</h1>
-
-          <div className="mobile-profile-card">
-            <div className="mobile-profile-avatar" aria-hidden="true">
-              <UserRound size={24} />
-            </div>
-            <div className="mobile-profile-meta">
-              <strong>
-                {(session?.user?.user_metadata?.full_name as string | undefined) ||
-                  session?.user?.email?.split("@")[0] ||
-                  "Vignify Creator"}
-              </strong>
-              <span>{session?.user?.email || "Signed in"}</span>
-            </div>
-          </div>
-
-          <div className="mobile-profile-stats">
-            <div className="mobile-profile-stat">
-              <strong>{savedIds.length}</strong>
-              <span>Saved</span>
-            </div>
-            <div className="mobile-profile-stat">
-              <strong>{library.length}</strong>
-              <span>Uploads</span>
-            </div>
-            <div className="mobile-profile-stat">
-              <strong>{liveWallpapers.length}</strong>
-              <span>Live Feed</span>
-            </div>
-          </div>
-
-          <div className="mobile-profile-actions">
-            <button
-              type="button"
-              className="mobile-detail-btn mobile-detail-btn-primary"
-              onClick={() => openSubScreen("ai_studio")}
-            >
-              <Sparkles size={17} />
-              <span>AI Creation Studio</span>
-            </button>
-            <button
-              type="button"
-              className="mobile-detail-btn mobile-detail-btn-secondary"
-              onClick={() => openSubScreen("creator_dashboard")}
-            >
-              <Sparkles size={17} />
-              <span>Creator Dashboard</span>
-            </button>
-            <button
-              type="button"
-              className="mobile-detail-btn mobile-detail-btn-secondary"
-              onClick={() => openSubScreen("become_creator")}
-            >
-              <Upload size={17} />
-              <span>Become a Creator</span>
-            </button>
-            <button
-              type="button"
-              className="mobile-detail-btn mobile-detail-btn-secondary"
-              onClick={handleOpenUpload}
-            >
-              <Upload size={17} />
-              <span>Quick Upload Wallpaper</span>
-            </button>
-            <button
-              type="button"
-              className="mobile-detail-btn mobile-detail-btn-secondary"
-              onClick={() => openSubScreen("creators")}
-            >
-              <Layers size={17} />
-              <span>Discover Creators</span>
-            </button>
-            <button
-              type="button"
-              className="mobile-detail-btn mobile-detail-btn-secondary"
-              onClick={() => openSubScreen("creator_following")}
-            >
-              <UserRound size={17} />
-              <span>Followed Creators</span>
-            </button>
-            <button
-              type="button"
-              className="mobile-detail-btn mobile-detail-btn-secondary"
-              onClick={() => selectTab("demo")}
-            >
-              <Layers size={17} />
-              <span>Theme Studio Preview</span>
-            </button>
-            <button
-              type="button"
-              className="mobile-detail-btn mobile-detail-btn-secondary"
-              onClick={handleReplayOnboarding}
-            >
-              <Sparkles size={17} />
-              <span>Replay Intro Tour</span>
-            </button>
-            {session ? (
-              <button
-                type="button"
-                className="mobile-text-link"
-                onClick={() => void handleSignOut()}
-              >
-                <LogOut size={16} />
-                Sign out
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="mobile-detail-btn mobile-detail-btn-primary"
-                onClick={() => promptSignIn("login", "profile")}
-              >
-                <UserRound size={17} />
-                <span>Sign In / Create Account</span>
-              </button>
-            )}
-          </div>
-        </section>
+        <MyProfileScreen
+          session={session}
+          savedCount={savedIds.length}
+          uploadsCount={library.length}
+          liveFeedCount={liveWallpapers.length}
+          onEditProfile={(profileRecord) => {
+            if (profileRecord) setLoadedUserProfile(profileRecord);
+            openSubScreen("edit_profile");
+          }}
+          onChangeAvatar={(profileRecord) => {
+            if (profileRecord) setLoadedUserProfile(profileRecord);
+            openSubScreen("change_avatar");
+          }}
+          onOpenAccountSettings={() => openSubScreen("account_settings")}
+          onOpenAiStudio={() => openSubScreen("ai_studio")}
+          onOpenCreatorDashboard={() => openSubScreen("creator_dashboard")}
+          onOpenCollections={() => openSubScreen("collections_hub")}
+          onOpenCreators={() => openSubScreen("creators")}
+          onOpenThemeDemo={() => selectTab("demo")}
+          onReplayOnboarding={handleReplayOnboarding}
+          onSignIn={() => promptSignIn("login", "profile")}
+          onSignOut={() => void handleSignOut()}
+        />
       )}
 
       {!uploadFlowOpen &&
