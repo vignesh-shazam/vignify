@@ -150,6 +150,19 @@ import { CreatorUploadsScreen } from "@/features/mobile/modules/creators/Creator
 import { FollowingCreatorsScreen } from "@/features/mobile/modules/creators/FollowingCreatorsScreen";
 import { CreatorFollowersScreen } from "@/features/mobile/modules/creators/CreatorFollowersScreen";
 import { CreatorReviewsScreen } from "@/features/mobile/modules/creators/CreatorReviewsScreen";
+import type { CreatorSubmissionRecord } from "@/features/mobile/core/domain/creatorDashboardModels";
+import { clearCreatorDashboardStorage } from "@/features/mobile/core/services/creatorDashboardStorage";
+import { BecomeCreatorScreen } from "@/features/mobile/modules/creator-dashboard/BecomeCreatorScreen";
+import { CreatorDashboardScreen } from "@/features/mobile/modules/creator-dashboard/CreatorDashboardScreen";
+import { CreatorUploadWizardScreen } from "@/features/mobile/modules/creator-dashboard/CreatorUploadWizardScreen";
+import { CreatorUploadDetailScreen } from "@/features/mobile/modules/creator-dashboard/CreatorUploadDetailScreen";
+import { CreatorUploadPreviewScreen } from "@/features/mobile/modules/creator-dashboard/CreatorUploadPreviewScreen";
+import { CreatorContentManagerScreen } from "@/features/mobile/modules/creator-dashboard/CreatorContentManagerScreen";
+import { ContentPerformanceScreen } from "@/features/mobile/modules/creator-dashboard/ContentPerformanceScreen";
+import { CreatorEarningsScreen } from "@/features/mobile/modules/creator-dashboard/CreatorEarningsScreen";
+import { CreatorPayoutAccountScreen } from "@/features/mobile/modules/creator-dashboard/CreatorPayoutAccountScreen";
+import { WithdrawalRequestScreen } from "@/features/mobile/modules/creator-dashboard/WithdrawalRequestScreen";
+import { CreatorTransactionHistoryScreen } from "@/features/mobile/modules/creator-dashboard/CreatorTransactionHistoryScreen";
 import VignifyLogo from "@/features/mobile/components/VignifyLogo";
 import {
   clearOnboardingVersion,
@@ -323,6 +336,8 @@ export default function MobileApp() {
     useState<string>("All");
   const [selectedCreatorRecord, setSelectedCreatorRecord] =
     useState<CreatorProfileRecord | null>(null);
+  const [selectedDashboardSubmission, setSelectedDashboardSubmission] =
+    useState<CreatorSubmissionRecord | null>(null);
   const [selectedCreatorHandle, setSelectedCreatorHandle] =
     useState<string>("@wildlooks");
   const [selectedCreatorUploads, setSelectedCreatorUploads] = useState<
@@ -551,8 +566,11 @@ export default function MobileApp() {
       setUploadFlowOpen(true);
     } else if (pendingAction === "favorites") {
       setActiveTab("saved");
-    } else if (pendingAction === "profile" || pendingAction === "creator_dashboard") {
+    } else if (pendingAction === "profile") {
       setActiveTab("profile");
+    } else if (pendingAction === "creator_dashboard") {
+      activeTabRef.current = "creator_dashboard";
+      setActiveTab("creator_dashboard");
     }
     setPendingAction(null);
   }
@@ -1365,7 +1383,9 @@ export default function MobileApp() {
     setSelectedCreatorRecord(null);
     setSelectedCreatorHandle("@wildlooks");
     setSelectedCreatorUploads([]);
+    setSelectedDashboardSubmission(null);
     clearCreatorLocalData();
+    clearCreatorDashboardStorage();
     setUploadFlowOpen(false);
     setLastUploadedContent(null);
     setLibrary([]);
@@ -1731,6 +1751,24 @@ export default function MobileApp() {
           >
             Creator Uploads
           </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("become_creator")}
+          >
+            Become a Creator
+          </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("creator_dashboard")}
+          >
+            Creator Dashboard
+          </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("creator_earnings")}
+          >
+            Creator Earnings
+          </button>
           <button type="button" onClick={() => openSubScreen("icons_of_the_day")}>
             Icons of the Day
           </button>
@@ -1867,7 +1905,18 @@ export default function MobileApp() {
         activeTab !== "creator_uploads" &&
         activeTab !== "creator_following" &&
         activeTab !== "creator_followers" &&
-        activeTab !== "creator_reviews" && (
+        activeTab !== "creator_reviews" &&
+        activeTab !== "become_creator" &&
+        activeTab !== "creator_dashboard" &&
+        activeTab !== "creator_upload_wizard" &&
+        activeTab !== "creator_upload_detail" &&
+        activeTab !== "creator_upload_preview" &&
+        activeTab !== "creator_content_manager" &&
+        activeTab !== "creator_performance" &&
+        activeTab !== "creator_earnings" &&
+        activeTab !== "creator_payout_account" &&
+        activeTab !== "creator_withdrawal" &&
+        activeTab !== "creator_transactions" && (
           <form
             className="mobile-search-bar"
             role="search"
@@ -1932,7 +1981,18 @@ export default function MobileApp() {
         activeTab !== "creator_uploads" &&
         activeTab !== "creator_following" &&
         activeTab !== "creator_followers" &&
-        activeTab !== "creator_reviews" && (
+        activeTab !== "creator_reviews" &&
+        activeTab !== "become_creator" &&
+        activeTab !== "creator_dashboard" &&
+        activeTab !== "creator_upload_wizard" &&
+        activeTab !== "creator_upload_detail" &&
+        activeTab !== "creator_upload_preview" &&
+        activeTab !== "creator_content_manager" &&
+        activeTab !== "creator_performance" &&
+        activeTab !== "creator_earnings" &&
+        activeTab !== "creator_payout_account" &&
+        activeTab !== "creator_withdrawal" &&
+        activeTab !== "creator_transactions" && (
           <button
             type="button"
             className="mobile-upload-content-cta"
@@ -2999,6 +3059,136 @@ export default function MobileApp() {
           onBack={goBackScreen}
           onRequireAuth={handleRequireCreatorAuth}
         />
+      ) : activeTab === "become_creator" ? (
+        <BecomeCreatorScreen
+          userId={session?.user?.id ?? null}
+          defaultDisplayName={
+            (session?.user?.user_metadata?.full_name as string | undefined) ||
+            session?.user?.email?.split("@")[0] ||
+            ""
+          }
+          isAuthenticated={Boolean(session)}
+          onBack={goBackScreen}
+          onRequireAuth={handleRequireCreatorAuth}
+          onOpenDashboard={() => openSubScreen("creator_dashboard")}
+        />
+      ) : activeTab === "creator_dashboard" ? (
+        <CreatorDashboardScreen
+          userId={session?.user?.id ?? null}
+          isAuthenticated={Boolean(session)}
+          localUploads={library}
+          onBack={goBackScreen}
+          onRequireAuth={handleRequireCreatorAuth}
+          onOpenOnboarding={() => openSubScreen("become_creator")}
+          onOpenUploadWizard={() => openSubScreen("creator_upload_wizard")}
+          onOpenContentManager={() => openSubScreen("creator_content_manager")}
+          onOpenPerformance={() => openSubScreen("creator_performance")}
+          onOpenEarnings={() => openSubScreen("creator_earnings")}
+          onOpenPayoutAccount={() => openSubScreen("creator_payout_account")}
+          onOpenWithdrawal={() => openSubScreen("creator_withdrawal")}
+          onOpenTransactions={() => openSubScreen("creator_transactions")}
+          onSelectSubmission={(record) => {
+            setSelectedDashboardSubmission(record);
+            openSubScreen("creator_upload_detail");
+          }}
+        />
+      ) : activeTab === "creator_upload_wizard" ? (
+        <CreatorUploadWizardScreen
+          userId={session?.user?.id ?? null}
+          isAuthenticated={Boolean(session)}
+          onBack={goBackScreen}
+          onRequireAuth={handleRequireCreatorAuth}
+          onOpenSubmissionDetails={(record) => {
+            setSelectedDashboardSubmission(record);
+            openSubScreen("creator_upload_detail");
+          }}
+          onOpenSubmissionPreview={(record) => {
+            setSelectedDashboardSubmission(record);
+            openSubScreen("creator_upload_preview");
+          }}
+        />
+      ) : activeTab === "creator_upload_detail" ? (
+        <CreatorUploadDetailScreen
+          submissionId={selectedDashboardSubmission?.id ?? ""}
+          initialRecord={selectedDashboardSubmission}
+          userId={session?.user?.id ?? null}
+          localUploads={library}
+          onBack={goBackScreen}
+          onOpenPreview={(record) => {
+            setSelectedDashboardSubmission(record);
+            openSubScreen("creator_upload_preview");
+          }}
+          onOpenPerformance={() => openSubScreen("creator_performance")}
+          onDeleted={() => {
+            setSelectedDashboardSubmission(null);
+            openSubScreen("creator_content_manager");
+          }}
+        />
+      ) : activeTab === "creator_upload_preview" ? (
+        <CreatorUploadPreviewScreen
+          submissionId={selectedDashboardSubmission?.id ?? ""}
+          initialRecord={selectedDashboardSubmission}
+          userId={session?.user?.id ?? null}
+          localUploads={library}
+          onBack={goBackScreen}
+          onEditDetails={(record) => {
+            setSelectedDashboardSubmission(record);
+            openSubScreen("creator_upload_detail");
+          }}
+        />
+      ) : activeTab === "creator_content_manager" ? (
+        <CreatorContentManagerScreen
+          userId={session?.user?.id ?? null}
+          localUploads={library}
+          onBack={goBackScreen}
+          onOpenUploadWizard={() => openSubScreen("creator_upload_wizard")}
+          onSelectSubmission={(record) => {
+            setSelectedDashboardSubmission(record);
+            openSubScreen("creator_upload_detail");
+          }}
+        />
+      ) : activeTab === "creator_performance" ? (
+        <ContentPerformanceScreen
+          userId={session?.user?.id ?? null}
+          localUploads={library}
+          onBack={goBackScreen}
+          onOpenUploadWizard={() => openSubScreen("creator_upload_wizard")}
+          onSelectSubmission={(record) => {
+            setSelectedDashboardSubmission(record);
+            openSubScreen("creator_upload_detail");
+          }}
+        />
+      ) : activeTab === "creator_earnings" ? (
+        <CreatorEarningsScreen
+          userId={session?.user?.id ?? null}
+          localUploads={library}
+          onBack={goBackScreen}
+          onOpenPayoutAccount={() => openSubScreen("creator_payout_account")}
+          onOpenWithdrawal={() => openSubScreen("creator_withdrawal")}
+          onOpenTransactions={() => openSubScreen("creator_transactions")}
+        />
+      ) : activeTab === "creator_payout_account" ? (
+        <CreatorPayoutAccountScreen
+          isAuthenticated={Boolean(session)}
+          onBack={goBackScreen}
+          onRequireAuth={handleRequireCreatorAuth}
+        />
+      ) : activeTab === "creator_withdrawal" ? (
+        <WithdrawalRequestScreen
+          userId={session?.user?.id ?? null}
+          isAuthenticated={Boolean(session)}
+          localUploads={library}
+          onBack={goBackScreen}
+          onRequireAuth={handleRequireCreatorAuth}
+          onOpenPayoutAccount={() => openSubScreen("creator_payout_account")}
+          onOpenTransactions={() => openSubScreen("creator_transactions")}
+        />
+      ) : activeTab === "creator_transactions" ? (
+        <CreatorTransactionHistoryScreen
+          userId={session?.user?.id ?? null}
+          localUploads={library}
+          onBack={goBackScreen}
+        />
       ) : activeTab === "categories" ? (
         <CategoriesScreen
           onBack={goBackScreen}
@@ -3077,10 +3267,26 @@ export default function MobileApp() {
             <button
               type="button"
               className="mobile-detail-btn mobile-detail-btn-primary"
+              onClick={() => openSubScreen("creator_dashboard")}
+            >
+              <Sparkles size={17} />
+              <span>Creator Dashboard</span>
+            </button>
+            <button
+              type="button"
+              className="mobile-detail-btn mobile-detail-btn-secondary"
+              onClick={() => openSubScreen("become_creator")}
+            >
+              <Upload size={17} />
+              <span>Become a Creator</span>
+            </button>
+            <button
+              type="button"
+              className="mobile-detail-btn mobile-detail-btn-secondary"
               onClick={handleOpenUpload}
             >
               <Upload size={17} />
-              <span>Upload Wallpaper</span>
+              <span>Quick Upload Wallpaper</span>
             </button>
             <button
               type="button"
