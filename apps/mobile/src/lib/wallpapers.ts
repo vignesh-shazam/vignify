@@ -189,16 +189,22 @@ export async function fetchUserFavoriteIds(userId: string): Promise<string[]> {
     const supabase = createMobileSupabaseClient();
     const { data, error } = await supabase
       .from("favorites")
-      .select("wallpaper_id")
+      .select("wallpaper_id,content_id")
       .eq("user_id", userId);
 
     if (error || !Array.isArray(data)) {
       return [];
     }
 
-    return data
-      .map((row) => (row as { wallpaper_id?: string }).wallpaper_id)
-      .filter((id): id is string => typeof id === "string");
+    const ids: string[] = [];
+    for (const row of data as {
+      wallpaper_id?: string | null;
+      content_id?: string | null;
+    }[]) {
+      if (row.wallpaper_id) ids.push(row.wallpaper_id);
+      if (row.content_id) ids.push(row.content_id);
+    }
+    return Array.from(new Set(ids));
   } catch {
     return [];
   }
@@ -206,30 +212,37 @@ export async function fetchUserFavoriteIds(userId: string): Promise<string[]> {
 
 export async function toggleFavoriteWallpaper(
   userId: string,
-  wallpaperId: string,
+  itemId: string,
   nextSaved: boolean,
+  targetKind: "wallpaper" | "content" = "wallpaper",
 ): Promise<{ ok: boolean; error?: string }> {
-  if (!isUuid(wallpaperId)) {
+  if (!isUuid(itemId)) {
     return { ok: true };
   }
 
   try {
     const supabase = createMobileSupabaseClient();
+    const column = targetKind === "content" ? "content_id" : "wallpaper_id";
 
     if (nextSaved) {
-      const { error } = await supabase
-        .from("favorites")
-        .upsert(
-          { user_id: userId, wallpaper_id: wallpaperId },
-          { onConflict: "user_id,wallpaper_id" },
-        );
-      if (error) return { ok: false, error: error.message };
+      const { error } =
+        targetKind === "content"
+          ? await supabase
+              .from("favorites")
+              .insert({ user_id: userId, content_id: itemId })
+          : await supabase
+              .from("favorites")
+              .insert({ user_id: userId, wallpaper_id: itemId });
+      // Ignore unique constraint race gracefully if already favorited
+      if (error && error.code !== "23505") {
+        return { ok: false, error: error.message };
+      }
     } else {
       const { error } = await supabase
         .from("favorites")
         .delete()
         .eq("user_id", userId)
-        .eq("wallpaper_id", wallpaperId);
+        .eq(column, itemId);
       if (error) return { ok: false, error: error.message };
     }
 

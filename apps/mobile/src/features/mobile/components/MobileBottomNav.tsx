@@ -24,6 +24,12 @@ export type MobileTab =
   | "wallpaper_fullscreen"
   | "wallpaper_download"
   | "wallpaper_apply"
+  | "themes"
+  | "theme_categories"
+  | "theme_detail"
+  | "theme_preview"
+  | "theme_download"
+  | "theme_apply"
   | "demo";
 
 type MobileBottomNavProps = {
@@ -51,6 +57,12 @@ const EXPLORE_SUB_TABS: readonly MobileTab[] = [
   "wallpaper_fullscreen",
   "wallpaper_download",
   "wallpaper_apply",
+  "themes",
+  "theme_categories",
+  "theme_detail",
+  "theme_preview",
+  "theme_download",
+  "theme_apply",
 ];
 
 export default function MobileBottomNav({
