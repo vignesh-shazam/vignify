@@ -14,6 +14,20 @@ interface VignifyWallpaperPlugin {
   openWallpaperChooser(options: {
     url: string;
   }): Promise<{ opened: boolean }>;
+  syncWidgetConfig(options: {
+    widgetTitle: string;
+    customLabel: string;
+    accentHex: string;
+    timeFormat: "12h" | "24h";
+    size: string;
+  }): Promise<{ synced: boolean }>;
+  requestPinWidget(options: {
+    widgetTitle: string;
+    customLabel: string;
+    accentHex: string;
+    timeFormat: "12h" | "24h";
+    size: string;
+  }): Promise<{ supported: boolean; requested: boolean; message: string }>;
 }
 
 const VignifyWallpaper =
@@ -177,6 +191,56 @@ export async function openSystemWallpaperPicker(
         err instanceof Error
           ? err.message
           : "Unable to launch system wallpaper chooser.",
+    };
+  }
+}
+
+export type NativeWidgetPayload = {
+  widgetTitle: string;
+  customLabel: string;
+  accentHex: string;
+  timeFormat: "12h" | "24h";
+  size: string;
+};
+
+export async function syncNativeWidgetConfig(
+  payload: NativeWidgetPayload,
+): Promise<{ synced: boolean }> {
+  if (!isNativeAndroid()) {
+    return { synced: false };
+  }
+  try {
+    return await VignifyWallpaper.syncWidgetConfig(payload);
+  } catch {
+    return { synced: false };
+  }
+}
+
+export async function requestPinNativeWidget(
+  payload: NativeWidgetPayload,
+): Promise<{
+  supported: boolean;
+  requested: boolean;
+  message: string;
+}> {
+  if (!isNativeAndroid()) {
+    return {
+      supported: false,
+      requested: false,
+      message:
+        "Widget pinning requires the Vignify Android APK. Configuration was saved and can be exported as a preset JSON.",
+    };
+  }
+  try {
+    return await VignifyWallpaper.requestPinWidget(payload);
+  } catch (err) {
+    return {
+      supported: false,
+      requested: false,
+      message:
+        err instanceof Error
+          ? err.message
+          : "Launcher blocked programmatic widget pinning. Add Vignify manually from your Home Screen Widgets picker.",
     };
   }
 }

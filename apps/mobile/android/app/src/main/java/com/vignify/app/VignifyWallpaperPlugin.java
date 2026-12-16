@@ -1,6 +1,8 @@
 package com.vignify.app;
 
 import android.app.WallpaperManager;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
@@ -158,6 +160,82 @@ public class VignifyWallpaperPlugin extends Plugin {
                 call.reject("Unable to open system wallpaper chooser: " + ex.getMessage(), ex);
             }
         });
+    }
+
+    @PluginMethod
+    public void syncWidgetConfig(PluginCall call) {
+        String widgetTitle = call.getString("widgetTitle", "Glass Clock Widget");
+        String customLabel = call.getString("customLabel", "Vignify Studio");
+        String accentHex = call.getString("accentHex", "#C084FC");
+        String timeFormat = call.getString("timeFormat", "12h");
+        String size = call.getString("size", "4x2");
+
+        try {
+            Context context = getContext();
+            VignifyWidgetProvider.saveConfig(
+                context,
+                widgetTitle,
+                customLabel,
+                accentHex,
+                timeFormat,
+                size
+            );
+            JSObject result = new JSObject();
+            result.put("synced", true);
+            call.resolve(result);
+        } catch (Exception ex) {
+            call.reject("Unable to sync widget configuration: " + ex.getMessage(), ex);
+        }
+    }
+
+    @PluginMethod
+    public void requestPinWidget(PluginCall call) {
+        String widgetTitle = call.getString("widgetTitle", "Glass Clock Widget");
+        String customLabel = call.getString("customLabel", "Vignify Studio");
+        String accentHex = call.getString("accentHex", "#C084FC");
+        String timeFormat = call.getString("timeFormat", "12h");
+        String size = call.getString("size", "4x2");
+
+        try {
+            Context context = getContext();
+            VignifyWidgetProvider.saveConfig(
+                context,
+                widgetTitle,
+                customLabel,
+                accentHex,
+                timeFormat,
+                size
+            );
+
+            JSObject result = new JSObject();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                AppWidgetManager manager = AppWidgetManager.getInstance(context);
+                if (manager != null && manager.isRequestPinAppWidgetSupported()) {
+                    ComponentName provider = new ComponentName(context, VignifyWidgetProvider.class);
+                    boolean requested = manager.requestPinAppWidget(provider, null, null);
+                    result.put("supported", true);
+                    result.put("requested", requested);
+                    result.put(
+                        "message",
+                        requested
+                            ? "Android widget pin dialog opened. Tap Add to place on your home screen."
+                            : "Launcher did not accept direct pin request. Use the manual Widget Picker steps below."
+                    );
+                    call.resolve(result);
+                    return;
+                }
+            }
+
+            result.put("supported", false);
+            result.put("requested", false);
+            result.put(
+                "message",
+                "Direct app-pinning is unavailable on this Android version or launcher. Add Vignify via your home-screen Widgets picker."
+            );
+            call.resolve(result);
+        } catch (Exception ex) {
+            call.reject("Unable to request widget pin: " + ex.getMessage(), ex);
+        }
     }
 
     @Override
