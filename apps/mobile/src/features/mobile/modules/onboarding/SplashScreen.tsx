@@ -33,12 +33,12 @@ type SplashScreenProps = {
   onResolved: (payload: SplashResolutionPayload) => void;
 };
 
-const MIN_SPLASH_MS = 1100;
+const MIN_SPLASH_MS = 1450;
 const SESSION_TIMEOUT_MS = 4500;
 
 export default function SplashScreen({ onResolved }: SplashScreenProps) {
   const [progress, setProgress] = useState(14);
-  const [statusLabel, setStatusLabel] = useState("Initializing Vignify...");
+  const [statusLabel, setStatusLabel] = useState("Loading your world...");
   const [failureState, setFailureState] = useState<{
     kind: "timeout" | "offline" | "error";
     message: string;
@@ -159,21 +159,34 @@ export default function SplashScreen({ onResolved }: SplashScreenProps) {
 
   return (
     <main className="vignify-splash" aria-label="Vignify launch screen">
+      <div className="vignify-splash-sky" aria-hidden="true">
+        <span className="vignify-splash-star s1" />
+        <span className="vignify-splash-star s2" />
+        <span className="vignify-splash-star s3" />
+        <span className="vignify-splash-star s4" />
+        <span className="vignify-splash-star s5" />
+      </div>
       <div className="vignify-splash-glow vignify-splash-glow-pink" />
       <div className="vignify-splash-glow vignify-splash-glow-cyan" />
 
       <section className="vignify-splash-content">
-        <div className="vignify-splash-logo" aria-hidden="true">
-          <VignifyLogo size={72} />
+        <div className="vignify-splash-emblem" aria-hidden="true">
+          <VignifyLogo variant="cosmic" size={136} />
         </div>
 
         <h1 className="vignify-splash-wordmark">Vignify</h1>
-        <p className="vignify-splash-tagline">Customize · Personalize · Inspire</p>
+        <p className="vignify-splash-tagline">
+          <span>Customize</span>
+          <span className="vignify-splash-dot" aria-hidden="true" />
+          <span>Personalize</span>
+          <span className="vignify-splash-dot is-cyan" aria-hidden="true" />
+          <span>Inspire</span>
+        </p>
       </section>
 
       {failureState ? (
         <section
-          className="mt-8 w-full max-w-xs space-y-3"
+          className="vm-cosmic-card relative z-10 w-full max-w-xs space-y-3 rounded-3xl p-4"
           aria-live="assertive"
         >
           <MobileFeedbackBanner
@@ -210,25 +223,18 @@ export default function SplashScreen({ onResolved }: SplashScreenProps) {
           </MobileButton>
         </section>
       ) : (
-        <section className="vignify-splash-loader" aria-live="polite">
-          <div
-            className="vignify-splash-track"
-            role="progressbar"
-            aria-label="App startup progress"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={progress}
-          >
-            <span
-              className="vignify-splash-progress"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-
-          <div className="vignify-splash-progress-info">
-            <p>{statusLabel}</p>
-            <span className="vignify-splash-percentage">{progress}%</span>
-          </div>
+        <section
+          className="vignify-splash-loader"
+          role="progressbar"
+          aria-label="App startup progress"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={progress}
+          aria-valuetext={statusLabel}
+          aria-live="polite"
+        >
+          <div className="vignify-splash-ring" aria-hidden="true" />
+          <p className="vignify-splash-loading-copy">Loading your world...</p>
         </section>
       )}
     </main>
