@@ -2,15 +2,27 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  BadgeCheck,
   Bell,
+  Bookmark,
   Check,
   CheckCircle2,
+  ChevronRight,
+  Crown,
+  Headphones,
+  House,
+  Info,
   Layers,
+  LogOut,
   Menu,
   Moon,
   Plus,
   Search,
+  Settings,
+  Sparkles,
   Sun,
+  TrendingUp,
+  UploadCloud,
   X,
 } from "lucide-react";
 
@@ -305,6 +317,34 @@ const themes: {
   { id: "glass", label: "Glass theme", Icon: Layers },
 ];
 
+type DrawerNavItemId =
+  | "home"
+  | "collections"
+  | "uploads"
+  | "earnings"
+  | "ai_studio"
+  | "notifications"
+  | "help"
+  | "settings"
+  | "about";
+
+const DRAWER_NAV_ITEMS: readonly {
+  id: DrawerNavItemId;
+  label: string;
+  Icon: typeof House;
+  pill?: string;
+}[] = [
+  { id: "home", label: "Home", Icon: House },
+  { id: "collections", label: "My Collections", Icon: Bookmark },
+  { id: "uploads", label: "My Uploads", Icon: UploadCloud },
+  { id: "earnings", label: "Earnings Dashboard", Icon: TrendingUp },
+  { id: "ai_studio", label: "AI Studio", Icon: Sparkles, pill: "New" },
+  { id: "notifications", label: "Notifications", Icon: Bell },
+  { id: "help", label: "Help Center", Icon: Headphones },
+  { id: "settings", label: "Settings", Icon: Settings },
+  { id: "about", label: "About Vignify", Icon: Info },
+];
+
 export default function MobileApp() {
   const { theme, setTheme } = useMobileTheme();
   const [entryStage, setEntryStage] = useState<MobileEntryStage>("splash");
@@ -485,6 +525,7 @@ export default function MobileApp() {
   const backActionRef = useRef<() => void>(() => {});
   const [menuOpen, setMenuOpen] = useState(false);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [notifications, setNotifications] = useState<MobileNotificationItem[]>(
     () =>
       applyNotificationReadState(
@@ -1789,21 +1830,12 @@ export default function MobileApp() {
           }}
         >
           <span className="mobile-brand-mark" aria-hidden="true">
-            <VignifyLogo size={30} ariaLabel="Vignify logo" />
+            <VignifyLogo variant="butterfly" size={30} ariaLabel="Vignify logo" />
           </span>
           <span className="mobile-brand-name">Vignify</span>
         </a>
 
         <div className="mobile-theme-actions">
-          <button
-            type="button"
-            className="mobile-icon-button"
-            aria-label="Open universal search"
-            onClick={() => openSubScreen("search")}
-          >
-            <Search size={18} />
-          </button>
-
           <button
             type="button"
             className="mobile-theme-button"
@@ -1836,9 +1868,9 @@ export default function MobileApp() {
               }
             }}
           >
-            <Bell size={19} />
+            <Bell size={20} />
             {unreadNotificationsCount > 0 && (
-              <span className="absolute -top-1 -right-1 grid min-h-[18px] min-w-[18px] place-items-center rounded-full bg-gradient-to-r from-[#8b5cf6] to-[#ec4899] px-1 text-[10px] font-extrabold text-white shadow">
+              <span className="vignify-bell-badge">
                 {unreadNotificationsCount > 9
                   ? "9+"
                   : unreadNotificationsCount}
@@ -1872,319 +1904,219 @@ export default function MobileApp() {
       </header>
 
       {menuOpen && (
-        <nav className="mobile-quick-menu" aria-label="Quick menu">
-          <button type="button" onClick={() => selectTab("home")}>
-            Home
-          </button>
-          <button type="button" onClick={() => selectTab("explore")}>
-            Explore
-          </button>
-          <button type="button" onClick={() => handleOpenWallpapersListing("All")}>
-            Wallpapers
-          </button>
-          <button type="button" onClick={() => handleOpenThemesListing("All")}>
-            Themes
-          </button>
-          <button type="button" onClick={() => handleOpenIconsListing("All")}>
-            Icons
-          </button>
-          <button type="button" onClick={() => handleOpenRingtonesListing("All")}>
-            Ringtones
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("ringtone_categories")}
+        <div
+          className="vignify-drawer-backdrop"
+          role="presentation"
+          onClick={() => setMenuOpen(false)}
+        >
+          <aside
+            className="vignify-side-drawer"
+            aria-label="Side navigation panel"
+            onClick={(event) => event.stopPropagation()}
           >
-            Ringtone Categories
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setRingtoneDownloadTab("history");
-              setSelectedRingtoneRecord(null);
-              openSubScreen("ringtone_download");
-            }}
-          >
-            Audio Downloads
-          </button>
-          <button type="button" onClick={() => handleOpenWidgetsListing("All")}>
-            Widgets
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("widget_categories")}
-          >
-            Widget Categories
-          </button>
-          <button
-            type="button"
-            onClick={() => handleOpenLiveWallpapersListing("All")}
-          >
-            Live Wallpapers
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("live_wallpaper_categories")}
-          >
-            Live Categories
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setLiveWallpaperDownloadTab("history");
-              setSelectedLiveWallpaperRecord(null);
-              openSubScreen("live_wallpaper_download");
-            }}
-          >
-            Live Downloads
-          </button>
-          <button
-            type="button"
-            onClick={() => handleOpenControlsListing("All")}
-          >
-            Controls
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("control_categories")}
-          >
-            Control Categories
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("collections_hub")}
-          >
-            My Collections
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("my_uploads")}
-          >
-            My Uploads
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("my_purchases")}
-          >
-            My Purchases
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("downloaded_items")}
-          >
-            Downloaded Items
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("liked_items")}
-          >
-            Liked Items
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("saved_collections")}
-          >
-            Saved Collections
-          </button>
-          <button type="button" onClick={() => openSubScreen("creators")}>
-            Creators
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("creator_following")}
-          >
-            Following Creators
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("creator_uploads")}
-          >
-            Creator Uploads
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("become_creator")}
-          >
-            Become a Creator
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("creator_dashboard")}
-          >
-            Creator Dashboard
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("creator_earnings")}
-          >
-            Creator Earnings
-          </button>
-          <button type="button" onClick={() => openSubScreen("ai_studio")}>
-            AI Creation Studio
-          </button>
-          <button type="button" onClick={() => openSubScreen("ai_history")}>
-            AI Generation History
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("ai_credits_usage")}
-          >
-            AI Credits & Usage
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("ai_credit_wallet")}
-          >
-            AI Credit Wallet
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("order_history")}
-          >
-            Order History
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setPaymentMethodReturnCheckout(false);
-              openSubScreen("payment_methods");
-            }}
-          >
-            Payment Methods
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("account_settings")}
-          >
-            Account Settings
-          </button>
-          <button type="button" onClick={() => openSubScreen("icons_of_the_day")}>
-            Icons of the Day
-          </button>
-          <button type="button" onClick={() => openSubScreen("theme_categories")}>
-            Theme Categories
-          </button>
-          <button type="button" onClick={() => openSubScreen("wallpaper_categories")}>
-            Wallpaper Styles
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setDownloadScreenTab("history");
-              setActiveWallpaperDetail(null);
-              openSubScreen("wallpaper_download");
-            }}
-          >
-            Download History
-          </button>
-          <button type="button" onClick={() => openSubScreen("categories")}>
-            All Categories
-          </button>
-          <button type="button" onClick={() => openSubScreen("trending")}>
-            Trending
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("community_feed")}
-          >
-            Community Feed
-          </button>
-          <button type="button" onClick={() => openSubScreen("help_center")}>
-            Help Center &amp; FAQs
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setSupportPrefillOrderId(null);
-              openSubScreen("contact_support");
-            }}
-          >
-            Contact Support
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("community_feedback")}
-          >
-            Feedback Board
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("system_downloads_manager")}
-          >
-            Downloads Manager
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("system_download_history")}
-          >
-            System Download History
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("system_offline_content")}
-          >
-            Offline Content
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("system_connection_error")}
-          >
-            Connection Recovery
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("system_empty_states")}
-          >
-            Empty States
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("system_maintenance")}
-          >
-            Maintenance Status
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("system_app_update")}
-          >
-            App Updates
-          </button>
-          <button
-            type="button"
-            onClick={() => openSubScreen("system_permissions")}
-          >
-            Permissions
-          </button>
-          <button type="button" onClick={() => openSubScreen("latest")}>
-            Latest
-          </button>
-          <button type="button" onClick={() => openSubScreen("notifications")}>
-            Notifications
-            {unreadNotificationsCount > 0
-              ? ` (${unreadNotificationsCount})`
-              : ""}
-          </button>
-          <button type="button" onClick={() => selectTab("saved")}>
-            Library
-          </button>
-          <button type="button" onClick={() => selectTab("profile")}>
-            Profile
-          </button>
-          <button type="button" onClick={() => openSubScreen("demo")}>
-            Theme Preview
-          </button>
-          <button type="button" onClick={handleOpenUpload}>
-            Upload content
-          </button>
-          <button type="button" onClick={handleReplayOnboarding}>
-            Replay tour
-          </button>
-          {!session && (
-            <button type="button" onClick={() => promptSignIn("login")}>
-              Sign in / Create account
+            {/* Top Crystal Profile Banner */}
+            <div className="vignify-drawer-header">
+              <button
+                type="button"
+                className="vignify-drawer-gear"
+                aria-label="Account settings"
+                onClick={() => openSubScreen("account_settings")}
+              >
+                <Settings size={17} />
+              </button>
+
+              <div className="vignify-drawer-profile-row">
+                <div className="vignify-drawer-avatar-wrap">
+                  <img
+                    src={
+                      loadedUserProfile?.avatarUrl ||
+                      "/images/vignify/profile-bg.jpg"
+                    }
+                    alt={
+                      loadedUserProfile?.displayName ||
+                      (session?.user?.user_metadata?.full_name as string | undefined) ||
+                      "User avatar"
+                    }
+                    className="vignify-drawer-avatar"
+                  />
+                  {session && (
+                    <span className="vignify-drawer-crown" aria-hidden="true">
+                      <Crown size={10} />
+                    </span>
+                  )}
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1">
+                    <strong className="truncate text-[14.5px] font-extrabold text-white">
+                      {loadedUserProfile?.displayName ||
+                        (session?.user?.user_metadata?.full_name as string | undefined) ||
+                        session?.user?.email?.split("@")[0] ||
+                        "Guest Explorer"}
+                    </strong>
+                    {loadedUserProfile?.isVerifiedCreator && (
+                      <BadgeCheck
+                        size={14}
+                        className="shrink-0 text-[#a855f7]"
+                        aria-label="Verified creator"
+                      />
+                    )}
+                  </div>
+                  <p className="mt-0.5 truncate text-[11px] text-[#c4b5fd]">
+                    {session
+                      ? `${loadedUserProfile?.isVerifiedCreator ? "Creator" : "Member"} · ${library.length} Uploads`
+                      : "Guest Mode · Public Catalog"}
+                  </p>
+                  <button
+                    type="button"
+                    className="vignify-drawer-profile-btn"
+                    onClick={() => selectTab("profile")}
+                  >
+                    <span>View Profile</span>
+                    <ChevronRight size={12} aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Menu Stack */}
+            <nav className="vignify-drawer-nav" aria-label="Main menu">
+              {DRAWER_NAV_ITEMS.map(({ id, label, Icon, pill }) => {
+                const isActive =
+                  id === "home"
+                    ? activeTab === "home"
+                    : id === "collections"
+                      ? activeTab === "collections_hub" ||
+                        activeTab === "saved" ||
+                        activeTab === "owned_items"
+                      : id === "uploads"
+                        ? activeTab === "my_uploads"
+                        : id === "earnings"
+                          ? activeTab === "creator_dashboard" ||
+                            activeTab === "creator_earnings"
+                          : id === "ai_studio"
+                            ? activeTab.startsWith("ai_")
+                            : id === "notifications"
+                              ? activeTab === "notifications"
+                              : id === "help"
+                                ? activeTab === "help_center" ||
+                                  activeTab === "help_faqs"
+                                : id === "settings"
+                                  ? activeTab === "account_settings"
+                                  : aboutOpen;
+
+                const count =
+                  id === "notifications" ? unreadNotificationsCount : 0;
+
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => {
+                      if (id === "home") selectTab("home");
+                      else if (id === "collections")
+                        openSubScreen("collections_hub");
+                      else if (id === "uploads") openSubScreen("my_uploads");
+                      else if (id === "earnings")
+                        openSubScreen("creator_dashboard");
+                      else if (id === "ai_studio") openSubScreen("ai_studio");
+                      else if (id === "notifications")
+                        openSubScreen("notifications");
+                      else if (id === "help") openSubScreen("help_center");
+                      else if (id === "settings")
+                        openSubScreen("account_settings");
+                      else {
+                        setMenuOpen(false);
+                        setAboutOpen(true);
+                      }
+                    }}
+                    className={`vignify-drawer-item${isActive ? " is-active" : ""}`}
+                  >
+                    <span
+                      className="vignify-drawer-item-icon"
+                      aria-hidden="true"
+                    >
+                      <Icon size={17} />
+                    </span>
+                    <span className="flex-1 truncate text-left">{label}</span>
+                    {pill && <span className="vignify-drawer-pill">{pill}</span>}
+                    {count > 0 && (
+                      <span className="vignify-drawer-count">
+                        {count > 99 ? "99+" : count}
+                      </span>
+                    )}
+                    <ChevronRight
+                      size={15}
+                      className="shrink-0 opacity-55"
+                      aria-hidden="true"
+                    />
+                  </button>
+                );
+              })}
+            </nav>
+
+            {/* Footer Logout / Sign In */}
+            <div className="vignify-drawer-footer">
+              {session ? (
+                <button
+                  type="button"
+                  className="vignify-drawer-logout"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    void handleSignOut();
+                  }}
+                >
+                  <LogOut size={16} aria-hidden="true" />
+                  <span>Log Out</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="vignify-drawer-logout"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    promptSignIn("login");
+                  }}
+                >
+                  <LogOut size={16} aria-hidden="true" />
+                  <span>Sign In / Create Account</span>
+                </button>
+              )}
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {aboutOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-label="About Vignify"
+        >
+          <div className="vm-cosmic-card w-full max-w-xs space-y-3 rounded-3xl p-5 text-center">
+            <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-purple-400/30 bg-purple-500/15">
+              <VignifyLogo variant="butterfly" size={38} />
+            </div>
+            <div>
+              <h2 className="text-lg font-extrabold text-white">Vignify</h2>
+              <p className="text-xs text-[#a6add4]">
+                Version {installedVersion} · Cosmic Personalization Suite
+              </p>
+            </div>
+            <p className="text-xs leading-relaxed text-[#c6c8e8]">
+              Wallpapers, themes, icon packs, widgets, ringtones, quick controls,
+              and AI customization creation built for Android.
+            </p>
+            <button
+              type="button"
+              onClick={() => setAboutOpen(false)}
+              className="w-full rounded-full bg-gradient-to-r from-[#7c3aed] to-[#ec4899] py-2.5 text-xs font-extrabold text-white"
+            >
+              Close
             </button>
-          )}
-        </nav>
+          </div>
+        </div>
       )}
 
       {!session && guestMode && (
@@ -2205,7 +2137,8 @@ export default function MobileApp() {
         </div>
       )}
 
-      {activeTab !== "search" &&
+      {activeTab !== "home" &&
+        activeTab !== "search" &&
         activeTab !== "search_results" &&
         activeTab !== "notifications" &&
         activeTab !== "categories" &&
@@ -2466,6 +2399,7 @@ export default function MobileApp() {
           onOpenCategories={() => openSubScreen("categories")}
           onOpenTrending={() => openSubScreen("trending")}
           onOpenLatest={() => openSubScreen("latest")}
+          onOpenAiStudio={() => openSubScreen("ai_studio")}
           onSelectWallpaper={handleSelectWallpaper}
           onToggleSave={handleToggleSave}
           onUploadContent={handleOpenUpload}

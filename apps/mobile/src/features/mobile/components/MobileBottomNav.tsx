@@ -1,9 +1,10 @@
 "use client";
 
 import {
+  Bookmark,
   Compass,
   House,
-  Library,
+  Sparkles,
   UserRound,
 } from "lucide-react";
 
@@ -146,12 +147,39 @@ type MobileBottomNavProps = {
   onTabChange: (tab: MobileTab) => void;
 };
 
-const tabs = [
+const leftTabs = [
   { id: "home", label: "Home", Icon: House },
   { id: "explore", label: "Explore", Icon: Compass },
-  { id: "saved", label: "Collections", Icon: Library },
+] as const;
+
+const rightTabs = [
+  { id: "saved", label: "Collections", Icon: Bookmark },
   { id: "profile", label: "Profile", Icon: UserRound },
 ] as const;
+
+const AI_STUDIO_SUB_TABS: readonly MobileTab[] = [
+  "ai_studio",
+  "ai_select_type",
+  "ai_wallpaper_gen",
+  "ai_theme_gen",
+  "ai_icon_gen",
+  "ai_widget_gen",
+  "ai_controls_gen",
+  "ai_ringtone_gen",
+  "ai_live_wallpaper_gen",
+  "ai_prompt_builder",
+  "ai_advanced_settings",
+  "ai_cost_preview",
+  "ai_progress",
+  "ai_results",
+  "ai_preview",
+  "ai_regenerate",
+  "ai_edit_studio",
+  "ai_save_collections",
+  "ai_publish_marketplace",
+  "ai_history",
+  "ai_credits_usage",
+];
 
 const EXPLORE_SUB_TABS: readonly MobileTab[] = [
   "explore",
@@ -241,27 +269,6 @@ const PROFILE_SUB_TABS: readonly MobileTab[] = [
   "creator_payout_account",
   "creator_withdrawal",
   "creator_transactions",
-  "ai_studio",
-  "ai_select_type",
-  "ai_wallpaper_gen",
-  "ai_theme_gen",
-  "ai_icon_gen",
-  "ai_widget_gen",
-  "ai_controls_gen",
-  "ai_ringtone_gen",
-  "ai_live_wallpaper_gen",
-  "ai_prompt_builder",
-  "ai_advanced_settings",
-  "ai_cost_preview",
-  "ai_progress",
-  "ai_results",
-  "ai_preview",
-  "ai_regenerate",
-  "ai_edit_studio",
-  "ai_save_collections",
-  "ai_publish_marketplace",
-  "ai_history",
-  "ai_credits_usage",
   "edit_profile",
   "change_avatar",
   "account_settings",
@@ -292,20 +299,25 @@ const PROFILE_SUB_TABS: readonly MobileTab[] = [
 ];
 
 export default function MobileBottomNav({
-activeTab,
-onTabChange,
+  activeTab,
+  onTabChange,
 }: MobileBottomNavProps) {
-return (
-<nav className="mobile-bottom-nav" aria-label="Mobile navigation">
-{tabs.map(({ id, label, Icon }) => {
-const active =
-  id === "explore"
-    ? EXPLORE_SUB_TABS.includes(activeTab)
-    : id === "saved"
-      ? SAVED_SUB_TABS.includes(activeTab)
-      : id === "profile"
-        ? PROFILE_SUB_TABS.includes(activeTab)
-        : activeTab === id;
+  const aiActive = AI_STUDIO_SUB_TABS.includes(activeTab);
+
+  function renderNavButton(tab: {
+    id: "home" | "explore" | "saved" | "profile";
+    label: string;
+    Icon: typeof House;
+  }) {
+    const { id, label, Icon } = tab;
+    const active =
+      id === "explore"
+        ? EXPLORE_SUB_TABS.includes(activeTab)
+        : id === "saved"
+          ? SAVED_SUB_TABS.includes(activeTab)
+          : id === "profile"
+            ? PROFILE_SUB_TABS.includes(activeTab)
+            : activeTab === id;
 
     return (
       <button
@@ -316,12 +328,27 @@ const active =
         aria-label={label}
         onClick={() => onTabChange(id)}
       >
-        <Icon size={20} strokeWidth={active ? 2.4 : 1.8} />
+        <Icon size={20} strokeWidth={active ? 2.4 : 1.85} />
         <span>{label}</span>
       </button>
     );
-  })}
-</nav>
+  }
 
-);
+  return (
+    <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
+      {leftTabs.map(renderNavButton)}
+
+      <button
+        type="button"
+        className={`mobile-nav-ai-orb${aiActive ? " is-active" : ""}`}
+        aria-current={aiActive ? "page" : undefined}
+        aria-label="Open AI Studio"
+        onClick={() => onTabChange("ai_studio")}
+      >
+        <Sparkles size={22} strokeWidth={2.2} />
+      </button>
+
+      {rightTabs.map(renderNavButton)}
+    </nav>
+  );
 }
