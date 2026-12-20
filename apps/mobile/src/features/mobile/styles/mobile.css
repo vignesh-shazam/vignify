@@ -4166,3 +4166,234 @@ img {
     animation: none !important;
   }
 }
+
+/* =========================================================
+   Cosmic Wallpapers Screen Rework
+   ========================================================= */
+.vignify-mobile-root .vignify-wall-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 2px 10px;
+}
+
+.vignify-mobile-root .vignify-wall-header-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: rgba(24, 18, 58, 0.56);
+  border: 1px solid rgba(167, 139, 250, 0.22);
+  color: #f8fafc;
+  backdrop-filter: blur(12px);
+  transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.vignify-mobile-root .vignify-wall-header-btn:active {
+  transform: scale(0.93);
+  background: rgba(124, 58, 237, 0.3);
+  border-color: rgba(192, 132, 252, 0.45);
+}
+
+.vignify-mobile-root .vignify-wall-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.vignify-mobile-root .vignify-wall-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.vignify-mobile-root .vignify-wall-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(226, 232, 240, 0.84);
+  background: rgba(22, 16, 54, 0.65);
+  border: 1px solid rgba(167, 139, 250, 0.2);
+  backdrop-filter: blur(10px);
+  transition: transform 0.18s ease, background 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+.vignify-mobile-root .vignify-wall-pill:active {
+  transform: scale(0.95);
+}
+
+.vignify-mobile-root .vignify-wall-pill.is-active {
+  color: #ffffff;
+  border-color: rgba(232, 121, 249, 0.55);
+  background: linear-gradient(135deg, #7c3aed 0%, #9333ea 58%, #ec4899 100%);
+  box-shadow: 0 6px 18px rgba(139, 92, 246, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.vignify-mobile-root .vignify-wall-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0 4px;
+}
+
+.vignify-mobile-root .vignify-wall-select-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.vignify-mobile-root .vignify-wall-select {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 34px;
+  padding: 0 26px 0 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #f1f5f9;
+  background: rgba(22, 16, 54, 0.72);
+  border: 1px solid rgba(167, 139, 250, 0.26);
+  backdrop-filter: blur(10px);
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.vignify-mobile-root .vignify-wall-select:focus {
+  border-color: rgba(168, 85, 247, 0.7);
+}
+
+.vignify-mobile-root .vignify-wall-select option {
+  background-color: #110e2d;
+  color: #f8fafc;
+}
+
+.vignify-mobile-root .vignify-wall-select-chevron {
+  position: absolute;
+  right: 9px;
+  pointer-events: none;
+  color: rgba(203, 213, 225, 0.8);
+}
+
+.vignify-mobile-root .vignify-wall-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #e2e8f0;
+  background: rgba(22, 16, 54, 0.72);
+  border: 1px solid rgba(167, 139, 250, 0.26);
+  backdrop-filter: blur(10px);
+  transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.vignify-mobile-root .vignify-wall-more-btn:active {
+  transform: scale(0.95);
+}
+
+.vignify-mobile-root .vignify-wall-more-btn.is-active {
+  color: #ffffff;
+  border-color: rgba(192, 132, 252, 0.65);
+  background: rgba(124, 58, 237, 0.36);
+  box-shadow: 0 0 14px rgba(139, 92, 246, 0.32);
+}
+
+.vignify-mobile-root .vignify-wall-layout-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  color: rgba(203, 213, 225, 0.75);
+  background: rgba(22, 16, 54, 0.72);
+  border: 1px solid rgba(167, 139, 250, 0.22);
+  transition: transform 0.16s ease, background 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+.vignify-mobile-root .vignify-wall-layout-btn:active {
+  transform: scale(0.93);
+}
+
+.vignify-mobile-root .vignify-wall-layout-btn.is-active {
+  color: #ffffff;
+  border-color: rgba(216, 180, 254, 0.6);
+  background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.45);
+}
+
+.vignify-mobile-root .vignify-wall-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 0.66;
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(15, 11, 42, 0.9);
+  border: 1px solid rgba(167, 139, 250, 0.24);
+  box-shadow: 0 8px 20px rgba(4, 3, 18, 0.48);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+}
+
+.vignify-mobile-root .vignify-wall-tile::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 44%;
+  background: linear-gradient(to top, rgba(5, 4, 18, 0.72), transparent);
+  pointer-events: none;
+}
+
+.vignify-mobile-root .vignify-wall-tile:active {
+  transform: scale(0.97);
+  border-color: rgba(192, 132, 252, 0.55);
+}
+
+.vignify-mobile-root .vignify-wall-tile-heart {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(6, 5, 22, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  transition: transform 0.16s ease, background-color 0.2s ease;
+}
+
+.vignify-mobile-root .vignify-wall-tile-heart:active {
+  transform: scale(0.88);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vignify-mobile-root .vignify-wall-header-btn,
+  .vignify-mobile-root .vignify-wall-pill,
+  .vignify-mobile-root .vignify-wall-more-btn,
+  .vignify-mobile-root .vignify-wall-layout-btn,
+  .vignify-mobile-root .vignify-wall-tile,
+  .vignify-mobile-root .vignify-wall-tile-heart {
+    transition: none !important;
+  }
+}

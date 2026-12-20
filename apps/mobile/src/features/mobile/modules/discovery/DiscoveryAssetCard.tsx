@@ -7,7 +7,7 @@ import {
 
 type DiscoveryAssetCardProps = {
   item: DiscoveryItem;
-  variant?: "grid" | "featured" | "row";
+  variant?: "grid" | "featured" | "row" | "tile";
   isSaved: boolean;
   onToggleSave: (id: string) => void;
   onSelect: (item: DiscoveryItem) => void;
@@ -122,6 +122,58 @@ export function DiscoveryAssetCard({
           <Heart
             size={17}
             className={isSaved ? "fill-pink-500 text-pink-400" : undefined}
+          />
+        </button>
+      </article>
+    );
+  }
+
+  if (variant === "tile") {
+    return (
+      <article className="vignify-wall-tile group">
+        <button
+          type="button"
+          onClick={() => onSelect(item)}
+          className="block h-full w-full text-left"
+          style={{ background: item.accentGradient }}
+          aria-label={`Preview ${item.title}`}
+        >
+          {!imageError && (
+            <img
+              src={item.imageUrl}
+              alt={item.title}
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+              onError={() => setImageError(true)}
+            />
+          )}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/25" />
+        </button>
+
+        {!item.isFree && (
+          <span
+            className="pointer-events-none absolute top-1.5 right-1.5 grid h-5 w-5 place-items-center rounded-full bg-gradient-to-br from-[#8b5cf6] to-[#ec4899] text-white shadow"
+            aria-label="Premium wallpaper"
+          >
+            <Crown size={10} aria-hidden="true" />
+          </span>
+        )}
+
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleSave(item.id);
+          }}
+          aria-label={
+            isSaved ? `Remove ${item.title} from saved` : `Save ${item.title}`
+          }
+          aria-pressed={isSaved}
+          className="vignify-wall-tile-heart"
+        >
+          <Heart
+            size={14}
+            className={isSaved ? "fill-pink-500 text-pink-400" : "text-white"}
           />
         </button>
       </article>

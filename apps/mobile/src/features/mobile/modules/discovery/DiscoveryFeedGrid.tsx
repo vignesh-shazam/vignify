@@ -10,6 +10,7 @@ import { DiscoveryAssetCard } from "./DiscoveryAssetCard.tsx";
 type DiscoveryFeedGridProps = {
   items: readonly DiscoveryItem[];
   layout?: "grid" | "row";
+  columns?: 2 | 3;
   loading: boolean;
   loadingMore: boolean;
   hasMore: boolean;
@@ -30,6 +31,7 @@ type DiscoveryFeedGridProps = {
 export function DiscoveryFeedGrid({
   items,
   layout = "grid",
+  columns = 2,
   loading,
   loadingMore,
   hasMore,
@@ -72,12 +74,14 @@ export function DiscoveryFeedGrid({
         className={
           layout === "row"
             ? "flex flex-col gap-3"
-            : "grid grid-cols-2 gap-3"
+            : columns === 3
+              ? "grid grid-cols-3 gap-2"
+              : "grid grid-cols-2 gap-3"
         }
         aria-busy="true"
         aria-label="Loading items"
       >
-        {Array.from({ length: 6 }).map((_, index) => (
+        {Array.from({ length: columns === 3 ? 9 : 6 }).map((_, index) => (
           <div
             key={index}
             className={
@@ -159,14 +163,20 @@ export function DiscoveryFeedGrid({
 
       <div
         className={
-          layout === "row" ? "flex flex-col gap-2.5" : "grid grid-cols-2 gap-3"
+          layout === "row"
+            ? "flex flex-col gap-2.5"
+            : columns === 3
+              ? "grid grid-cols-3 gap-2"
+              : "grid grid-cols-2 gap-3"
         }
       >
         {items.map((item) => (
           <DiscoveryAssetCard
             key={item.id}
             item={item}
-            variant={layout}
+            variant={
+              layout === "row" ? "row" : columns === 3 ? "tile" : "grid"
+            }
             isSaved={savedIds.includes(item.id)}
             onToggleSave={onToggleSave}
             onSelect={onSelect}

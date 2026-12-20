@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
+  ChevronDown,
   History,
   LayoutGrid,
   List,
-  RefreshCw,
   Search,
   SlidersHorizontal,
-  Sparkles,
   X,
 } from "lucide-react";
 import type {
@@ -15,19 +14,14 @@ import type {
   DiscoveryPricingFilter,
   DiscoverySortMode,
 } from "../../core/domain/discoveryModels.ts";
-import {
-  WALLPAPER_STYLE_COLLECTIONS,
-  type WallpaperFilterOptions,
-  type WallpaperOrientationFilter,
-  type WallpaperResolutionFilter,
+import type {
+  WallpaperFilterOptions,
+  WallpaperOrientationFilter,
+  WallpaperResolutionFilter,
 } from "../../core/domain/wallpaperModels.ts";
 import type { DiscoveryNetworkStatus } from "../../core/services/mobileDiscoveryService.ts";
-import {
-  ALL_CURATED_WALLPAPERS,
-  fetchWallpapersCatalogPage,
-} from "../../core/services/mobileWallpaperService.ts";
+import { fetchWallpapersCatalogPage } from "../../core/services/mobileWallpaperService.ts";
 import { MobileButton } from "../../shared/ui/MobileButton.tsx";
-import { DiscoveryAssetCard } from "../discovery/DiscoveryAssetCard.tsx";
 import { DiscoveryFeedGrid } from "../discovery/DiscoveryFeedGrid.tsx";
 import { DiscoveryPullToRefresh } from "../discovery/DiscoveryPullToRefresh.tsx";
 
@@ -43,12 +37,13 @@ type WallpapersListingScreenProps = {
 };
 
 const QUICK_STYLE_CHIPS = [
-  "All",
+  "Featured",
   "Nature",
+  "Anime",
+  "Space",
   "AMOLED",
   "Minimal",
   "Dark",
-  "Space",
   "Abstract",
 ] as const;
 
@@ -62,12 +57,17 @@ export function WallpapersListingScreen({
   onToggleSave,
   onSelectWallpaper,
 }: WallpapersListingScreenProps) {
+  const normalizedInitial =
+    !initialStyle || initialStyle === "All" || initialStyle === "Featured"
+      ? "All"
+      : initialStyle;
+
   const [filters, setFilters] = useState<WallpaperFilterOptions>(() => ({
-    style: initialStyle || "All",
+    style: normalizedInitial,
     resolution: "all",
     orientation: "all",
     pricing: "all",
-    sort: "trending",
+    sort: normalizedInitial === "All" ? "featured" : "trending",
     query: "",
   }));
 
@@ -137,7 +137,7 @@ export function WallpapersListingScreen({
       resolution: "all",
       orientation: "all",
       pricing: "all",
-      sort: "trending",
+      sort: "featured",
       query: "",
     });
   }
@@ -148,12 +148,11 @@ export function WallpapersListingScreen({
     (filters.pricing !== "all" ? 1 : 0) +
     (filters.style !== "All" ? 1 : 0);
 
-  const wallpaperOfDayItems = (
-    items.length > 0 ? items : ALL_CURATED_WALLPAPERS
-  ).slice(0, 5);
-
   return (
-    <section className="mobile-content" aria-label="Wallpapers Listing">
+    <section
+      className="mobile-content vm-screen-enter"
+      aria-label="Wallpapers Listing"
+    >
       <DiscoveryPullToRefresh
         refreshing={refreshing}
         onRefresh={() => {
@@ -161,204 +160,148 @@ export function WallpapersListingScreen({
           return loadCatalog(0, filters);
         }}
       >
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Go back"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
-            >
-              <ArrowLeft size={18} />
-            </button>
-            <div>
-              <h1 className="text-xl font-extrabold tracking-tight">
-                Wallpapers
-              </h1>
-              <p className="text-xs" style={{ color: "var(--mobile-muted)" }}>
-                4K, AMOLED & creator drops
-              </p>
-            </div>
-          </div>
+        {/* Minimal Centered Header (Back | Wallpapers | Search) */}
+        <div className="vignify-wall-header">
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="Go back"
+            className="vignify-wall-header-btn"
+          >
+            <ArrowLeft size={20} />
+          </button>
 
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={onOpenDownloadHistory}
-              aria-label="Download history"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
-            >
-              <History size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={onOpenSearch}
-              aria-label="Search wallpapers"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
-            >
-              <Search size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setRefreshing(true);
-                void loadCatalog(0, filters);
-              }}
-              aria-label="Refresh wallpapers"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
-            >
-              <RefreshCw
-                size={15}
-                className={refreshing ? "vm-spin" : undefined}
-              />
-            </button>
-          </div>
+          <h1 className="text-[18px] font-extrabold tracking-tight text-white">
+            Wallpapers
+          </h1>
+
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            aria-label="Search wallpapers"
+            className="vignify-wall-header-btn"
+          >
+            <Search size={19} />
+          </button>
         </div>
 
+        {/* Category Pills ("Featured" | "Nature" | "Anime" | "Space" ...) */}
         <div
-          className="flex gap-2 overflow-x-auto pb-1"
+          className="vignify-wall-pills"
           role="tablist"
           aria-label="Wallpaper style filters"
         >
-          {QUICK_STYLE_CHIPS.map((styleName) => {
+          {QUICK_STYLE_CHIPS.map((chip) => {
+            const targetStyle = chip === "Featured" ? "All" : chip;
             const active =
-              filters.style.toLowerCase() === styleName.toLowerCase();
+              filters.style.toLowerCase() === targetStyle.toLowerCase();
             return (
               <button
-                key={styleName}
+                key={chip}
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => updateFilters({ style: styleName })}
-                className={`vm-cosmic-pill min-h-[36px] shrink-0 rounded-full px-3.5 text-xs font-bold ${
-                  active ? "is-active" : ""
-                }`}
+                onClick={() =>
+                  updateFilters({
+                    style: targetStyle,
+                    sort: chip === "Featured" ? "featured" : filters.sort,
+                  })
+                }
+                className={`vignify-wall-pill${active ? " is-active" : ""}`}
               >
-                {styleName}
+                {chip}
               </button>
             );
           })}
         </div>
 
-        <div className="vm-cosmic-hero p-4 text-white">
-          <img
-            src="/images/live-wallpapers/hero-cosmos.jpg"
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-55"
-          />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#08071c]/90 via-[#1b1044]/65 to-transparent" />
-          <div className="relative z-10 max-w-[72%] space-y-2">
-            <h2 className="text-lg font-extrabold leading-tight tracking-tight">
-              Nature&apos;s Beauty in Your Hand
-            </h2>
-            <p className="text-[11px] text-purple-100/80">
-              Ultra-crisp 4K &amp; AMOLED backdrops tuned for OLED depth
-            </p>
-            <button
-              type="button"
-              onClick={() => updateFilters({ style: "Nature" })}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#d946ef] px-4 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(168,85,247,0.45)] transition active:scale-95"
-            >
-              Explore Nature →
-            </button>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between">
-            <h2 className="inline-flex items-center gap-1.5 text-sm font-bold">
-              <Sparkles size={15} className="text-[#c084fc]" aria-hidden="true" />
-              Wallpaper of the Day
-            </h2>
-            <button
-              type="button"
-              onClick={onOpenCategories}
-              className="min-h-[34px] text-xs font-bold text-[#c084fc]"
-            >
-              Styles ({WALLPAPER_STYLE_COLLECTIONS.length})
-            </button>
-          </div>
-
-          <div className="flex gap-3 overflow-x-auto pb-1">
-            {wallpaperOfDayItems.map((item) => (
-              <DiscoveryAssetCard
-                key={`wod-${item.id}`}
-                item={item}
-                variant="featured"
-                isSaved={savedIds.includes(item.id)}
-                onToggleSave={onToggleSave}
-                onSelect={onSelectWallpaper}
-              />
-            ))}
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => setFilterSheetOpen(true)}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 text-xs font-bold"
-            style={{
-              background:
-                activeFilterCount > 0
-                  ? "rgba(139, 92, 246, 0.22)"
-                  : "var(--mobile-surface)",
-              borderColor:
-                activeFilterCount > 0
-                  ? "#c084fc"
-                  : "var(--mobile-border)",
-            }}
-          >
-            <SlidersHorizontal size={14} aria-hidden="true" />
-            <span>
-              Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
-            </span>
-          </button>
-
-          <div className="flex items-center gap-1.5">
-            {activeFilterCount > 0 && (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="min-h-[36px] px-2 text-xs font-bold text-[#c084fc]"
+        {/* Compact Dropdown Filter Bar ("All v" | "4K v" | Grid / List Toggle) */}
+        <div className="vignify-wall-toolbar">
+          <div className="flex min-w-0 items-center gap-2">
+            <label className="vignify-wall-select-wrap">
+              <span className="sr-only">Filter by price</span>
+              <select
+                aria-label="Filter by price"
+                value={filters.pricing}
+                onChange={(e) =>
+                  updateFilters({
+                    pricing: e.target.value as DiscoveryPricingFilter,
+                  })
+                }
+                className="vignify-wall-select"
               >
-                Reset
-              </button>
-            )}
+                <option value="all">All</option>
+                <option value="free">Free</option>
+                <option value="premium">Premium</option>
+              </select>
+              <ChevronDown
+                size={13}
+                className="vignify-wall-select-chevron"
+                aria-hidden="true"
+              />
+            </label>
+
+            <label className="vignify-wall-select-wrap">
+              <span className="sr-only">Filter by resolution</span>
+              <select
+                aria-label="Filter by resolution"
+                value={filters.resolution}
+                onChange={(e) =>
+                  updateFilters({
+                    resolution: e.target.value as WallpaperResolutionFilter,
+                  })
+                }
+                className="vignify-wall-select"
+              >
+                <option value="all">All Res</option>
+                <option value="4k">4K</option>
+                <option value="qhd">2K QHD</option>
+                <option value="fhd">Full HD</option>
+              </select>
+              <ChevronDown
+                size={13}
+                className="vignify-wall-select-chevron"
+                aria-hidden="true"
+              />
+            </label>
+
             <button
               type="button"
-              onClick={() =>
-                setLayoutMode((prev) => (prev === "grid" ? "row" : "grid"))
-              }
-              aria-label={`Switch to ${layoutMode === "grid" ? "list" : "grid"} layout`}
-              className="grid h-9 w-9 place-items-center rounded-xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
+              onClick={() => setFilterSheetOpen(true)}
+              aria-label="More wallpaper filters"
+              className={`vignify-wall-more-btn${activeFilterCount > 0 ? " is-active" : ""}`}
             >
-              {layoutMode === "grid" ? (
-                <List size={15} />
-              ) : (
-                <LayoutGrid size={15} />
+              <SlidersHorizontal size={14} aria-hidden="true" />
+              {activeFilterCount > 0 && (
+                <span className="text-[11px] font-extrabold">
+                  {activeFilterCount}
+                </span>
               )}
+            </button>
+          </div>
+
+          <div
+            className="flex shrink-0 items-center gap-1.5"
+            role="group"
+            aria-label="Layout mode"
+          >
+            <button
+              type="button"
+              onClick={() => setLayoutMode("grid")}
+              aria-label="3-column grid layout"
+              aria-pressed={layoutMode === "grid"}
+              className={`vignify-wall-layout-btn${layoutMode === "grid" ? " is-active" : ""}`}
+            >
+              <LayoutGrid size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setLayoutMode("row")}
+              aria-label="List layout"
+              aria-pressed={layoutMode === "row"}
+              className={`vignify-wall-layout-btn${layoutMode === "row" ? " is-active" : ""}`}
+            >
+              <List size={16} />
             </button>
           </div>
         </div>
@@ -366,6 +309,7 @@ export function WallpapersListingScreen({
         <DiscoveryFeedGrid
           items={items}
           layout={layoutMode}
+          columns={3}
           loading={loading}
           loadingMore={loadingMore}
           hasMore={hasMore}
@@ -394,37 +338,51 @@ export function WallpapersListingScreen({
 
       {filterSheetOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-3 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-label="Wallpaper filters"
         >
-          <div
-            className="flex w-full max-w-[440px] flex-col gap-4 rounded-3xl border p-5 shadow-2xl"
-            style={{
-              background: "var(--mobile-bg)",
-              borderColor: "var(--mobile-border)",
-              color: "var(--mobile-text)",
-            }}
-          >
+          <div className="vm-cosmic-card flex w-full max-w-[440px] flex-col gap-4 rounded-3xl p-5 shadow-2xl">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-extrabold">Wallpaper Filters</h2>
-              <button
-                type="button"
-                onClick={() => setFilterSheetOpen(false)}
-                aria-label="Close filter sheet"
-                className="grid h-10 w-10 place-items-center rounded-xl border"
-                style={{
-                  background: "var(--mobile-surface)",
-                  borderColor: "var(--mobile-border)",
-                }}
-              >
-                <X size={16} />
-              </button>
+              <h2 className="text-base font-extrabold text-white">
+                Wallpaper Filters
+              </h2>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterSheetOpen(false);
+                    onOpenDownloadHistory();
+                  }}
+                  aria-label="Download history"
+                  className="grid h-9 w-9 place-items-center rounded-xl border border-white/15 bg-white/10 text-white"
+                >
+                  <History size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterSheetOpen(false);
+                    onOpenCategories();
+                  }}
+                  className="rounded-xl border border-purple-400/35 bg-purple-500/20 px-2.5 py-1.5 text-[11px] font-bold text-purple-200"
+                >
+                  Styles
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFilterSheetOpen(false)}
+                  aria-label="Close filter sheet"
+                  className="grid h-9 w-9 place-items-center rounded-xl border border-white/15 bg-white/10 text-white"
+                >
+                  <X size={16} />
+                </button>
+              </div>
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <span className="text-xs font-bold uppercase opacity-75">
+              <span className="text-xs font-bold uppercase text-[#a6add4]">
                 Resolution
               </span>
               <div className="flex flex-wrap gap-2">
@@ -444,19 +402,9 @@ export function WallpapersListingScreen({
                         resolution: id as WallpaperResolutionFilter,
                       })
                     }
-                    className={`min-h-[36px] rounded-xl border px-3 text-xs font-bold ${
-                      filters.resolution === id
-                        ? "border-[#c084fc] bg-purple-500/20 text-[#e9d5ff]"
-                        : ""
+                    className={`vm-cosmic-pill min-h-[36px] rounded-xl px-3 text-xs font-bold ${
+                      filters.resolution === id ? "is-active" : ""
                     }`}
-                    style={
-                      filters.resolution === id
-                        ? undefined
-                        : {
-                            background: "var(--mobile-surface)",
-                            borderColor: "var(--mobile-border)",
-                          }
-                    }
                   >
                     {label}
                   </button>
@@ -465,7 +413,7 @@ export function WallpapersListingScreen({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <span className="text-xs font-bold uppercase opacity-75">
+              <span className="text-xs font-bold uppercase text-[#a6add4]">
                 Orientation
               </span>
               <div className="flex flex-wrap gap-2">
@@ -485,19 +433,9 @@ export function WallpapersListingScreen({
                         orientation: id as WallpaperOrientationFilter,
                       })
                     }
-                    className={`min-h-[36px] rounded-xl border px-3 text-xs font-bold ${
-                      filters.orientation === id
-                        ? "border-[#c084fc] bg-purple-500/20 text-[#e9d5ff]"
-                        : ""
+                    className={`vm-cosmic-pill min-h-[36px] rounded-xl px-3 text-xs font-bold ${
+                      filters.orientation === id ? "is-active" : ""
                     }`}
-                    style={
-                      filters.orientation === id
-                        ? undefined
-                        : {
-                            background: "var(--mobile-surface)",
-                            borderColor: "var(--mobile-border)",
-                          }
-                    }
                   >
                     {label}
                   </button>
@@ -506,8 +444,8 @@ export function WallpapersListingScreen({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <span className="text-xs font-bold uppercase opacity-75">
-                License & Sort
+              <span className="text-xs font-bold uppercase text-[#a6add4]">
+                License &amp; Sort
               </span>
               <div className="grid grid-cols-2 gap-2">
                 <select
@@ -518,14 +456,9 @@ export function WallpapersListingScreen({
                       pricing: e.target.value as DiscoveryPricingFilter,
                     })
                   }
-                  className="min-h-[42px] rounded-xl border px-3 text-xs font-semibold"
-                  style={{
-                    background: "var(--mobile-surface)",
-                    borderColor: "var(--mobile-border)",
-                    color: "var(--mobile-text)",
-                  }}
+                  className="min-h-[42px] rounded-xl border border-purple-400/25 bg-[#120e2e] px-3 text-xs font-semibold text-white"
                 >
-                  <option value="all">Free & Premium</option>
+                  <option value="all">Free &amp; Premium</option>
                   <option value="free">Free Only</option>
                   <option value="premium">Premium (INR)</option>
                 </select>
@@ -538,12 +471,7 @@ export function WallpapersListingScreen({
                       sort: e.target.value as DiscoverySortMode,
                     })
                   }
-                  className="min-h-[42px] rounded-xl border px-3 text-xs font-semibold"
-                  style={{
-                    background: "var(--mobile-surface)",
-                    borderColor: "var(--mobile-border)",
-                    color: "var(--mobile-text)",
-                  }}
+                  className="min-h-[42px] rounded-xl border border-purple-400/25 bg-[#120e2e] px-3 text-xs font-semibold text-white"
                 >
                   <option value="trending">Most Downloaded</option>
                   <option value="latest">Newest First</option>
