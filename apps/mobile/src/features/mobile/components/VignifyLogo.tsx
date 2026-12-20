@@ -6,7 +6,7 @@ type VignifyLogoProps = {
   size?: number;
   className?: string;
   ariaLabel?: string;
-  variant?: "flat" | "cosmic";
+  variant?: "flat" | "cosmic" | "butterfly";
 };
 
 export default function VignifyLogo({
@@ -15,6 +15,88 @@ export default function VignifyLogo({
   ariaLabel = "Vignify",
   variant = "flat",
 }: VignifyLogoProps) {
+  if (variant === "butterfly") {
+    const butterflyHeight = Math.round(size * 0.88);
+    return (
+      <svg
+        className={className}
+        style={{
+          width: size,
+          height: butterflyHeight,
+          display: "block",
+          flexShrink: 0,
+          overflow: "visible",
+        }}
+        viewBox="0 0 120 104"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        role="img"
+        aria-label={ariaLabel}
+      >
+        <defs>
+          <linearGradient id="vb-wing-left" x1="16" y1="12" x2="60" y2="86" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#FFA3FF" />
+            <stop offset="0.45" stopColor="#D946EF" />
+            <stop offset="1" stopColor="#6D28D9" />
+          </linearGradient>
+          <linearGradient id="vb-wing-right" x1="104" y1="12" x2="60" y2="86" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#F5A6FF" />
+            <stop offset="0.45" stopColor="#C026D3" />
+            <stop offset="1" stopColor="#7C3AED" />
+          </linearGradient>
+          <linearGradient id="vb-petal-inner" x1="60" y1="42" x2="60" y2="92" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#A855F7" stopOpacity="0.92" />
+            <stop offset="1" stopColor="#4338CA" />
+          </linearGradient>
+          <filter id="vb-soft-bloom" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="3.2" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <g filter="url(#vb-soft-bloom)">
+          {/* Upper left butterfly wing */}
+          <path
+            d="M 16 14 C 31 14 48 34 57 62 C 58.5 67 57 74 53 76 C 36 69 17 48 14 23 C 13.5 17.8 14.2 14 16 14 Z"
+            fill="url(#vb-wing-left)"
+          />
+          {/* Upper right butterfly wing */}
+          <path
+            d="M 104 14 C 89 14 72 34 63 62 C 61.5 67 63 74 67 76 C 84 69 103 48 106 23 C 106.5 17.8 105.8 14 104 14 Z"
+            fill="url(#vb-wing-right)"
+          />
+          {/* Inner lower twin petals framing the bottom vertex */}
+          <path
+            d="M 55 56 C 46 58 34 68 38 80 C 41 88 53 91 59 83 C 60.5 76 59 64 55 56 Z"
+            fill="url(#vb-petal-inner)"
+          />
+          <path
+            d="M 65 56 C 74 58 86 68 82 80 C 79 88 67 91 61 83 C 59.5 76 61 64 65 56 Z"
+            fill="url(#vb-petal-inner)"
+          />
+          {/* Crisp top edge specular glint */}
+          <path
+            d="M 17 16.5 C 29 17.5 42 32 50 51"
+            stroke="#FFFFFF"
+            strokeOpacity="0.45"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 103 16.5 C 91 17.5 78 32 70 51"
+            stroke="#FFFFFF"
+            strokeOpacity="0.45"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </g>
+      </svg>
+    );
+  }
+
   if (variant === "cosmic") {
     const cosmicHeight = Math.round(size * 0.76);
     return (

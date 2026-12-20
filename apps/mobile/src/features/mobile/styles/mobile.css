@@ -3252,3 +3252,394 @@ img {
     transition: none !important;
   }
 }
+
+/* Vignify Authentication Screens (MOB-007 Login & MOB-008 Create Account) */
+.vignify-mobile-root .vignify-auth {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  max-width: 440px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin-inline: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  isolation: isolate;
+  padding:
+    calc(14px + env(safe-area-inset-top)) 24px calc(22px + env(safe-area-inset-bottom));
+  background-color: #070416;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(7, 4, 22, 0.34) 0%,
+      rgba(10, 6, 30, 0.42) 38%,
+      rgba(8, 5, 24, 0.88) 74%,
+      rgba(6, 4, 18, 0.96) 100%
+    ),
+    url("/images/vignify/auth-crystal-bg.jpg");
+  background-position: center top;
+  background-size: cover;
+  color: #ffffff;
+}
+
+.vignify-mobile-root .vignify-auth-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+}
+
+.vignify-mobile-root .vignify-auth-back {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgba(167, 139, 250, 0.24);
+  border-radius: 12px;
+  background: rgba(18, 12, 42, 0.55);
+  color: #eef0ff;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+  transition: transform 150ms ease, border-color 160ms ease;
+}
+
+.vignify-mobile-root .vignify-auth-back:active {
+  transform: scale(0.92);
+}
+
+.vignify-mobile-root .vignify-auth-guest-link {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid rgba(167, 139, 250, 0.24);
+  border-radius: 999px;
+  background: rgba(18, 12, 42, 0.5);
+  color: rgba(226, 224, 250, 0.86);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.vignify-mobile-root .vignify-auth-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+  animation: vignify-splash-appear 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.vignify-mobile-root .vignify-auth-emblem {
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 6px 20px rgba(217, 70, 239, 0.45));
+}
+
+.vignify-mobile-root .vignify-auth-brand-wordmark {
+  color: #ffffff;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  line-height: 1.05;
+  text-shadow: 0 4px 18px rgba(4, 3, 20, 0.72);
+}
+
+.vignify-mobile-root .vignify-auth-brand-tagline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 0;
+  color: rgba(225, 223, 248, 0.88);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+}
+
+.vignify-mobile-root .vignify-auth-dot {
+  display: inline-block;
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: #c084fc;
+}
+
+.vignify-mobile-root .vignify-auth-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  animation: vignify-splash-appear 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.vignify-mobile-root .vignify-auth-heading h1 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  line-height: 1.15;
+}
+
+.vignify-mobile-root .vignify-auth-heading p {
+  margin: 5px 0 0;
+  color: rgba(203, 202, 232, 0.84);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.vignify-mobile-root .vignify-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.vignify-mobile-root .vignify-auth-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  border-radius: 14px;
+  background: rgba(20, 14, 48, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
+.vignify-mobile-root .vignify-auth-input-wrap:focus-within {
+  border-color: rgba(217, 70, 239, 0.78);
+  background: rgba(26, 18, 60, 0.84);
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.22);
+}
+
+.vignify-mobile-root .vignify-auth-input-icon {
+  position: absolute;
+  left: 15px;
+  color: rgba(196, 181, 253, 0.72);
+  pointer-events: none;
+}
+
+.vignify-mobile-root .vignify-auth-input {
+  width: 100%;
+  min-height: 49px;
+  padding: 0 16px 0 44px;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+  outline: none;
+}
+
+.vignify-mobile-root .vignify-auth-input.has-trailing {
+  padding-right: 46px;
+}
+
+.vignify-mobile-root .vignify-auth-input::placeholder {
+  color: rgba(194, 192, 224, 0.64);
+}
+
+.vignify-mobile-root .vignify-auth-eye-btn {
+  position: absolute;
+  right: 8px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(196, 181, 253, 0.82);
+  cursor: pointer;
+}
+
+.vignify-mobile-root .vignify-auth-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: -2px;
+  font-size: 12.5px;
+}
+
+.vignify-mobile-root .vignify-auth-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  color: rgba(219, 217, 244, 0.86);
+  cursor: pointer;
+}
+
+.vignify-mobile-root .vignify-auth-terms-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 2px 0;
+  color: rgba(212, 210, 238, 0.86);
+  font-size: 12px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.vignify-mobile-root .vignify-auth-checkbox {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  accent-color: #c084fc;
+  cursor: pointer;
+}
+
+.vignify-mobile-root .vignify-auth-forgot {
+  min-height: 34px;
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: #c084fc;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vignify-mobile-root .vignify-auth-forgot:hover {
+  text-decoration: underline;
+}
+
+.vignify-mobile-root .vignify-auth-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  margin-top: 2px;
+  padding: 0 22px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  background: linear-gradient(92deg, #ef5aff 0%, #9333ea 52%, #3b82f6 100%);
+  color: #ffffff;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  cursor: pointer;
+  box-shadow:
+    0 10px 28px rgba(168, 85, 247, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  transition: transform 150ms ease, opacity 150ms ease;
+}
+
+.vignify-mobile-root .vignify-auth-submit-btn:active {
+  transform: scale(0.975);
+}
+
+.vignify-mobile-root .vignify-auth-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.vignify-mobile-root .vignify-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 2px 0;
+  color: rgba(196, 194, 224, 0.72);
+  font-size: 12px;
+}
+
+.vignify-mobile-root .vignify-auth-divider-line {
+  flex: 1;
+  height: 1px;
+  background: rgba(167, 139, 250, 0.22);
+}
+
+.vignify-mobile-root .vignify-auth-alt-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vignify-mobile-root .vignify-auth-google-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #111827;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(4, 3, 20, 0.35);
+  transition: transform 150ms ease, background 150ms ease, opacity 150ms ease;
+}
+
+.vignify-mobile-root .vignify-auth-google-btn:active {
+  transform: scale(0.975);
+}
+
+.vignify-mobile-root .vignify-auth-magic-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1px solid rgba(192, 132, 252, 0.34);
+  border-radius: 999px;
+  background: rgba(19, 14, 44, 0.68);
+  color: #f3f1ff;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: transform 150ms ease, border-color 150ms ease, opacity 150ms ease;
+}
+
+.vignify-mobile-root .vignify-auth-magic-btn:active {
+  transform: scale(0.975);
+}
+
+.vignify-mobile-root .vignify-auth-footer {
+  padding-top: 2px;
+  text-align: center;
+  color: rgba(206, 204, 234, 0.84);
+  font-size: 13px;
+}
+
+.vignify-mobile-root .vignify-auth-footer p {
+  margin: 0;
+}
+
+.vignify-mobile-root .vignify-auth-switch-link {
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: #c084fc;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vignify-mobile-root .vignify-auth-switch-link:hover {
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vignify-mobile-root .vignify-auth *,
+  .vignify-mobile-root .vignify-auth-brand,
+  .vignify-mobile-root .vignify-auth-body {
+    animation: none !important;
+    transition: none !important;
+  }
+}

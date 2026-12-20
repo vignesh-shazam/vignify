@@ -542,6 +542,14 @@ export default function MobileApp() {
             setRecoveryLinkError(null);
             setEntryStage("auth");
             setAuthView("reset");
+          } else if (event === "SIGNED_IN" && nextSession) {
+            setGuestMode(false);
+            setGuestModeSaved(false);
+            setPendingVerifyEmail("");
+            setPendingVerifyEmailState("");
+            setEntryStage((curr) =>
+              curr === "auth" || curr === "welcome" ? "app" : curr,
+            );
           }
         },
       );

@@ -67,7 +67,7 @@ export default function SplashScreen({ onResolved }: SplashScreenProps) {
     setProgress(42);
     setStatusLabel("Checking cold-start deep links...");
 
-    // Step 2: Check cold-start Capacitor launch URL if present
+    // Step 2: Check cold-start Capacitor launch URL or browser OAuth/magic-link redirect params
     let deepLinkKind: "recovery" | "signup_verify" | "pkce_code" | null = null;
     let deepLinkError: string | null = null;
     try {
@@ -86,6 +86,31 @@ export default function SplashScreen({ onResolved }: SplashScreenProps) {
       }
     } catch {
       // Launch URL unavailable on browser preview.
+    }
+
+    if (
+      !deepLinkKind &&
+      typeof window !== "undefined" &&
+      (window.location.search.includes("code=") ||
+        window.location.search.includes("error=") ||
+        window.location.hash.includes("access_token="))
+    ) {
+      const applied = await applyAuthDeepLink(window.location.href);
+      if (
+        applied.kind === "recovery" ||
+        applied.kind === "signup_verify" ||
+        applied.kind === "pkce_code"
+      ) {
+        deepLinkKind = applied.kind;
+      }
+      if (applied.errorMessage) {
+        deepLinkError = applied.errorMessage;
+      }
+      try {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      } catch {
+        // Ignore history state issues in restricted webviews.
+      }
     }
 
     setProgress(68);

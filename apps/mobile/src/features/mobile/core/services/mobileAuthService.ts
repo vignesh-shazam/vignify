@@ -1,4 +1,5 @@
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
+import { Capacitor } from "@capacitor/core";
 import { createMobileSupabaseClient } from "@/lib/supabase";
 import {
   mapSafeAuthError,
@@ -23,6 +24,111 @@ export type SignUpOutcome =
 
 export const MOBILE_RESET_REDIRECT_URI = "vignify://reset-password";
 export const MOBILE_VERIFY_REDIRECT_URI = "vignify://auth/verify";
+
+function resolveAuthRedirectUri(fallback: string): string {
+  if (Capacitor.isNativePlatform()) {
+    return fallback;
+  }
+  if (typeof window !== "undefined" && window.location?.origin) {
+    return window.location.origin;
+  }
+  return fallback;
+}
+
+export async function signInWithGoogleOAuth(): Promise<
+  { ok: true } | { ok: false; error: string }
+> {
+  if (isDeviceOffline()) {
+    return { ok: false, error: mapSafeAuthError(null, { isOffline: true }) };
+  }
+
+  try {
+    const supabase = createMobileSupabaseClient();
+    const res = await withTimeout(
+      supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: resolveAuthRedirectUri(MOBILE_VERIFY_REDIRECT_URI),
+          queryParams: {
+            access_type: "offline",
+            prompt: "select_account",
+          },
+        },
+      }),
+      12000,
+      "Google sign-in request timed out",
+    );
+
+    if (!res.ok) {
+      return {
+        ok: false,
+        error: mapSafeAuthError(res.error, { isOffline: isDeviceOffline() }),
+      };
+    }
+
+    if (res.value.error) {
+      return {
+        ok: false,
+        error: mapSafeAuthError(res.value.error, { isOffline: isDeviceOffline() }),
+      };
+    }
+
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error: mapSafeAuthError(err, { isOffline: isDeviceOffline() }),
+    };
+  }
+}
+
+export async function sendMagicEmailLink(
+  rawEmail: string,
+): Promise<{ ok: true; message: string } | { ok: false; error: string }> {
+  if (isDeviceOffline()) {
+    return { ok: false, error: mapSafeAuthError(null, { isOffline: true }) };
+  }
+
+  const email = normalizeEmail(rawEmail);
+  try {
+    const supabase = createMobileSupabaseClient();
+    const res = await withTimeout(
+      supabase.auth.signInWithOtp({
+        email,
+        options: {
+          shouldCreateUser: true,
+          emailRedirectTo: resolveAuthRedirectUri(MOBILE_VERIFY_REDIRECT_URI),
+        },
+      }),
+      12000,
+      "Magic link request timed out",
+    );
+
+    if (!res.ok) {
+      return {
+        ok: false,
+        error: mapSafeAuthError(res.error, { isOffline: isDeviceOffline() }),
+      };
+    }
+
+    if (res.value.error) {
+      return {
+        ok: false,
+        error: mapSafeAuthError(res.value.error, { isOffline: isDeviceOffline() }),
+      };
+    }
+
+    return {
+      ok: true,
+      message: `Magic sign-in link sent to ${email}. Open the email link to continue.`,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      error: mapSafeAuthError(err, { isOffline: isDeviceOffline() }),
+    };
+  }
+}
 
 export function isDeviceOffline(): boolean {
   if (typeof navigator === "undefined") return false;
