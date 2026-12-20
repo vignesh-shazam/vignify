@@ -131,14 +131,8 @@ export function AiGenerationResultsScreen({
           />
         ) : (
           <>
-            <div
-              className="mobile-card relative overflow-hidden p-0"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <div className="relative h-72 w-full overflow-hidden">
+            <div className="vm-cosmic-card relative overflow-hidden rounded-3xl p-0">
+              <div className="relative h-80 w-full overflow-hidden">
                 <img
                   src={activeVariant.previewDataUrl}
                   alt={activeVariant.label}

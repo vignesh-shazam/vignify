@@ -33,14 +33,9 @@ export function RingtoneCatalogCard({
 
   return (
     <article
-      className="relative flex flex-col gap-2.5 overflow-hidden rounded-2xl border p-3.5 transition-colors"
+      className="vm-cosmic-card relative flex flex-col gap-2.5 overflow-hidden rounded-2xl p-3.5"
       style={{
-        background: isActiveTrack
-          ? "var(--mobile-surface-raised)"
-          : "var(--mobile-surface)",
-        borderColor: isActiveTrack
-          ? "var(--mobile-accent)"
-          : "var(--mobile-border)",
+        borderColor: isActiveTrack ? "var(--mobile-accent)" : undefined,
       }}
     >
       <div className="flex items-center gap-3">

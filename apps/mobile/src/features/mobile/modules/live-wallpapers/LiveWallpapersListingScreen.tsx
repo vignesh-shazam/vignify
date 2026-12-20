@@ -278,17 +278,9 @@ export function LiveWallpapersListingScreen({
                   onClick={() =>
                     setFilters((prev) => ({ ...prev, category: cat }))
                   }
-                  className={`min-h-[36px] shrink-0 rounded-full border px-3 text-xs font-bold ${
-                    active ? "border-purple-400 bg-purple-600 text-white" : ""
+                  className={`vm-cosmic-pill min-h-[36px] shrink-0 rounded-full px-3 text-xs font-bold ${
+                    active ? "is-active" : ""
                   }`}
-                  style={
-                    active
-                      ? undefined
-                      : {
-                          borderColor: "var(--mobile-border)",
-                          background: "var(--mobile-surface)",
-                        }
-                  }
                 >
                   {cat}
                 </button>

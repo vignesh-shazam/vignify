@@ -105,18 +105,16 @@ export function ExploreScreen({
         <button
           type="button"
           onClick={onOpenUniversalSearch}
-          className="flex min-h-[46px] w-full items-center gap-2.5 rounded-2xl border px-3.5 text-left text-xs"
+          className="vm-cosmic-card flex min-h-[46px] w-full items-center gap-2.5 rounded-2xl px-3.5 text-left text-xs"
           style={{
-            background: "var(--mobile-surface)",
-            borderColor: "var(--mobile-border)",
             color: "var(--mobile-muted)",
           }}
         >
-          <Search size={16} aria-hidden="true" />
+          <Search size={16} className="text-[#c084fc]" aria-hidden="true" />
           <span className="flex-1 truncate">
             {queryFilter
               ? `Searching: "${queryFilter}"`
-              : "Search wallpapers, themes, icons, ringtones..."}
+              : "Search anything..."}
           </span>
         </button>
 
@@ -130,19 +128,9 @@ export function ExploreScreen({
             role="tab"
             aria-selected={category === "all"}
             onClick={() => onCategoryChange("all")}
-            className={`min-h-[38px] shrink-0 rounded-full border px-3.5 text-xs font-bold transition-colors ${
-              category === "all"
-                ? "border-transparent bg-gradient-to-r from-[#8b5cf6] to-[#c026d3] text-white"
-                : ""
+            className={`vm-cosmic-pill min-h-[38px] shrink-0 rounded-full px-4 text-xs font-bold ${
+              category === "all" ? "is-active" : ""
             }`}
-            style={
-              category === "all"
-                ? undefined
-                : {
-                    background: "var(--mobile-surface)",
-                    borderColor: "var(--mobile-border)",
-                  }
-            }
           >
             All
           </button>
@@ -155,24 +143,87 @@ export function ExploreScreen({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onCategoryChange(cat.slug)}
-                className={`min-h-[38px] shrink-0 rounded-full border px-3.5 text-xs font-bold transition-colors ${
-                  active
-                    ? "border-transparent bg-gradient-to-r from-[#8b5cf6] to-[#c026d3] text-white"
-                    : ""
+                className={`vm-cosmic-pill min-h-[38px] shrink-0 rounded-full px-4 text-xs font-bold ${
+                  active ? "is-active" : ""
                 }`}
-                style={
-                  active
-                    ? undefined
-                    : {
-                        background: "var(--mobile-surface)",
-                        borderColor: "var(--mobile-border)",
-                      }
-                }
               >
                 {cat.shortLabel}
               </button>
             );
           })}
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold tracking-tight">
+              Popular Categories
+            </h2>
+            <button
+              type="button"
+              onClick={onOpenCategories}
+              className="text-xs font-bold text-[#c084fc]"
+            >
+              See All
+            </button>
+          </div>
+          <div className="grid grid-cols-3 gap-2.5">
+            {(
+              [
+                {
+                  slug: "themes",
+                  label: "Themes",
+                  img: "/images/live-wallpapers/tile-fantasy.jpg",
+                },
+                {
+                  slug: "wallpapers",
+                  label: "Wallpapers",
+                  img: "/images/live-wallpapers/hero-cosmos.jpg",
+                },
+                {
+                  slug: "icon-packs",
+                  label: "Icons",
+                  img: "/images/live-wallpapers/digital-tunnel.jpg",
+                },
+                {
+                  slug: "ringtones",
+                  label: "Ringtones",
+                  img: "/images/live-wallpapers/cherry-blossom.jpg",
+                },
+                {
+                  slug: "widgets",
+                  label: "Widgets",
+                  img: "/images/live-wallpapers/space-explorer.jpg",
+                },
+                {
+                  slug: "controls",
+                  label: "Controls",
+                  img: "/images/live-wallpapers/tile-scifi.jpg",
+                },
+              ] as const
+            ).map((tile) => {
+              const selected = category === tile.slug;
+              return (
+                <button
+                  key={tile.slug}
+                  type="button"
+                  onClick={() => onCategoryChange(tile.slug)}
+                  className={`vm-cosmic-card relative flex h-24 flex-col justify-end overflow-hidden rounded-2xl p-2 text-left ${
+                    selected ? "ring-2 ring-[#c084fc]" : ""
+                  }`}
+                >
+                  <img
+                    src={tile.img}
+                    alt={tile.label}
+                    className="absolute inset-0 h-full w-full object-cover opacity-75"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050510]/95 via-[#050510]/35 to-transparent" />
+                  <span className="relative z-10 text-xs font-extrabold text-white">
+                    {tile.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <FeaturedCollectionCarousel
@@ -198,17 +249,9 @@ export function ExploreScreen({
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSortMode(id)}
-                  className={`min-h-[36px] rounded-xl border px-3 text-xs font-bold ${
-                    active ? "border-[#c084fc] bg-purple-500/20 text-[#e9d5ff]" : ""
+                  className={`vm-cosmic-pill min-h-[36px] rounded-xl px-3 text-xs font-bold ${
+                    active ? "is-active" : ""
                   }`}
-                  style={
-                    active
-                      ? undefined
-                      : {
-                          background: "var(--mobile-surface)",
-                          borderColor: "var(--mobile-border)",
-                        }
-                  }
                 >
                   {label}
                 </button>

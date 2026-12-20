@@ -2,11 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 import {
   ArrowLeft,
   BookmarkCheck,
+  Footprints,
   Grid2x2,
   Loader2,
   RefreshCw,
   Search,
   SlidersHorizontal,
+  Sun,
   X,
 } from "lucide-react";
 import type {
@@ -201,6 +203,49 @@ export function WidgetsListingScreen({
           </div>
         </div>
 
+        <div className="grid grid-cols-2 gap-2.5" aria-label="Featured live widget presets">
+          <button
+            type="button"
+            onClick={() =>
+              setFilters((prev) => ({ ...prev, category: "Clock" }))
+            }
+            className="vm-cosmic-card flex items-center justify-between rounded-2xl p-3 text-left"
+          >
+            <div>
+              <span className="text-xl font-extrabold tabular-nums tracking-tight">
+                10:24
+              </span>
+              <p className="text-[10.5px]" style={{ color: "var(--mobile-muted)" }}>
+                Tue, Dec 10
+              </p>
+            </div>
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-amber-400/15 text-amber-300">
+              <Sun size={18} aria-hidden="true" />
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              setFilters((prev) => ({ ...prev, category: "Fitness" }))
+            }
+            className="vm-cosmic-card flex items-center justify-between rounded-2xl p-3 text-left"
+          >
+            <div>
+              <span className="inline-flex items-center gap-1 text-sm font-extrabold text-emerald-300">
+                <Footprints size={14} aria-hidden="true" />
+                6,864
+              </span>
+              <p className="text-[10.5px]" style={{ color: "var(--mobile-muted)" }}>
+                Steps Preset
+              </p>
+            </div>
+            <span className="grid h-9 w-9 place-items-center rounded-full border-2 border-emerald-400/70 bg-emerald-500/15 text-[10px] font-extrabold text-emerald-200">
+              68%
+            </span>
+          </button>
+        </div>
+
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-extrabold tracking-wide uppercase opacity-80">
@@ -246,17 +291,9 @@ export function WidgetsListingScreen({
                   onClick={() =>
                     setFilters((prev) => ({ ...prev, category: cat }))
                   }
-                  className={`min-h-[36px] shrink-0 rounded-full border px-3 text-xs font-bold ${
-                    active ? "border-purple-400 bg-purple-600 text-white" : ""
+                  className={`vm-cosmic-pill min-h-[36px] shrink-0 rounded-full px-3 text-xs font-bold ${
+                    active ? "is-active" : ""
                   }`}
-                  style={
-                    active
-                      ? undefined
-                      : {
-                          borderColor: "var(--mobile-border)",
-                          background: "var(--mobile-surface)",
-                        }
-                  }
                 >
                   {cat}
                 </button>

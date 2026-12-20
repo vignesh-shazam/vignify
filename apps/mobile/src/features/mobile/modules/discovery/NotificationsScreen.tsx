@@ -159,19 +159,9 @@ export function NotificationsScreen({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveTab(id)}
-                className={`min-h-[36px] shrink-0 rounded-full border px-3.5 text-xs font-bold ${
-                  active
-                    ? "border-transparent bg-gradient-to-r from-[#8b5cf6] to-[#c026d3] text-white"
-                    : ""
+                className={`vm-cosmic-pill min-h-[36px] shrink-0 rounded-full px-3.5 text-xs font-bold ${
+                  active ? "is-active" : ""
                 }`}
-                style={
-                  active
-                    ? undefined
-                    : {
-                        background: "var(--mobile-surface)",
-                        borderColor: "var(--mobile-border)",
-                      }
-                }
               >
                 {label}
               </button>
@@ -216,22 +206,21 @@ export function NotificationsScreen({
             {filtered.map((item) => (
               <article
                 key={item.id}
-                className="flex items-start gap-3 rounded-2xl border p-3 transition-colors"
+                className="vm-cosmic-card flex items-start gap-3 rounded-2xl p-3"
                 style={{
-                  background: item.isRead
-                    ? "var(--mobile-surface)"
-                    : "var(--mobile-surface-raised)",
                   borderColor: item.isRead
-                    ? "var(--mobile-border)"
-                    : "rgba(192, 132, 252, 0.52)",
+                    ? undefined
+                    : "rgba(192, 132, 252, 0.56)",
                 }}
               >
                 <div
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border"
-                  style={{
-                    background: "rgba(15, 23, 42, 0.35)",
-                    borderColor: "var(--mobile-border)",
-                  }}
+                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/15 ${
+                    item.category === "likes"
+                      ? "bg-gradient-to-br from-rose-500/35 to-fuchsia-600/25"
+                      : item.category === "releases"
+                        ? "bg-gradient-to-br from-violet-500/35 to-purple-600/25"
+                        : "bg-gradient-to-br from-cyan-500/35 to-indigo-600/25"
+                  }`}
                 >
                   <NotificationIcon category={item.category} />
                 </div>

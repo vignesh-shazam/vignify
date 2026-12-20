@@ -171,13 +171,7 @@ export function MyProfileScreen({
             description="Fetching avatar, username, and creator verification..."
           />
         ) : (
-          <div
-            className="mobile-card flex flex-col gap-3 p-4"
-            style={{
-              borderColor: "var(--mobile-border)",
-              background: "var(--mobile-surface)",
-            }}
-          >
+          <div className="vm-cosmic-hero flex flex-col gap-3 p-4">
             <div className="flex items-center gap-3.5">
               <button
                 type="button"
@@ -280,13 +274,7 @@ export function MyProfileScreen({
           </div>
         )}
 
-        <div
-          className="mobile-card grid grid-cols-3 gap-2 p-3 text-center"
-          style={{
-            borderColor: "var(--mobile-border)",
-            background: "var(--mobile-surface)",
-          }}
-        >
+        <div className="vm-cosmic-card grid grid-cols-3 gap-2 rounded-2xl p-3 text-center">
           <div>
             <div className="text-base font-extrabold">{savedCount}</div>
             <div className="text-[11px]" style={{ color: "var(--mobile-muted)" }}>
@@ -313,6 +301,7 @@ export function MyProfileScreen({
               label: "AI Creation Studio",
               sub: "Generate wallpapers, themes, icons, widgets & more",
               Icon: Sparkles,
+              badgeClass: "from-[#7c3aed] to-[#d946ef]",
               action: onOpenAiStudio,
             },
             ...(onOpenWallet
@@ -321,6 +310,7 @@ export function MyProfileScreen({
                     label: "AI Credit Wallet & Billing",
                     sub: "Buy priority credits, payment methods & GST orders",
                     Icon: Coins,
+                    badgeClass: "from-[#f59e0b] to-[#ea580c]",
                     action: onOpenWallet,
                   },
                 ]
@@ -329,18 +319,21 @@ export function MyProfileScreen({
               label: "Creator Dashboard",
               sub: "Uploads, analytics, payout beneficiary & ledger",
               Icon: Upload,
+              badgeClass: "from-[#06b6d4] to-[#2563eb]",
               action: onOpenCreatorDashboard,
             },
             {
               label: "My Collections",
               sub: "Uploads, purchases, downloads, liked & folders",
               Icon: FolderHeart,
+              badgeClass: "from-[#ec4899] to-[#9333ea]",
               action: onOpenCollections,
             },
             {
               label: "Discover Creators",
               sub: "Browse verified community artists & followed feeds",
               Icon: Users,
+              badgeClass: "from-[#10b981] to-[#059669]",
               action: onOpenCreators,
             },
             ...(onOpenCommunity
@@ -349,6 +342,7 @@ export function MyProfileScreen({
                     label: "Community & Showcases",
                     sub: "Setup showcases, guides, comments & feedback",
                     Icon: MessageSquare,
+                    badgeClass: "from-[#6366f1] to-[#8b5cf6]",
                     action: onOpenCommunity,
                   },
                 ]
@@ -359,6 +353,7 @@ export function MyProfileScreen({
                     label: "Help Center & Support",
                     sub: "FAQs, support tickets & safety reports",
                     Icon: HelpCircle,
+                    badgeClass: "from-[#3b82f6] to-[#06b6d4]",
                     action: onOpenHelpCenter,
                   },
                 ]
@@ -367,27 +362,27 @@ export function MyProfileScreen({
               label: "Account & Privacy Settings",
               sub: "Appearance, notifications, security, sessions & deletion",
               Icon: Settings,
+              badgeClass: "from-[#64748b] to-[#475569]",
               action: onOpenAccountSettings,
             },
             {
               label: "Theme Studio Preview",
               sub: "Test interactive dark/light/glass styles",
               Icon: Layers,
+              badgeClass: "from-[#a855f7] to-[#6366f1]",
               action: onOpenThemeDemo,
             },
-          ].map(({ label, sub, Icon, action }) => (
+          ].map(({ label, sub, Icon, badgeClass, action }) => (
             <button
               key={label}
               type="button"
               onClick={action}
-              className="mobile-card flex items-center justify-between gap-3 p-3.5 text-left"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
+              className="vm-cosmic-card flex items-center justify-between gap-3 rounded-2xl p-3.5 text-left"
             >
               <div className="flex min-w-0 items-center gap-3">
-                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-violet-500/15 text-violet-300">
+                <div
+                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${badgeClass} text-white shadow-sm`}
+                >
                   <Icon size={17} />
                 </div>
                 <div className="min-w-0">

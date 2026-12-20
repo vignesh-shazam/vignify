@@ -305,19 +305,23 @@ export default function OnboardingFlow({
         {step === 0 && (
           <section
             aria-label="MOB-003 Discover Customizations"
-            className="space-y-3.5"
+            className="vm-screen-enter space-y-3.5"
           >
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/30 bg-purple-500/15 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-purple-200">
+            <div className="vm-cosmic-hero relative flex flex-col items-center p-4 text-center">
+              <img
+                src="/images/vignify-hero-phones.png"
+                alt="Transform your Android with cosmic Vignify setups"
+                className="relative z-10 h-44 w-full object-contain drop-shadow-[0_14px_28px_rgba(168,85,247,0.45)]"
+              />
+              <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-purple-400/35 bg-purple-500/20 px-3 py-0.5 text-[10.5px] font-bold uppercase tracking-wider text-purple-200 backdrop-blur-md">
                 <Compass size={12} aria-hidden="true" />
-                Discover Customizations
+                Transform Your Android
               </span>
-              <h1 className="mt-2 text-2xl font-extrabold tracking-tight">
+              <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-white">
                 Curated Looks for Every Setup
               </h1>
-              <p className="mt-1 text-xs leading-relaxed opacity-80">
-                Filter across wallpapers, themes, icons, ringtones, and widgets
-                before stepping inside.
+              <p className="mt-1 text-xs leading-relaxed text-[#b9bde4]">
+                Stunning wallpapers, themes, icons, ringtones, widgets and more!
               </p>
             </div>
 
@@ -842,9 +846,10 @@ export default function OnboardingFlow({
                 ? "Continue to welcome screen"
                 : "Next onboarding step"
             }
-            className="vm-icon-btn border-purple-400/50 bg-purple-600/30 text-white"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl bg-gradient-to-r from-[#7c3aed] via-[#a855f7] to-[#ec4899] px-5 text-xs font-extrabold text-white shadow-[0_8px_22px_rgba(168,85,247,0.45)] transition active:scale-95"
           >
-            <ArrowRight size={18} />
+            <span>{step === TOTAL_STEPS - 1 ? "Start" : "Next"}</span>
+            <ArrowRight size={16} />
           </button>
         </footer>
       </div>

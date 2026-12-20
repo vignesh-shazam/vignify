@@ -274,7 +274,7 @@ export function ThemeDetailScreen({
       )}
       {shareStatus && <MobileFeedbackBanner tone="info" message={shareStatus} />}
 
-      <div className="relative overflow-hidden rounded-3xl border border-white/15">
+      <div className="vm-cosmic-card relative overflow-hidden rounded-3xl">
         <button
           type="button"
           onClick={() => onOpenPreviewGallery(detail)}

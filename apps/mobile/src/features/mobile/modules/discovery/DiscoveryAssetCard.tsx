@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BadgeCheck, Download, Heart } from "lucide-react";
+import { BadgeCheck, Crown, Download, Heart } from "lucide-react";
 import {
   formatCompactCount,
   type DiscoveryItem,
@@ -38,11 +38,7 @@ export function DiscoveryAssetCard({
   if (variant === "row") {
     return (
       <article
-        className="flex items-center gap-3 rounded-2xl border p-2.5 transition-transform active:scale-[0.985]"
-        style={{
-          background: "var(--mobile-surface)",
-          borderColor: "var(--mobile-border)",
-        }}
+        className="vm-cosmic-card flex items-center gap-3 rounded-2xl p-2.5"
       >
         <button
           type="button"
@@ -134,11 +130,7 @@ export function DiscoveryAssetCard({
 
   return (
     <article
-      className={`group relative overflow-hidden rounded-2xl border ${cardSizeClass}`}
-      style={{
-        background: "var(--mobile-surface)",
-        borderColor: "var(--mobile-border)",
-      }}
+      className={`vm-cosmic-card group relative overflow-hidden rounded-2xl ${cardSizeClass}`}
     >
       <div className="relative aspect-[3/4] w-full overflow-hidden">
         <button
@@ -161,16 +153,17 @@ export function DiscoveryAssetCard({
         </button>
 
         <div className="pointer-events-none absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-1.5">
-          <span className="truncate rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
+          <span className="truncate rounded-full border border-white/15 bg-black/55 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
             {item.category}
           </span>
           <span
-            className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold backdrop-blur-md ${
+            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold backdrop-blur-md ${
               item.isFree
                 ? "bg-emerald-500/80 text-white"
-                : "bg-gradient-to-r from-[#8b5cf6] to-[#ec4899] text-white"
+                : "vm-premium-pill"
             }`}
           >
+            {!item.isFree && <Crown size={9} aria-hidden="true" />}
             {badgeLabel}
           </span>
         </div>
@@ -180,7 +173,7 @@ export function DiscoveryAssetCard({
           onClick={() => onToggleSave(item.id)}
           aria-label={isSaved ? `Remove ${item.title} from saved` : `Save ${item.title}`}
           aria-pressed={isSaved}
-          className="absolute right-2 bottom-11 grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-black/55 text-white backdrop-blur-md transition-transform active:scale-90"
+          className="absolute right-2 bottom-11 grid h-9 w-9 place-items-center rounded-full border border-white/25 bg-black/55 text-white shadow-md backdrop-blur-md transition-transform active:scale-90"
         >
           <Heart
             size={16}

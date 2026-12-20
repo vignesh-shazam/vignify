@@ -126,12 +126,11 @@ export function ThemeCatalogCard({
 
   return (
     <article
-      className={`group relative overflow-hidden rounded-2xl border ${
+      className={`vm-cosmic-card group relative overflow-hidden rounded-2xl ${
         variant === "featured" ? "w-[178px] shrink-0" : "w-full"
       }`}
       style={{
-        background: "var(--mobile-surface)",
-        borderColor: isApplied ? "var(--mobile-accent)" : "var(--mobile-border)",
+        borderColor: isApplied ? "var(--mobile-accent)" : undefined,
       }}
     >
       <div className="relative aspect-[3/4] w-full overflow-hidden">

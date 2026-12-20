@@ -1802,6 +1802,15 @@ export default function MobileApp() {
         <div className="mobile-theme-actions">
           <button
             type="button"
+            className="mobile-icon-button"
+            aria-label="Open universal search"
+            onClick={() => openSubScreen("search")}
+          >
+            <Search size={18} />
+          </button>
+
+          <button
+            type="button"
             className="mobile-theme-button"
             aria-label="Choose appearance theme"
             aria-haspopup="menu"
@@ -2469,17 +2478,39 @@ export default function MobileApp() {
       ) : activeTab === "demo" ? (
         <GlassyThemeDemo />
       ) : activeTab === "saved" ? (
-        <section className="mobile-content mobile-library" key="saved">
+        <section className="mobile-content mobile-library vm-screen-enter" key="saved">
           <div className="mobile-library-header">
             <div className="flex items-center justify-between gap-2">
-              <h1>Library</h1>
+              <h1>My Collections</h1>
               <button
                 type="button"
                 onClick={() => openSubScreen("collections_hub")}
-                className="rounded-xl border border-purple-400/50 bg-purple-600/20 px-3 py-1.5 text-xs font-bold text-purple-200"
+                className="rounded-full bg-gradient-to-r from-[#7c3aed] to-[#d946ef] px-3.5 py-1.5 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(168,85,247,0.42)]"
               >
-                Open My Collections Hub
+                Collections Hub
               </button>
+            </div>
+            <div className="vm-cosmic-card mt-2 grid grid-cols-3 gap-2 rounded-2xl p-2.5 text-center">
+              <div>
+                <div className="text-sm font-extrabold">{library.length}</div>
+                <div className="text-[10.5px]" style={{ color: "var(--mobile-muted)" }}>
+                  Uploads
+                </div>
+              </div>
+              <div>
+                <div className="text-sm font-extrabold">{savedIds.length}</div>
+                <div className="text-[10.5px]" style={{ color: "var(--mobile-muted)" }}>
+                  Saved
+                </div>
+              </div>
+              <div>
+                <div className="text-sm font-extrabold text-[#c084fc]">
+                  {library.length + savedIds.length}
+                </div>
+                <div className="text-[10.5px]" style={{ color: "var(--mobile-muted)" }}>
+                  Total
+                </div>
+              </div>
             </div>
             <div className="mobile-library-tabs">
               {(

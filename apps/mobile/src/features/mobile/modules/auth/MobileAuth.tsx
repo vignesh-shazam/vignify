@@ -37,6 +37,7 @@ import { MobileButton } from "../../shared/ui/MobileButton.tsx";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner.tsx";
 import { MobileHeaderBar } from "../../shared/ui/MobileHeaderBar.tsx";
 import { MobileTextField } from "../../shared/ui/MobileTextField.tsx";
+import VignifyLogo from "../../components/VignifyLogo.tsx";
 
 export type MobileAuthMode = "login" | "signup";
 
@@ -227,15 +228,18 @@ export default function MobileAuth({
         }
       />
 
-      <div className="flex flex-1 flex-col gap-4 py-2">
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-widest text-[#c084fc]">
-            {isSignup ? "Join the Community" : "Welcome Back"}
+      <div className="vm-screen-enter flex flex-1 flex-col gap-4 py-2">
+        <div className="flex flex-col items-center text-center">
+          <div className="relative grid h-16 w-16 place-items-center rounded-3xl border border-purple-400/30 bg-[#121232]/85 shadow-[0_10px_28px_rgba(168,85,247,0.38)] backdrop-blur-xl">
+            <VignifyLogo size={42} />
+          </div>
+          <p className="mt-2.5 text-[11px] font-bold uppercase tracking-widest text-[#c084fc]">
+            {isSignup ? "Join the Community" : "Welcome Back!"}
           </p>
           <h1 className="mt-1 text-2xl font-extrabold tracking-tight">
-            {isSignup ? "Create your Vignify account" : "Sign in to Vignify"}
+            {isSignup ? "Create your Vignify account" : "Sign in to continue"}
           </h1>
-          <p className="mt-1 text-xs leading-relaxed opacity-80">
+          <p className="mt-1 max-w-xs text-xs leading-relaxed opacity-80">
             {isSignup
               ? "Unlock creator tools, synced favorites, cloud collections, and purchases."
               : "Access your saved setups, creator dashboard, and purchased items."}

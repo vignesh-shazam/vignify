@@ -249,6 +249,61 @@ export function ThemesListingScreen({
           </div>
         </div>
 
+        <div
+          className="flex gap-2 overflow-x-auto pb-1"
+          role="tablist"
+          aria-label="Theme platform filters"
+        >
+          {QUICK_PLATFORMS.map((platform) => {
+            const active =
+              filters.platform.toLowerCase() === platform.toLowerCase();
+            return (
+              <button
+                key={platform}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => updateFilters({ platform })}
+                className={`vm-cosmic-pill min-h-[36px] shrink-0 rounded-full px-3.5 text-xs font-bold ${
+                  active ? "is-active" : ""
+                }`}
+              >
+                {platform}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="vm-cosmic-hero p-4 text-white">
+          <img
+            src="/images/live-wallpapers/digital-tunnel.jpg"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute right-0 top-0 h-full w-40 object-cover opacity-55 [mask-image:linear-gradient(to_left,black_40%,transparent_100%)]"
+          />
+          <div className="relative z-10 max-w-[74%] space-y-2">
+            <h2 className="text-lg font-extrabold leading-tight tracking-tight">
+              Elegant UI Themes
+            </h2>
+            <p className="text-[11px] text-purple-100/80">
+              Make your device stylish with layered clock &amp; glass icons
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                if (spotlightThemes[0]) {
+                  onSelectTheme(spotlightThemes[0]);
+                } else {
+                  updateFilters({ platform: "Glass" });
+                }
+              }}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#ec4899] px-4 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(168,85,247,0.45)] transition active:scale-95"
+            >
+              Apply Now →
+            </button>
+          </div>
+        </div>
+
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <h2 className="inline-flex items-center gap-1.5 text-sm font-bold">
@@ -277,41 +332,6 @@ export function ThemesListingScreen({
               />
             ))}
           </div>
-        </div>
-
-        <div
-          className="flex gap-2 overflow-x-auto pb-1"
-          role="tablist"
-          aria-label="Theme platform filters"
-        >
-          {QUICK_PLATFORMS.map((platform) => {
-            const active =
-              filters.platform.toLowerCase() === platform.toLowerCase();
-            return (
-              <button
-                key={platform}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => updateFilters({ platform })}
-                className={`min-h-[36px] shrink-0 rounded-full border px-3.5 text-xs font-bold ${
-                  active
-                    ? "border-transparent bg-gradient-to-r from-[#8b5cf6] to-[#c026d3] text-white"
-                    : ""
-                }`}
-                style={
-                  active
-                    ? undefined
-                    : {
-                        background: "var(--mobile-surface)",
-                        borderColor: "var(--mobile-border)",
-                      }
-                }
-              >
-                {platform}
-              </button>
-            );
-          })}
         </div>
 
         <div className="flex items-center justify-between gap-2">

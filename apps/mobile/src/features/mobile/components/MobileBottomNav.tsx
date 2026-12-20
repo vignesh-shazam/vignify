@@ -149,7 +149,7 @@ type MobileBottomNavProps = {
 const tabs = [
   { id: "home", label: "Home", Icon: House },
   { id: "explore", label: "Explore", Icon: Compass },
-  { id: "saved", label: "Library", Icon: Library },
+  { id: "saved", label: "Collections", Icon: Library },
   { id: "profile", label: "Profile", Icon: UserRound },
 ] as const;
 

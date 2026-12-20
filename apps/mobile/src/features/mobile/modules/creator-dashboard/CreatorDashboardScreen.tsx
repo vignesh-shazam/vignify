@@ -7,10 +7,8 @@ import {
   CreditCard,
   Download,
   Eye,
-  Heart,
   Layers,
   Plus,
-  Receipt,
   RefreshCw,
   Sparkles,
   Wallet,
@@ -281,112 +279,103 @@ export function CreatorDashboardScreen({
               </span>
             </button>
 
-            <div className="grid grid-cols-2 gap-2.5">
-              <div
-                className="mobile-card p-3.5"
-                style={{
-                  borderColor: "var(--mobile-border)",
-                  background: "var(--mobile-surface)",
-                }}
-              >
-                <div
-                  className="flex items-center gap-1.5 text-xs"
-                  style={{ color: "var(--mobile-muted)" }}
-                >
-                  <Wallet size={14} className="text-emerald-400" />
-                  Available Balance
+            <div className="grid grid-cols-3 gap-2">
+              <div className="vm-cosmic-card rounded-2xl p-3 text-center">
+                <div className="mx-auto mb-1 grid h-7 w-7 place-items-center rounded-lg bg-cyan-500/20 text-cyan-300">
+                  <Eye size={14} aria-hidden="true" />
                 </div>
-                <div className="mt-1 text-xl font-extrabold">
-                  ₹{financial.summary.availableBalanceInr}
-                </div>
-                <div
-                  className="text-[11px]"
-                  style={{ color: "var(--mobile-muted)" }}
-                >
-                  {financial.summary.revenueSplitLabel}
-                </div>
-              </div>
-
-              <div
-                className="mobile-card p-3.5"
-                style={{
-                  borderColor: "var(--mobile-border)",
-                  background: "var(--mobile-surface)",
-                }}
-              >
-                <div
-                  className="flex items-center gap-1.5 text-xs"
-                  style={{ color: "var(--mobile-muted)" }}
-                >
-                  <Layers size={14} className="text-violet-400" />
-                  Submissions
-                </div>
-                <div className="mt-1 text-xl font-extrabold">
-                  {submissions.length}
-                </div>
-                <div
-                  className="text-[11px]"
-                  style={{ color: "var(--mobile-muted)" }}
-                >
-                  {publishedCount} live · {pendingCount} review
-                </div>
-              </div>
-            </div>
-
-            <div
-              className="mobile-card grid grid-cols-3 gap-2 p-3 text-center"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <div>
-                <div className="inline-flex items-center gap-1 text-sm font-extrabold">
-                  <Eye size={13} className="text-cyan-400" />
+                <div className="text-base font-extrabold tabular-nums">
                   {formatCreatorCount(totalViews)}
                 </div>
-                <div
-                  className="text-[11px]"
-                  style={{ color: "var(--mobile-muted)" }}
-                >
-                  Views
+                <div className="text-[10.5px]" style={{ color: "var(--mobile-muted)" }}>
+                  Total Views
                 </div>
               </div>
-              <div>
-                <div className="inline-flex items-center gap-1 text-sm font-extrabold">
-                  <Download size={13} className="text-emerald-400" />
+
+              <div className="vm-cosmic-card rounded-2xl p-3 text-center">
+                <div className="mx-auto mb-1 grid h-7 w-7 place-items-center rounded-lg bg-purple-500/25 text-purple-300">
+                  <Download size={14} aria-hidden="true" />
+                </div>
+                <div className="text-base font-extrabold tabular-nums">
                   {formatCreatorCount(totalDownloads)}
                 </div>
-                <div
-                  className="text-[11px]"
-                  style={{ color: "var(--mobile-muted)" }}
-                >
+                <div className="text-[10.5px]" style={{ color: "var(--mobile-muted)" }}>
                   Downloads
                 </div>
               </div>
-              <div>
-                <div className="inline-flex items-center gap-1 text-sm font-extrabold">
-                  <Heart size={13} className="text-rose-400" />
-                  {formatCreatorCount(totalLikes)}
+
+              <div className="vm-cosmic-card rounded-2xl p-3 text-center">
+                <div className="mx-auto mb-1 grid h-7 w-7 place-items-center rounded-lg bg-emerald-500/20 text-emerald-300">
+                  <Wallet size={14} aria-hidden="true" />
                 </div>
-                <div
-                  className="text-[11px]"
-                  style={{ color: "var(--mobile-muted)" }}
-                >
-                  Likes
+                <div className="text-base font-extrabold tabular-nums">
+                  ₹{financial.summary.availableBalanceInr}
+                </div>
+                <div className="text-[10.5px]" style={{ color: "var(--mobile-muted)" }}>
+                  Earnings
                 </div>
               </div>
             </div>
 
+            {(() => {
+              const chartSeries =
+                submissions.length > 0
+                  ? submissions.slice(0, 6).map((s) => s.viewsCount + s.downloadsCount)
+                  : [0, 0, 0, 0];
+              const maxVal = Math.max(1, ...chartSeries);
+              const pts = chartSeries.map((val, i) => {
+                const x =
+                  chartSeries.length === 1
+                    ? 140
+                    : Math.round((i / (chartSeries.length - 1)) * 280);
+                const y = Math.round(68 - (val / maxVal) * 52);
+                return `${x},${y}`;
+              });
+              const linePts = pts.join(" ");
+              const areaPts = `0,76 ${linePts} 280,76`;
+              return (
+                <div className="vm-cosmic-card rounded-2xl p-3.5">
+                  <div className="mb-2 flex items-center justify-between text-xs">
+                    <span className="font-bold">Catalog Reach Overview</span>
+                    <span className="text-[11px] font-semibold text-[#c084fc]">
+                      {publishedCount} live · {pendingCount} review · {formatCreatorCount(totalLikes)} likes
+                    </span>
+                  </div>
+                  <svg
+                    viewBox="0 0 280 78"
+                    className="h-20 w-full overflow-visible"
+                    aria-label="Creator submission engagement sparkline"
+                  >
+                    <defs>
+                      <linearGradient id="vmCreatorAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#a855f7" stopOpacity="0.45" />
+                        <stop offset="100%" stopColor="#7c3aed" stopOpacity="0" />
+                      </linearGradient>
+                    </defs>
+                    <polygon points={areaPts} fill="url(#vmCreatorAreaGrad)" />
+                    <polyline
+                      points={linePts}
+                      fill="none"
+                      stroke="#d946ef"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </div>
+              );
+            })()}
+
+            <MobileButton
+              variant="primary"
+              fullWidth
+              onClick={onOpenUploadWizard}
+            >
+              <Plus size={16} />
+              <span>Upload New Item</span>
+            </MobileButton>
+
             <div className="grid grid-cols-2 gap-2">
-              <MobileButton
-                variant="primary"
-                fullWidth
-                onClick={onOpenUploadWizard}
-              >
-                <Plus size={15} />
-                <span>Upload Content</span>
-              </MobileButton>
               <MobileButton
                 variant="secondary"
                 fullWidth
@@ -419,27 +408,28 @@ export function CreatorDashboardScreen({
                 <CreditCard size={15} />
                 <span>Payout Account</span>
               </MobileButton>
-              <MobileButton
-                variant="secondary"
-                fullWidth
-                onClick={onOpenWithdrawal}
-              >
-                <Receipt size={15} />
-                <span>Withdraw / Tx</span>
-              </MobileButton>
             </div>
 
             <div className="flex items-center justify-between pt-1">
               <h2 className="text-sm font-bold">
-                Recent Submissions ({submissions.length})
+                Your Content ({submissions.length})
               </h2>
-              <button
-                type="button"
-                onClick={onOpenTransactions}
-                className="text-xs font-semibold text-violet-400"
-              >
-                Transactions Log
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={onOpenWithdrawal}
+                  className="text-xs font-semibold text-cyan-300"
+                >
+                  Withdraw
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenTransactions}
+                  className="text-xs font-semibold text-violet-400"
+                >
+                  See All →
+                </button>
+              </div>
             </div>
 
             {submissions.length === 0 ? (

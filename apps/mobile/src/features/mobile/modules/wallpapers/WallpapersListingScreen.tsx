@@ -231,6 +231,56 @@ export function WallpapersListingScreen({
           </div>
         </div>
 
+        <div
+          className="flex gap-2 overflow-x-auto pb-1"
+          role="tablist"
+          aria-label="Wallpaper style filters"
+        >
+          {QUICK_STYLE_CHIPS.map((styleName) => {
+            const active =
+              filters.style.toLowerCase() === styleName.toLowerCase();
+            return (
+              <button
+                key={styleName}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => updateFilters({ style: styleName })}
+                className={`vm-cosmic-pill min-h-[36px] shrink-0 rounded-full px-3.5 text-xs font-bold ${
+                  active ? "is-active" : ""
+                }`}
+              >
+                {styleName}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="vm-cosmic-hero p-4 text-white">
+          <img
+            src="/images/live-wallpapers/hero-cosmos.jpg"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-55"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#08071c]/90 via-[#1b1044]/65 to-transparent" />
+          <div className="relative z-10 max-w-[72%] space-y-2">
+            <h2 className="text-lg font-extrabold leading-tight tracking-tight">
+              Nature&apos;s Beauty in Your Hand
+            </h2>
+            <p className="text-[11px] text-purple-100/80">
+              Ultra-crisp 4K &amp; AMOLED backdrops tuned for OLED depth
+            </p>
+            <button
+              type="button"
+              onClick={() => updateFilters({ style: "Nature" })}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#d946ef] px-4 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(168,85,247,0.45)] transition active:scale-95"
+            >
+              Explore Nature →
+            </button>
+          </div>
+        </div>
+
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <h2 className="inline-flex items-center gap-1.5 text-sm font-bold">
@@ -258,41 +308,6 @@ export function WallpapersListingScreen({
               />
             ))}
           </div>
-        </div>
-
-        <div
-          className="flex gap-2 overflow-x-auto pb-1"
-          role="tablist"
-          aria-label="Wallpaper style filters"
-        >
-          {QUICK_STYLE_CHIPS.map((styleName) => {
-            const active =
-              filters.style.toLowerCase() === styleName.toLowerCase();
-            return (
-              <button
-                key={styleName}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => updateFilters({ style: styleName })}
-                className={`min-h-[36px] shrink-0 rounded-full border px-3.5 text-xs font-bold ${
-                  active
-                    ? "border-transparent bg-gradient-to-r from-[#8b5cf6] to-[#c026d3] text-white"
-                    : ""
-                }`}
-                style={
-                  active
-                    ? undefined
-                    : {
-                        background: "var(--mobile-surface)",
-                        borderColor: "var(--mobile-border)",
-                      }
-                }
-              >
-                {styleName}
-              </button>
-            );
-          })}
         </div>
 
         <div className="flex items-center justify-between gap-2">

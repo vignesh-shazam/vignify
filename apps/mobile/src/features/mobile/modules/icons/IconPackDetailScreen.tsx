@@ -296,7 +296,7 @@ export function IconPackDetailScreen({
         type="button"
         onClick={() => onOpenPreview(detail)}
         aria-label="Open full icon preview grid"
-        className="relative flex flex-col items-center gap-4 overflow-hidden rounded-3xl border border-white/15 p-5 text-white shadow-xl"
+        className="vm-cosmic-card relative flex flex-col items-center gap-4 overflow-hidden rounded-3xl p-5 text-white shadow-xl"
         style={{ background: detail.accentColors[0] }}
       >
         <div className="flex w-full items-center justify-between">

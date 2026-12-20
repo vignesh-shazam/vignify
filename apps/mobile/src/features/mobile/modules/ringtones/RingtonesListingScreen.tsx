@@ -2,8 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   Grid2x2,
+  Headphones,
   History,
   Loader2,
+  Play,
   RefreshCw,
   Search,
   SlidersHorizontal,
@@ -257,24 +259,51 @@ export function RingtonesListingScreen({
                 role="tab"
                 aria-selected={active}
                 onClick={() => updateFilters({ category: cat })}
-                className={`min-h-[36px] shrink-0 rounded-full border px-3.5 text-xs font-bold ${
-                  active
-                    ? "border-transparent bg-gradient-to-r from-[#8b5cf6] to-[#c026d3] text-white"
-                    : ""
+                className={`vm-cosmic-pill min-h-[36px] shrink-0 rounded-full px-3.5 text-xs font-bold ${
+                  active ? "is-active" : ""
                 }`}
-                style={
-                  active
-                    ? undefined
-                    : {
-                        background: "var(--mobile-surface)",
-                        borderColor: "var(--mobile-border)",
-                      }
-                }
               >
                 {cat}
               </button>
             );
           })}
+        </div>
+
+        <div className="vm-cosmic-hero p-4 text-white">
+          <div className="flex items-center justify-between gap-3">
+            <div className="space-y-2">
+              <h2 className="text-lg font-extrabold leading-tight tracking-tight">
+                Feel the Music in Every Ring
+              </h2>
+              <div className="flex h-7 items-end gap-1" aria-hidden="true">
+                {[0.45, 0.9, 0.65, 1, 0.55, 0.85, 0.4, 0.95, 0.6, 0.78].map(
+                  (h, idx) => (
+                    <span
+                      key={idx}
+                      className="w-1.5 rounded-full bg-gradient-to-t from-[#7c3aed] via-[#c084fc] to-[#22d3ee]"
+                      style={{
+                        height: `${Math.round(h * 26)}px`,
+                        animation: `vm-wave-bar ${0.9 + (idx % 4) * 0.22}s ease-in-out infinite`,
+                      }}
+                    />
+                  ),
+                )}
+              </div>
+              {items[0] && (
+                <button
+                  type="button"
+                  onClick={() => void player.togglePlay(items[0])}
+                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#ec4899] px-3.5 text-[11px] font-extrabold text-white shadow-[0_6px_16px_rgba(168,85,247,0.45)] transition active:scale-95"
+                >
+                  <Play size={12} fill="currentColor" aria-hidden="true" />
+                  Preview {items[0].title}
+                </button>
+              )}
+            </div>
+            <div className="grid h-20 w-20 shrink-0 place-items-center rounded-3xl border border-purple-300/30 bg-gradient-to-br from-[#7c3aed]/50 to-[#ec4899]/40 shadow-[0_10px_24px_rgba(168,85,247,0.42)]">
+              <Headphones size={34} className="text-purple-100" aria-hidden="true" />
+            </div>
+          </div>
         </div>
 
         <div className="flex items-center justify-between gap-2">

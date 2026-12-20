@@ -244,11 +244,7 @@ export function IconsListingScreen({
         <button
           type="button"
           onClick={onOpenIconsOfTheDay}
-          className="flex items-center justify-between gap-3 rounded-2xl border p-3.5 text-left"
-          style={{
-            background: "linear-gradient(135deg, rgba(139,92,246,0.22), rgba(6,182,212,0.16))",
-            borderColor: "var(--mobile-border)",
-          }}
+          className="vm-cosmic-hero flex items-center justify-between gap-3 p-3.5 text-left"
         >
           <div className="flex items-center gap-2.5">
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-[#8b5cf6] to-[#ec4899] text-white">
@@ -281,19 +277,9 @@ export function IconsListingScreen({
                 role="tab"
                 aria-selected={active}
                 onClick={() => updateFilters({ style: styleName })}
-                className={`min-h-[36px] shrink-0 rounded-full border px-3.5 text-xs font-bold ${
-                  active
-                    ? "border-transparent bg-gradient-to-r from-[#8b5cf6] to-[#c026d3] text-white"
-                    : ""
+                className={`vm-cosmic-pill min-h-[36px] shrink-0 rounded-full px-3.5 text-xs font-bold ${
+                  active ? "is-active" : ""
                 }`}
-                style={
-                  active
-                    ? undefined
-                    : {
-                        background: "var(--mobile-surface)",
-                        borderColor: "var(--mobile-border)",
-                      }
-                }
               >
                 {styleName}
               </button>

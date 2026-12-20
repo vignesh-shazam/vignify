@@ -270,7 +270,7 @@ export function WallpaperDetailScreen({
 
       {shareStatus && <MobileFeedbackBanner tone="info" message={shareStatus} />}
 
-      <div className="relative overflow-hidden rounded-3xl border border-white/15">
+      <div className="vm-cosmic-card relative overflow-hidden rounded-3xl">
         <button
           type="button"
           onClick={() => onOpenFullscreen(detail)}
@@ -283,22 +283,20 @@ export function WallpaperDetailScreen({
             alt={detail.title}
             className="h-full w-full object-cover"
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/30" />
-          <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-black/65 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-md">
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050510]/90 via-transparent to-black/35" />
+          <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/65 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-md">
             <Maximize2 size={13} aria-hidden="true" />
             Zoom Preview
           </span>
         </button>
 
         <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-          <span className="rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md">
+          <span className="rounded-full border border-white/15 bg-black/60 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md">
             {detail.style || detail.category}
           </span>
           <span
             className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-extrabold text-white backdrop-blur-md ${
-              detail.isFree
-                ? "bg-emerald-500/85"
-                : "bg-gradient-to-r from-[#8b5cf6] to-[#ec4899]"
+              detail.isFree ? "bg-emerald-500/85" : "vm-premium-pill"
             }`}
           >
             {!detail.isFree && <Crown size={11} aria-hidden="true" />}
@@ -361,13 +359,7 @@ export function WallpaperDetailScreen({
         )}
       </div>
 
-      <div
-        className="flex items-center justify-between gap-3 rounded-2xl border p-3.5"
-        style={{
-          background: "var(--mobile-surface-raised)",
-          borderColor: "var(--mobile-border)",
-        }}
-      >
+      <div className="vm-cosmic-card flex items-center justify-between gap-3 rounded-2xl p-3.5">
         <div className="flex items-start gap-2.5">
           {entitlement.canDownloadDirect ? (
             <ShieldCheck size={18} className="mt-0.5 shrink-0 text-emerald-400" />
@@ -428,13 +420,7 @@ export function WallpaperDetailScreen({
         </MobileButton>
       </div>
 
-      <div
-        className="grid grid-cols-3 gap-2 rounded-2xl border p-3 text-center"
-        style={{
-          background: "var(--mobile-surface)",
-          borderColor: "var(--mobile-border)",
-        }}
-      >
+      <div className="vm-cosmic-card grid grid-cols-3 gap-2 rounded-2xl p-3 text-center">
         <div>
           <strong className="block text-sm font-extrabold">
             {formatCompactCount(detail.downloadsCount)}

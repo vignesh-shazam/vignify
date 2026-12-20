@@ -18,11 +18,7 @@ export function ControlPackCard({
 }: ControlPackCardProps) {
   return (
     <article
-      className="flex flex-col gap-2.5 overflow-hidden rounded-2xl border p-3"
-      style={{
-        borderColor: "var(--mobile-border)",
-        background: "var(--mobile-surface)",
-      }}
+      className="vm-cosmic-card flex flex-col gap-2.5 overflow-hidden rounded-2xl p-3"
     >
       <div className="flex items-center justify-between gap-2">
         <span
@@ -39,10 +35,10 @@ export function ControlPackCard({
             </span>
           )}
           <span
-            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
               pack.isFree
                 ? "bg-emerald-500/20 text-emerald-300"
-                : "bg-fuchsia-500/20 text-fuchsia-300"
+                : "vm-premium-pill"
             }`}
           >
             {!pack.isFree && <Crown size={10} />}

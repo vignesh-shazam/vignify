@@ -17,6 +17,14 @@ import {
   type DiscoveryCategorySlug,
   type DiscoveryItem,
 } from "../../core/domain/discoveryModels.ts";
+import {
+  AppWindow,
+  Image as WallpaperImg,
+  Layers,
+  Music2,
+  Shapes,
+  SlidersHorizontal,
+} from "lucide-react";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner.tsx";
 import { DiscoveryAssetCard } from "./DiscoveryAssetCard.tsx";
 import { DiscoveryPullToRefresh } from "./DiscoveryPullToRefresh.tsx";
@@ -102,48 +110,57 @@ export function HomeFeaturedScreen({
         refreshing={trendingFeed.refreshing || latestFeed.refreshing}
         onRefresh={handleRefreshHome}
       >
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <h1 className="text-xl font-extrabold tracking-tight">Featured</h1>
-            <p
-              className="text-xs"
-              style={{ color: "var(--mobile-muted)" }}
-            >
-              Curated Android themes, 4K walls & setup drops
+        <div className="vm-cosmic-hero p-4 text-white">
+          <img
+            src="/images/live-wallpapers/space-explorer.jpg"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute right-0 bottom-0 h-full w-44 object-cover opacity-55 mix-blend-lighten [mask-image:linear-gradient(to_left,black_45%,transparent_100%)]"
+          />
+          <div className="relative z-10 max-w-[74%] space-y-2">
+            <span className="inline-flex items-center gap-1 rounded-full border border-purple-300/30 bg-purple-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-purple-100 backdrop-blur-md">
+              <Sparkles size={11} aria-hidden="true" />
+              Vignify Cosmic Studio
+            </span>
+            <h1 className="text-[20px] font-extrabold leading-tight tracking-tight">
+              Discover Amazing Wallpapers &amp; Themes
+            </h1>
+            <p className="text-xs text-purple-100/80">
+              Make your device truly yours!
             </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => void handleRefreshHome()}
-              aria-label="Refresh featured home"
-              className="grid h-10 w-10 place-items-center rounded-xl border transition-transform active:scale-90"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
-            >
-              <RefreshCw
-                size={16}
-                className={
-                  trendingFeed.refreshing || latestFeed.refreshing
-                    ? "vm-spin"
-                    : undefined
-                }
-              />
-            </button>
-            <button
-              type="button"
-              onClick={onOpenUniversalSearch}
-              aria-label="Open universal search"
-              className="grid h-10 w-10 place-items-center rounded-xl border transition-transform active:scale-90"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
-            >
-              <Search size={16} />
-            </button>
+            <div className="flex items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => onOpenExplore("all")}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-gradient-to-r from-[#7c3aed] via-[#a855f7] to-[#ec4899] px-4 text-xs font-extrabold text-white shadow-[0_8px_20px_rgba(168,85,247,0.48)] transition-transform active:scale-95"
+              >
+                Explore Now
+                <ArrowRight size={14} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleRefreshHome()}
+                aria-label="Refresh featured home"
+                className="grid h-9 w-9 place-items-center rounded-full border border-white/20 bg-black/35 text-white backdrop-blur-md transition-transform active:scale-90"
+              >
+                <RefreshCw
+                  size={15}
+                  className={
+                    trendingFeed.refreshing || latestFeed.refreshing
+                      ? "vm-spin"
+                      : undefined
+                  }
+                />
+              </button>
+              <button
+                type="button"
+                onClick={onOpenUniversalSearch}
+                aria-label="Open universal search"
+                className="grid h-9 w-9 place-items-center rounded-full border border-white/20 bg-black/35 text-white backdrop-blur-md transition-transform active:scale-90"
+              >
+                <Search size={15} />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -158,6 +175,65 @@ export function HomeFeaturedScreen({
           />
         )}
 
+        <div className="grid grid-cols-3 gap-2.5" aria-label="Primary categories">
+          {(
+            [
+              {
+                slug: "themes",
+                label: "Themes",
+                Icon: Layers,
+                glow: "from-[#7c3aed] to-[#a855f7]",
+              },
+              {
+                slug: "wallpapers",
+                label: "Wallpapers",
+                Icon: WallpaperImg,
+                glow: "from-[#2563eb] to-[#22d3ee]",
+              },
+              {
+                slug: "icon-packs",
+                label: "Icons",
+                Icon: Shapes,
+                glow: "from-[#a855f7] to-[#ec4899]",
+              },
+              {
+                slug: "ringtones",
+                label: "Ringtones",
+                Icon: Music2,
+                glow: "from-[#9333ea] to-[#f43f5e]",
+              },
+              {
+                slug: "widgets",
+                label: "Widgets",
+                Icon: AppWindow,
+                glow: "from-[#4f46e5] to-[#06b6d4]",
+              },
+              {
+                slug: "controls",
+                label: "Controls",
+                Icon: SlidersHorizontal,
+                glow: "from-[#6366f1] to-[#c026d3]",
+              },
+            ] as const
+          ).map(({ slug, label, Icon, glow }) => (
+            <button
+              key={slug}
+              type="button"
+              onClick={() => onOpenExplore(slug)}
+              className="vm-cosmic-card flex min-h-[82px] flex-col items-center justify-center gap-2 rounded-2xl p-2.5 text-center"
+            >
+              <span
+                className={`grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br ${glow} text-white shadow-[0_6px_16px_rgba(139,92,246,0.38)]`}
+              >
+                <Icon size={18} aria-hidden="true" />
+              </span>
+              <span className="truncate text-[11.5px] font-bold">
+                {label}
+              </span>
+            </button>
+          ))}
+        </div>
+
         <FeaturedCollectionCarousel
           onSelectCollection={(categorySlug, query) =>
             onOpenExplore(categorySlug, query)
@@ -168,39 +244,26 @@ export function HomeFeaturedScreen({
           <div className="flex items-center justify-between">
             <h2 className="inline-flex items-center gap-1.5 text-sm font-bold">
               <LayoutGrid size={15} className="text-[#c084fc]" aria-hidden="true" />
-              Categories
+              All Categories
             </h2>
             <button
               type="button"
               onClick={onOpenCategories}
               className="inline-flex min-h-[36px] items-center gap-1 text-xs font-bold text-[#c084fc]"
             >
-              All 8
+              See All
               <ArrowRight size={13} aria-hidden="true" />
             </button>
           </div>
-
-          <div className="grid grid-cols-4 gap-2">
-            {MOBILE_DISCOVERY_CATEGORIES.slice(0, 4).map((cat) => (
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {MOBILE_DISCOVERY_CATEGORIES.map((cat) => (
               <button
                 key={cat.slug}
                 type="button"
                 onClick={() => onOpenExplore(cat.slug)}
-                className="flex min-h-[72px] flex-col items-start justify-between rounded-2xl border p-2.5 text-left transition-transform active:scale-95"
-                style={{
-                  background: "var(--mobile-surface)",
-                  borderColor: "var(--mobile-border)",
-                }}
+                className="vm-cosmic-pill shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-bold"
               >
-                <span
-                  className="grid h-7 w-7 place-items-center rounded-lg text-xs font-bold text-white"
-                  style={{ background: cat.accentGradient }}
-                >
-                  {cat.shortLabel.slice(0, 1)}
-                </span>
-                <span className="w-full truncate text-[11px] font-bold">
-                  {cat.shortLabel}
-                </span>
+                {cat.shortLabel}
               </button>
             ))}
           </div>
@@ -269,7 +332,7 @@ export function HomeFeaturedScreen({
           <div className="flex items-center justify-between">
             <h2 className="inline-flex items-center gap-1.5 text-sm font-bold">
               <Flame size={15} className="text-orange-400" aria-hidden="true" />
-              Trending Now
+              Vignify Picks
             </h2>
             <button
               type="button"

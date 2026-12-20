@@ -168,7 +168,7 @@ export default function SplashScreen({ onResolved }: SplashScreenProps) {
         </div>
 
         <h1 className="vignify-splash-wordmark">Vignify</h1>
-        <p className="vignify-splash-tagline">Your world. Your style.</p>
+        <p className="vignify-splash-tagline">Customize · Personalize · Inspire</p>
       </section>
 
       {failureState ? (

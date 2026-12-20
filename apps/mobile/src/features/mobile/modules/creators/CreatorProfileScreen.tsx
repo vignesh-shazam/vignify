@@ -272,13 +272,7 @@ export function CreatorProfileScreen({
           <MobileFeedbackBanner tone={banner.tone} message={banner.message} />
         )}
 
-        <div
-          className="mobile-card overflow-hidden p-0"
-          style={{
-            borderColor: "var(--mobile-border)",
-            background: "var(--mobile-surface)",
-          }}
-        >
+        <div className="vm-cosmic-card overflow-hidden rounded-3xl p-0">
           <div
             className="h-24 w-full"
             style={{ background: profile.bannerGradient }}
@@ -288,11 +282,10 @@ export function CreatorProfileScreen({
               <img
                 src={profile.avatarUrl}
                 alt={profile.displayName}
-                className="h-18 w-18 rounded-2xl border-2 object-cover"
+                className="h-18 w-18 rounded-full border-2 border-[#a855f7] object-cover shadow-[0_8px_22px_rgba(168,85,247,0.45)]"
                 style={{
                   width: 72,
                   height: 72,
-                  borderColor: "var(--mobile-bg, #0d0e15)",
                   background: "var(--mobile-surface-strong)",
                 }}
               />
@@ -302,7 +295,7 @@ export function CreatorProfileScreen({
                 onClick={handleFollowPress}
               >
                 {followed ? <UserCheck size={15} /> : <UserPlus size={15} />}
-                <span>{followed ? "Following" : "Follow"}</span>
+                <span>{followed ? "Following ✓" : "Follow"}</span>
               </MobileButton>
             </div>
 
@@ -485,8 +478,8 @@ export function CreatorProfileScreen({
                     key={cat}
                     type="button"
                     onClick={() => setCategoryFilter(cat)}
-                    className={`mobile-pill shrink-0 ${
-                      categoryFilter === cat ? "mobile-pill-active" : ""
+                    className={`vm-cosmic-pill shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold ${
+                      categoryFilter === cat ? "is-active" : ""
                     }`}
                   >
                     {cat}

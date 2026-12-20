@@ -174,28 +174,27 @@ export function AiTypeGeneratorWorkspace({
           </button>
         </div>
 
-        <div
-          className="mobile-card p-3.5 text-xs"
-          style={{
-            borderColor: "var(--mobile-border)",
-            background: desc.accentGradient,
-          }}
-        >
-          <div className="font-bold text-white">{desc.providerModelLabel}</div>
-          <p className="mt-1 text-white/90">{desc.description}</p>
+        <div className="vm-cosmic-hero relative overflow-hidden p-4 text-xs text-white">
+          <img
+            src="/images/live-wallpapers/digital-tunnel.jpg"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute right-0 top-0 h-full w-36 object-cover opacity-50 [mask-image:linear-gradient(to_left,black_40%,transparent_100%)]"
+          />
+          <div className="relative z-10 max-w-[78%] space-y-1">
+            <span className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+              <Sparkles size={11} aria-hidden="true" />
+              {desc.providerModelLabel}
+            </span>
+            <p className="text-white/90">{desc.description}</p>
+          </div>
         </div>
 
         {banner && (
           <MobileFeedbackBanner tone={banner.tone} message={banner.message} />
         )}
 
-        <div
-          className="mobile-card flex flex-col gap-3 p-4"
-          style={{
-            borderColor: "var(--mobile-border)",
-            background: "var(--mobile-surface)",
-          }}
-        >
+        <div className="vm-cosmic-card flex flex-col gap-3 rounded-2xl p-4">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold">Describe Your Creation</span>
             <button
@@ -267,28 +266,37 @@ export function AiTypeGeneratorWorkspace({
           </label>
         </div>
 
-        <div
-          className="mobile-card flex flex-col gap-3 p-4"
-          style={{
-            borderColor: "var(--mobile-border)",
-            background: "var(--mobile-surface)",
-          }}
-        >
+        <div className="vm-cosmic-card flex flex-col gap-3 rounded-2xl p-4">
           <div className="flex flex-col gap-1.5 text-xs font-semibold">
             <span>Format / Aspect Ratio</span>
-            <div className="flex flex-wrap gap-1.5">
-              {desc.aspectRatios.map((ar) => (
-                <button
-                  key={ar}
-                  type="button"
-                  onClick={() => updateDraft({ aspectRatio: ar })}
-                  className={`mobile-pill ${
-                    draft.aspectRatio === ar ? "mobile-pill-active" : ""
-                  }`}
-                >
-                  {ar}
-                </button>
-              ))}
+            <div className="grid grid-cols-3 gap-2">
+              {desc.aspectRatios.map((ar) => {
+                const selected = draft.aspectRatio === ar;
+                const boxClass =
+                  ar.startsWith("16") || ar.includes("x")
+                    ? "h-4 w-6"
+                    : ar.startsWith("1:1")
+                      ? "h-5 w-5"
+                      : "h-6 w-4";
+                return (
+                  <button
+                    key={ar}
+                    type="button"
+                    onClick={() => updateDraft({ aspectRatio: ar })}
+                    className={`vm-cosmic-pill flex flex-col items-center justify-center gap-1.5 rounded-2xl py-2.5 text-[11px] font-bold ${
+                      selected ? "is-active" : ""
+                    }`}
+                  >
+                    <span
+                      className={`rounded border-2 ${boxClass} ${
+                        selected ? "border-white bg-white/20" : "border-purple-300/60"
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>{ar}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -300,8 +308,8 @@ export function AiTypeGeneratorWorkspace({
                   key={style}
                   type="button"
                   onClick={() => updateDraft({ stylePreset: style })}
-                  className={`mobile-pill ${
-                    draft.stylePreset === style ? "mobile-pill-active" : ""
+                  className={`vm-cosmic-pill rounded-full px-3 py-1.5 text-[11px] font-bold ${
+                    draft.stylePreset === style ? "is-active" : ""
                   }`}
                 >
                   {style}

@@ -443,9 +443,10 @@ img {
 }
 
 .vignify-mobile-root .mobile-category-chip.is-active {
-  border-color: transparent;
-  background: var(--mobile-accent-strong);
+  border-color: rgba(255, 255, 255, 0.24);
+  background: linear-gradient(95deg, #7c3aed 0%, #a855f7 55%, #d946ef 100%);
   color: #fff;
+  box-shadow: 0 6px 18px rgba(168, 85, 247, 0.42);
 }
 
 .vignify-mobile-root .mobile-text-link {
@@ -1129,12 +1130,77 @@ img {
     radial-gradient(ellipse at 92% 25%, rgba(34, 211, 238, 0.13), transparent 34%);
 }
 
-/* Make theme colors follow the selected mobile theme instead of fixed dark colors. */
-.vignify-mobile-root .mobile-app[data-mobile-theme] .mobile-header,
+/* Cosmic Obsidian-Violet Glassmorphic theme layer (default dark + glass) */
+.vignify-mobile-root .mobile-app[data-mobile-theme="dark"],
+.vignify-mobile-root .mobile-app[data-mobile-theme="glass"] {
+  --mobile-bg: #050510;
+  --mobile-surface: rgba(16, 17, 44, 0.76);
+  --mobile-surface-raised: rgba(28, 25, 70, 0.84);
+  --mobile-text: #f8f9ff;
+  --mobile-muted: #a6add4;
+  --mobile-border: rgba(167, 139, 250, 0.24);
+  --mobile-accent: #c084fc;
+  --mobile-accent-strong: #9333ea;
+  --mobile-cyan: #22d3ee;
+  background-color: #050510;
+  background-image:
+    radial-gradient(circle at 12% 4%, rgba(34, 211, 238, 0.14), transparent 36%),
+    radial-gradient(circle at 88% 18%, rgba(168, 85, 247, 0.22), transparent 44%),
+    radial-gradient(circle at 50% 88%, rgba(124, 58, 237, 0.15), transparent 48%);
+  color: var(--mobile-text);
+}
+
+.vignify-mobile-root .mobile-app[data-mobile-theme] .mobile-header {
+  background: var(--mobile-bg);
+  color: var(--mobile-text);
+  border-color: var(--mobile-border);
+}
+
+.vignify-mobile-root .mobile-app[data-mobile-theme="dark"] .mobile-header,
+.vignify-mobile-root .mobile-app[data-mobile-theme="glass"] .mobile-header {
+  background: rgba(7, 8, 24, 0.82);
+  border-bottom: 1px solid rgba(167, 139, 250, 0.22);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  box-shadow: 0 8px 24px rgba(3, 4, 18, 0.45);
+}
+
 .vignify-mobile-root .mobile-app[data-mobile-theme] .mobile-bottom-nav {
   background: var(--mobile-bg);
   color: var(--mobile-text);
   border-color: var(--mobile-border);
+}
+
+.vignify-mobile-root .mobile-app[data-mobile-theme="dark"] .mobile-bottom-nav,
+.vignify-mobile-root .mobile-app[data-mobile-theme="glass"] .mobile-bottom-nav {
+  background: rgba(8, 9, 28, 0.9);
+  border-top: 1px solid rgba(167, 139, 250, 0.26);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: 0 -10px 32px rgba(4, 3, 20, 0.65);
+  gap: 6px;
+}
+
+.vignify-mobile-root .mobile-app[data-mobile-theme="dark"] .mobile-nav-item,
+.vignify-mobile-root .mobile-app[data-mobile-theme="glass"] .mobile-nav-item {
+  border-radius: 16px;
+  border: 1px solid transparent;
+  transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vignify-mobile-root .mobile-app[data-mobile-theme="dark"] .mobile-nav-item:active,
+.vignify-mobile-root .mobile-app[data-mobile-theme="glass"] .mobile-nav-item:active {
+  transform: scale(0.93);
+}
+
+.vignify-mobile-root .mobile-app[data-mobile-theme="dark"] .mobile-nav-item.is-active,
+.vignify-mobile-root .mobile-app[data-mobile-theme="glass"] .mobile-nav-item.is-active {
+  background: linear-gradient(180deg, rgba(168, 85, 247, 0.34), rgba(217, 70, 239, 0.18));
+  border-color: rgba(192, 132, 252, 0.48);
+  color: #ffffff;
+  box-shadow:
+    0 4px 18px rgba(168, 85, 247, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 .vignify-mobile-root .mobile-app[data-mobile-theme] .mobile-search-bar {
@@ -1162,14 +1228,37 @@ img {
   color: var(--mobile-text);
 }
 
+.vignify-mobile-root .mobile-app[data-mobile-theme="dark"] .mobile-wallpaper-card,
+.vignify-mobile-root .mobile-app[data-mobile-theme="dark"] .mobile-quick-menu,
+.vignify-mobile-root .mobile-app[data-mobile-theme="dark"] .mobile-notification-panel,
+.vignify-mobile-root .mobile-app[data-mobile-theme="dark"] .mobile-search-bar,
 .vignify-mobile-root .mobile-app[data-mobile-theme="glass"] .mobile-wallpaper-card,
 .vignify-mobile-root .mobile-app[data-mobile-theme="glass"] .mobile-quick-menu,
 .vignify-mobile-root .mobile-app[data-mobile-theme="glass"] .mobile-notification-panel,
 .vignify-mobile-root .mobile-app[data-mobile-theme="glass"] .mobile-search-bar {
-  background: rgba(255, 255, 255, 0.075);
-  border-color: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  background: rgba(16, 17, 44, 0.76);
+  border-color: rgba(167, 139, 250, 0.25);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  box-shadow: 0 12px 28px rgba(4, 3, 20, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.vignify-mobile-root .mobile-app[data-mobile-theme="light"] .vm-cosmic-card {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+}
+
+.vignify-mobile-root .mobile-app[data-mobile-theme="light"] .vm-cosmic-pill {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #475569;
+}
+
+.vignify-mobile-root .mobile-app[data-mobile-theme="light"] .vm-btn-secondary {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #0f172a;
 }
 
 .vignify-mobile-root .mobile-app[data-mobile-theme="light"] .mobile-brand-name {
@@ -1331,10 +1420,11 @@ img {
 }
 
 .vignify-mobile-root .vignify-splash-tagline {
-  margin: 12px 0 0;
-  color: var(--mobile-muted);
-  font-size: 14px;
-  letter-spacing: 1.2px;
+  margin: 10px 0 0;
+  color: rgba(216, 214, 248, 0.85);
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.7px;
 }
 
 .vignify-mobile-root .vignify-splash-loader {
@@ -1348,33 +1438,39 @@ img {
 }
 
 .vignify-mobile-root .vignify-splash-track {
-  height: 4px;
+  height: 5px;
   overflow: hidden;
   border-radius: 99px;
-  background: var(--mobile-surface-raised);
+  border: 1px solid rgba(192, 132, 252, 0.28);
+  background: rgba(16, 17, 44, 0.82);
 }
 
 .vignify-mobile-root .vignify-splash-progress {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #ec4899, #a855f7, #22d3ee);
-  box-shadow: 0 0 12px rgb(168 85 247 / 45%);
+  background: linear-gradient(90deg, #7c3aed, #c084fc 52%, #ec4899 82%, #22d3ee);
+  box-shadow: 0 0 16px rgb(168 85 247 / 65%);
   transition: width 80ms linear;
 }
 
 .vignify-mobile-root .vignify-splash-loader p {
   margin: 13px 0 0;
-  color: var(--mobile-muted);
+  color: rgba(203, 206, 240, 0.82);
   font-size: 12px;
+  font-weight: 500;
   letter-spacing: 0.3px;
 }
 
+.vignify-mobile-root .vignify-splash,
 .vignify-mobile-root .mobile-app[data-mobile-theme="glass"] .vignify-splash {
-  background:
-    radial-gradient(ellipse at 15% 20%, rgb(168 85 247 / 13%), transparent 40%),
-    radial-gradient(ellipse at 85% 80%, rgb(34 211 238 / 10%), transparent 40%),
-    var(--mobile-bg);
+  background-color: #050510;
+  background-image:
+    linear-gradient(180deg, rgba(6, 5, 22, 0.62) 0%, rgba(16, 11, 46, 0.36) 44%, rgba(5, 5, 16, 0.94) 90%),
+    radial-gradient(ellipse at 50% 24%, rgba(168, 85, 247, 0.34), transparent 55%),
+    url("/images/live-wallpapers/hero-cosmos.jpg");
+  background-position: center;
+  background-size: cover;
 }
 
 @keyframes vignify-splash-appear {

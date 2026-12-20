@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   ArrowLeft,
+  Bluetooth,
+  Flashlight,
   Grid2x2,
   Loader2,
+  MoonStar,
   RefreshCw,
   Search,
   SlidersHorizontal,
+  Wifi,
   X,
 } from "lucide-react";
 import type {
@@ -192,10 +196,49 @@ export function ControlsListingScreen({
           </div>
         </div>
 
+        <div className="vm-cosmic-hero p-4 text-white">
+          <div className="flex items-center justify-between gap-3">
+            <div className="space-y-2">
+              <h2 className="text-lg font-extrabold leading-tight tracking-tight">
+                Control Center
+              </h2>
+              <p className="text-[11px] text-purple-100/80">
+                Stylish &amp; functional quick toggle shades
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  if (items[0]) onSelectPack(items[0]);
+                }}
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#d946ef] px-4 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(168,85,247,0.45)] transition active:scale-95"
+              >
+                Apply Now →
+              </button>
+            </div>
+            <div
+              className="grid shrink-0 grid-cols-2 gap-1.5 rounded-2xl border border-white/20 bg-white/10 p-2 backdrop-blur-xl"
+              aria-hidden="true"
+            >
+              <span className="grid h-8 w-8 place-items-center rounded-xl bg-cyan-500/85 text-white">
+                <Wifi size={15} />
+              </span>
+              <span className="grid h-8 w-8 place-items-center rounded-xl bg-indigo-500/85 text-white">
+                <Bluetooth size={15} />
+              </span>
+              <span className="grid h-8 w-8 place-items-center rounded-xl bg-purple-600/85 text-white">
+                <MoonStar size={15} />
+              </span>
+              <span className="grid h-8 w-8 place-items-center rounded-xl bg-white/20 text-white">
+                <Flashlight size={15} />
+              </span>
+            </div>
+          </div>
+        </div>
+
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-extrabold tracking-wide uppercase opacity-80">
-              Controls of the Day
+              Popular Controls
             </h2>
             <button
               type="button"
@@ -237,17 +280,9 @@ export function ControlsListingScreen({
                   onClick={() =>
                     setFilters((prev) => ({ ...prev, category: cat }))
                   }
-                  className={`min-h-[36px] shrink-0 rounded-full border px-3 text-xs font-bold ${
-                    active ? "border-purple-400 bg-purple-600 text-white" : ""
+                  className={`vm-cosmic-pill min-h-[36px] shrink-0 rounded-full px-3 text-xs font-bold ${
+                    active ? "is-active" : ""
                   }`}
-                  style={
-                    active
-                      ? undefined
-                      : {
-                          borderColor: "var(--mobile-border)",
-                          background: "var(--mobile-surface)",
-                        }
-                  }
                 >
                   {cat}
                 </button>

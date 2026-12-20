@@ -2,16 +2,19 @@
    Vignify Mobile Design System — Dark / Light / Glass Primitives & Touch UI
    ========================================================================== */
 
-.vignify-mobile-root[data-theme="glass"] {
-  --mobile-bg: #07081a;
-  --mobile-surface: rgba(20, 22, 52, 0.72);
-  --mobile-surface-raised: rgba(34, 30, 78, 0.78);
+.vignify-mobile-root[data-theme="glass"],
+.vignify-mobile-root[data-theme="dark"] {
+  --mobile-bg: #050510;
+  --mobile-surface: rgba(16, 17, 44, 0.74);
+  --mobile-surface-raised: rgba(28, 25, 70, 0.84);
   --mobile-text: #f8f9ff;
-  --mobile-muted: #b5b8d9;
-  --mobile-border: rgba(192, 132, 252, 0.28);
+  --mobile-muted: #a6add4;
+  --mobile-border: rgba(167, 139, 250, 0.24);
   --mobile-accent: #c084fc;
   --mobile-accent-strong: #9333ea;
   --mobile-cyan: #22d3ee;
+  --mobile-pink: #ec4899;
+  --mobile-glass-glow: rgba(168, 85, 247, 0.26);
 }
 
 .vm-safe-screen {
@@ -28,6 +31,15 @@
     calc(20px + env(safe-area-inset-bottom));
   background: var(--mobile-bg);
   color: var(--mobile-text);
+}
+
+.vignify-mobile-root[data-theme="dark"] .vm-safe-screen,
+.vignify-mobile-root[data-theme="glass"] .vm-safe-screen {
+  background-color: #050510;
+  background-image:
+    radial-gradient(circle at 15% 8%, rgba(34, 211, 238, 0.14), transparent 38%),
+    radial-gradient(circle at 86% 20%, rgba(168, 85, 247, 0.22), transparent 46%),
+    radial-gradient(circle at 50% 90%, rgba(124, 58, 237, 0.16), transparent 52%);
 }
 
 .vm-header-bar {
@@ -81,9 +93,122 @@
 }
 
 .vm-btn-primary {
-  background: linear-gradient(135deg, #8b5cf6, #c026d3);
+  background: linear-gradient(95deg, #7c3aed 0%, #a855f7 52%, #ec4899 100%);
   color: #ffffff;
-  box-shadow: 0 10px 26px rgba(139, 92, 246, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 10px 28px rgba(168, 85, 247, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+.vm-btn-secondary {
+  background: rgba(19, 20, 50, 0.78);
+  color: var(--mobile-text);
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.vm-btn-ghost {
+  background: transparent;
+  color: var(--mobile-muted);
+}
+
+/* Cosmic Obsidian-Violet Glassmorphic Primitives */
+.vm-cosmic-card {
+  background: linear-gradient(155deg, rgba(22, 22, 58, 0.82), rgba(11, 12, 32, 0.88));
+  border: 1px solid rgba(167, 139, 250, 0.24);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    0 14px 34px rgba(3, 4, 18, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease;
+}
+
+.vm-cosmic-card:active {
+  transform: scale(0.985);
+}
+
+.vm-cosmic-pill {
+  background: rgba(19, 20, 48, 0.78);
+  border: 1px solid rgba(167, 139, 250, 0.24);
+  color: var(--mobile-muted);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.vm-cosmic-pill.is-active {
+  background: linear-gradient(95deg, #7c3aed 0%, #a855f7 55%, #d946ef 100%);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  box-shadow: 0 6px 20px rgba(168, 85, 247, 0.45);
+}
+
+.vm-cosmic-pill:active {
+  transform: scale(0.95);
+}
+
+.vm-cosmic-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid rgba(192, 132, 252, 0.34);
+  background:
+    radial-gradient(circle at 85% 20%, rgba(34, 211, 238, 0.22), transparent 45%),
+    linear-gradient(135deg, rgba(66, 30, 128, 0.85) 0%, rgba(28, 18, 68, 0.92) 55%, rgba(16, 13, 44, 0.95) 100%);
+  box-shadow:
+    0 18px 40px rgba(10, 6, 36, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.vm-premium-pill {
+  background: linear-gradient(95deg, #7c3aed 0%, #c026d3 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(168, 85, 247, 0.42);
+}
+
+.vm-screen-enter {
+  animation: vm-screen-rise 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes vm-screen-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vm-glow-breathe {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes vm-wave-bar {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vm-screen-enter {
+    animation: none;
+  }
 }
 
 .vm-btn-secondary {
@@ -238,6 +363,46 @@
 
 .vm-spin {
   animation: vm-rotate 900ms linear infinite;
+}
+
+/* Global Cosmic Glass Card & Filter Pill Classes (shared across Phases 12–18) */
+.vignify-mobile-root .mobile-card {
+  border: 1px solid var(--mobile-border);
+  border-radius: 20px;
+  background: var(--mobile-surface);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    0 10px 26px rgba(4, 3, 20, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.16s ease, border-color 0.18s ease;
+}
+
+.vignify-mobile-root .mobile-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 13px;
+  border: 1px solid var(--mobile-border);
+  border-radius: 999px;
+  background: var(--mobile-surface);
+  color: var(--mobile-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.vignify-mobile-root .mobile-pill:active {
+  transform: scale(0.95);
+}
+
+.vignify-mobile-root .mobile-pill-active {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: linear-gradient(95deg, #7c3aed 0%, #a855f7 55%, #d946ef 100%);
+  color: #ffffff;
+  box-shadow: 0 5px 16px rgba(168, 85, 247, 0.42);
 }
 
 @keyframes vm-rotate {

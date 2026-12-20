@@ -29,12 +29,12 @@ export function FeaturedCollectionCarousel({
   return (
     <section className="flex flex-col gap-2" aria-label="Featured collections">
       <div
-        className="relative overflow-hidden rounded-3xl border border-white/15 p-4 text-white shadow-lg"
+        className="vm-cosmic-hero p-4 text-white"
         style={{ background: current.gradient }}
       >
         <div className="relative z-10 flex items-center justify-between gap-3">
           <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold tracking-wide uppercase backdrop-blur-md">
+            <span className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/15 px-2.5 py-0.5 text-[10px] font-bold tracking-wide uppercase backdrop-blur-md">
               <Sparkles size={11} aria-hidden="true" />
               {current.badge}
             </span>
@@ -50,7 +50,7 @@ export function FeaturedCollectionCarousel({
                 onClick={() =>
                   onSelectCollection(current.categorySlug, current.query)
                 }
-                className="min-h-[38px] rounded-xl bg-white px-3.5 text-xs font-extrabold text-[#140e2e] shadow-sm transition-transform active:scale-95"
+                className="min-h-[38px] rounded-full bg-gradient-to-r from-[#7c3aed] via-[#a855f7] to-[#ec4899] px-4 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(168,85,247,0.45)] transition-transform active:scale-95"
               >
                 {current.ctaLabel}
               </button>
@@ -60,7 +60,7 @@ export function FeaturedCollectionCarousel({
             </div>
           </div>
 
-          <div className="h-28 w-24 shrink-0 overflow-hidden rounded-2xl border border-white/25 bg-black/30 shadow-md">
+          <div className="h-28 w-24 shrink-0 overflow-hidden rounded-2xl border border-white/25 bg-black/30 shadow-lg">
             <img
               src={current.previewImageUrl}
               alt={current.title}

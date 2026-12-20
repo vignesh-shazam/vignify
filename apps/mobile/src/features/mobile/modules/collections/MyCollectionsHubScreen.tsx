@@ -323,31 +323,44 @@ export function MyCollectionsHubScreen({
           />
         </div>
 
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="vm-cosmic-card grid grid-cols-3 gap-2 rounded-2xl p-3 text-center">
+          <div>
+            <div className="text-lg font-extrabold text-white">{uploadedCount}</div>
+            <div className="text-[11px]" style={{ color: "var(--mobile-muted)" }}>
+              Uploads
+            </div>
+          </div>
+          <div>
+            <div className="text-lg font-extrabold text-white">{purchaseCount}</div>
+            <div className="text-[11px]" style={{ color: "var(--mobile-muted)" }}>
+              Purchases
+            </div>
+          </div>
+          <div>
+            <div className="text-lg font-extrabold text-[#c084fc]">{ownedItems.length}</div>
+            <div className="text-[11px]" style={{ color: "var(--mobile-muted)" }}>
+              Total
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-1.5" role="tablist" aria-label="Collection scope">
           {(
             [
-              { id: "all", label: `All (${ownedItems.length})` },
-              { id: "uploaded", label: `Uploaded (${uploadedCount})` },
-              { id: "purchased", label: `Purchased (${purchaseCount})` },
+              { id: "uploaded", label: `My Uploads (${uploadedCount})` },
+              { id: "purchased", label: `Purchases (${purchaseCount})` },
+              { id: "all", label: `All Items (${ownedItems.length})` },
             ] as const
           ).map((tab) => (
             <button
               key={tab.id}
               type="button"
+              role="tab"
+              aria-selected={sourceFilter === tab.id}
               onClick={() => setSourceFilter(tab.id)}
-              className={`min-h-[36px] rounded-xl border text-[11px] font-bold ${
-                sourceFilter === tab.id
-                  ? "border-purple-400 bg-purple-600 text-white"
-                  : ""
+              className={`vm-cosmic-pill min-h-[38px] rounded-full px-2 text-[11px] font-bold ${
+                sourceFilter === tab.id ? "is-active" : ""
               }`}
-              style={
-                sourceFilter === tab.id
-                  ? undefined
-                  : {
-                      borderColor: "var(--mobile-border)",
-                      background: "var(--mobile-surface)",
-                    }
-              }
             >
               {tab.label}
             </button>
@@ -360,19 +373,9 @@ export function MyCollectionsHubScreen({
               key={cat}
               type="button"
               onClick={() => setAssetType(cat)}
-              className={`min-h-[34px] shrink-0 rounded-full border px-3 text-[11px] font-bold ${
-                assetType === cat
-                  ? "border-cyan-400 bg-cyan-500/20 text-cyan-200"
-                  : ""
+              className={`vm-cosmic-pill min-h-[34px] shrink-0 rounded-full px-3.5 text-[11px] font-bold ${
+                assetType === cat ? "is-active" : ""
               }`}
-              style={
-                assetType === cat
-                  ? undefined
-                  : {
-                      borderColor: "var(--mobile-border)",
-                      background: "var(--mobile-surface)",
-                    }
-              }
             >
               {cat}
             </button>
