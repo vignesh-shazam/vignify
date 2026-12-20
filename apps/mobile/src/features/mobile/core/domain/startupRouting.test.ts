@@ -58,14 +58,14 @@ test("resolvePostSplashRoute prioritizes deep links, onboarding, session, guest 
     { stage: "app", authView: "login", guestMode: true },
   );
 
-  // Returning signed-out user lands on Welcome screen (MOB-002)
+  // Returning signed-out user lands directly on Authentication screen
   assert.equal(
     resolvePostSplashRoute({
       shouldShowOnboarding: false,
       hasSession: false,
       isGuestMode: false,
     }).stage,
-    "welcome",
+    "auth",
   );
 });
 

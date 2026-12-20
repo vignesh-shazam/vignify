@@ -275,7 +275,6 @@ import { useMobileTheme, type MobileTheme } from "@/features/mobile/components/M
 import SplashScreen, {
   type SplashResolutionPayload,
 } from "@/features/mobile/modules/onboarding/SplashScreen";
-import WelcomeScreen from "@/features/mobile/modules/onboarding/WelcomeScreen";
 import OnboardingFlow from "@/features/mobile/modules/onboarding/OnboardingFlow";
 import MobileAuth from "@/features/mobile/modules/auth/MobileAuth";
 import EmailVerificationScreen from "@/features/mobile/modules/auth/EmailVerificationScreen";
@@ -321,7 +320,6 @@ export default function MobileApp() {
   const [recoveryLinkError, setRecoveryLinkError] = useState<string | null>(
     null,
   );
-  const [welcomeBanner, setWelcomeBanner] = useState<string | null>(null);
 
   const mainRef = useRef<HTMLElement>(null);
 
@@ -574,9 +572,9 @@ export default function MobileApp() {
             applied.kind === "pkce_code"
           ) {
             if (applied.errorMessage) {
-              setAuthStatusBanner(null);
-              setWelcomeBanner(applied.errorMessage);
-              setEntryStage("welcome");
+              setAuthStatusBanner(applied.errorMessage);
+              setAuthView("login");
+              setEntryStage("auth");
             } else {
               const latest = supabase
                 ? (await supabase.auth.getSession()).data.session
@@ -651,7 +649,8 @@ export default function MobileApp() {
       } else {
         setGuestMode(false);
         setGuestModeSaved(false);
-        setEntryStage("welcome");
+        setAuthView("login");
+        setEntryStage("auth");
       }
     },
     [installedVersion],
@@ -661,7 +660,7 @@ export default function MobileApp() {
     setGuestMode(true);
     setGuestModeSaved(true);
     setPendingAction(null);
-    setWelcomeBanner(null);
+    setAuthStatusBanner(null);
     setEntryStage("app");
   }
 
@@ -1640,8 +1639,9 @@ export default function MobileApp() {
       /* ignore */
     }
     setActiveTab("home");
-    setWelcomeBanner(bannerMsg);
-    setEntryStage("welcome");
+    setAuthStatusBanner(bannerMsg);
+    setAuthView("login");
+    setEntryStage("auth");
   }
 
   async function handleSignOut() {
@@ -1677,22 +1677,15 @@ export default function MobileApp() {
     );
   }
 
-  // Stage 3: Welcome Screen (MOB-002)
-  if (entryStage === "welcome") {
-    return (
-      <WelcomeScreen
-        bannerMessage={welcomeBanner}
-        onBrowseAsGuest={enterGuestBrowse}
-        onSignIn={() => promptSignIn("login", null)}
-        onCreateAccount={() => promptSignIn("signup", null)}
-        onReplayTour={handleReplayOnboarding}
-      />
-    );
-  }
+  // Stage 3: Phase 02 Authentication, Verification & Recovery (MOB-007 .. MOB-012)
+  const nextDecision = resolvePostSplashRoute({
+    shouldShowOnboarding: false,
+    hasSession: Boolean(session),
+    isGuestMode: guestMode,
+  });
 
-  // Stage 4: Phase 02 Authentication, Verification & Recovery (MOB-007 .. MOB-012)
-  if (entryStage === "auth") {
-    if (authView === "verify_email") {
+  if (entryStage === "auth" || entryStage === "welcome" || nextDecision.stage !== "app") {
+    if (entryStage === "auth" && authView === "verify_email") {
       return (
         <EmailVerificationScreen
           email={pendingVerifyEmail}
@@ -1704,7 +1697,7 @@ export default function MobileApp() {
       );
     }
 
-    if (authView === "reset_success") {
+    if (entryStage === "auth" && authView === "reset_success") {
       return (
         <PasswordResetSuccessScreen
           onContinueToSignIn={() => {
@@ -1715,7 +1708,7 @@ export default function MobileApp() {
       );
     }
 
-    if (authView === "forgot" || authView === "reset") {
+    if (entryStage === "auth" && (authView === "forgot" || authView === "reset")) {
       return (
         <MobilePasswordRecovery
           screen={authView}
@@ -1743,35 +1736,29 @@ export default function MobileApp() {
         configError={authConfigurationError || null}
         statusBanner={authStatusBanner}
         onBackToWelcome={() => {
-          setPendingAction(null);
-          setEntryStage("welcome");
+          if (pendingAction !== null) {
+            setPendingAction(null);
+            setEntryStage("app");
+          } else {
+            setEntryStage("onboarding");
+          }
         }}
         onBrowseAsGuest={enterGuestBrowse}
-        onForgotPassword={() => setAuthView("forgot")}
+        onForgotPassword={() => {
+          setEntryStage("auth");
+          setAuthView("forgot");
+        }}
         onRequireEmailVerification={(verifyEmail) => {
           setPendingVerifyEmail(verifyEmail);
           setPendingVerifyEmailState(verifyEmail);
+          setEntryStage("auth");
           setAuthView("verify_email");
         }}
         onAuthenticated={handleAuthenticated}
-        onModeChange={(nextMode) => setAuthView(nextMode)}
-      />
-    );
-  }
-
-  const nextDecision = resolvePostSplashRoute({
-    shouldShowOnboarding: false,
-    hasSession: Boolean(session),
-    isGuestMode: guestMode,
-  });
-  if (nextDecision.stage !== "app") {
-    return (
-      <WelcomeScreen
-        bannerMessage={welcomeBanner}
-        onBrowseAsGuest={enterGuestBrowse}
-        onSignIn={() => promptSignIn("login", null)}
-        onCreateAccount={() => promptSignIn("signup", null)}
-        onReplayTour={handleReplayOnboarding}
+        onModeChange={(nextMode) => {
+          setEntryStage("auth");
+          setAuthView(nextMode);
+        }}
       />
     );
   }

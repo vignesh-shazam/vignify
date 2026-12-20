@@ -233,7 +233,7 @@ export default function SplashScreen({ onResolved }: SplashScreenProps) {
             onClick={() =>
               onResolvedRef.current({
                 decision: {
-                  stage: failureState.shouldOnboard ? "onboarding" : "welcome",
+                  stage: failureState.shouldOnboard ? "onboarding" : "app",
                   authView: "login",
                   guestMode: !failureState.shouldOnboard,
                 },

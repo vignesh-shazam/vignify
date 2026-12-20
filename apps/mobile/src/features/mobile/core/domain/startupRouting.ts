@@ -80,7 +80,7 @@ export function resolvePostSplashRoute(
   }
 
   return {
-    stage: "welcome",
+    stage: "auth",
     authView: "login",
     guestMode: false,
   };
