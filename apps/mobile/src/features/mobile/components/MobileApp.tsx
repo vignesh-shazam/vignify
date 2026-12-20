@@ -16,7 +16,6 @@ import {
   LogOut,
   Menu,
   Moon,
-  Plus,
   Search,
   Settings,
   Sparkles,
@@ -1853,6 +1852,25 @@ export default function MobileApp() {
 
           <button
             type="button"
+            className={`mobile-icon-button mobile-upload-header-button${
+              uploadFlowOpen ? " is-active" : ""
+            }`}
+            aria-label="Upload content"
+            aria-pressed={uploadFlowOpen}
+            title="Upload content"
+            onClick={() => {
+              if (uploadFlowOpen) {
+                setUploadFlowOpen(false);
+              } else {
+                handleOpenUpload();
+              }
+            }}
+          >
+            <UploadCloud size={19} aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
             className="mobile-icon-button mobile-notification-button relative"
             aria-label={
               unreadNotificationsCount > 0
@@ -2264,97 +2282,6 @@ export default function MobileApp() {
           </form>
         )}
 
-      {!uploadFlowOpen &&
-        !lastUploadedContent &&
-        activeTab !== "wallpaper_detail" &&
-        activeTab !== "wallpaper_fullscreen" &&
-        activeTab !== "wallpaper_download" &&
-        activeTab !== "wallpaper_apply" &&
-        activeTab !== "theme_detail" &&
-        activeTab !== "theme_preview" &&
-        activeTab !== "theme_download" &&
-        activeTab !== "theme_apply" &&
-        activeTab !== "icon_detail" &&
-        activeTab !== "icon_preview" &&
-        activeTab !== "icon_download" &&
-        activeTab !== "icon_apply" &&
-        activeTab !== "ringtone_detail" &&
-        activeTab !== "ringtone_player" &&
-        activeTab !== "ringtone_download" &&
-        activeTab !== "ringtone_set" &&
-        activeTab !== "widget_detail" &&
-        activeTab !== "widget_preview" &&
-        activeTab !== "widget_customize" &&
-        activeTab !== "widget_add" &&
-        activeTab !== "live_wallpaper_detail" &&
-        activeTab !== "live_wallpaper_preview" &&
-        activeTab !== "live_wallpaper_download" &&
-        activeTab !== "live_wallpaper_apply" &&
-        activeTab !== "control_detail" &&
-        activeTab !== "control_preview" &&
-        activeTab !== "control_customize" &&
-        activeTab !== "control_apply" &&
-        activeTab !== "owned_items" &&
-        activeTab !== "my_purchases" &&
-        activeTab !== "downloaded_items" &&
-        activeTab !== "liked_items" &&
-        activeTab !== "saved_collections" &&
-        activeTab !== "creators" &&
-        activeTab !== "creator_profile" &&
-        activeTab !== "creator_uploads" &&
-        activeTab !== "creator_following" &&
-        activeTab !== "creator_followers" &&
-        activeTab !== "creator_reviews" &&
-        activeTab !== "become_creator" &&
-        activeTab !== "creator_dashboard" &&
-        activeTab !== "creator_upload_wizard" &&
-        activeTab !== "creator_upload_detail" &&
-        activeTab !== "creator_upload_preview" &&
-        activeTab !== "creator_content_manager" &&
-        activeTab !== "creator_performance" &&
-        activeTab !== "creator_earnings" &&
-        activeTab !== "creator_payout_account" &&
-        activeTab !== "creator_withdrawal" &&
-        activeTab !== "creator_transactions" &&
-        activeTab !== "profile" &&
-        activeTab !== "edit_profile" &&
-        activeTab !== "change_avatar" &&
-        activeTab !== "account_settings" &&
-        activeTab !== "appearance_settings" &&
-        activeTab !== "notification_settings" &&
-        activeTab !== "privacy_settings" &&
-        activeTab !== "security_settings" &&
-        activeTab !== "change_password" &&
-        activeTab !== "connected_devices" &&
-        activeTab !== "delete_account" &&
-        activeTab !== "payment_methods" &&
-        activeTab !== "purchase_confirmation" &&
-        activeTab !== "payment_success" &&
-        activeTab !== "payment_failed" &&
-        activeTab !== "order_history" &&
-        activeTab !== "ai_credit_wallet" &&
-        activeTab !== "credit_transaction_history" &&
-        activeTab !== "community_feed" &&
-        activeTab !== "community_post_detail" &&
-        activeTab !== "community_create_post" &&
-        activeTab !== "community_comments" &&
-        activeTab !== "help_center" &&
-        activeTab !== "help_faqs" &&
-        activeTab !== "contact_support" &&
-        activeTab !== "report_content" &&
-        activeTab !== "community_feedback" &&
-        !activeTab.startsWith("system_") &&
-        !activeTab.startsWith("ai_") && (
-          <button
-            type="button"
-            className="mobile-upload-content-cta"
-            onClick={handleOpenUpload}
-            aria-label="Upload content"
-          >
-            <Plus size={20} strokeWidth={2.5} aria-hidden="true" />
-            <span>Upload content</span>
-          </button>
-        )}
       {uploadFlowOpen ? (
         <UploadContentFlow
           onBack={handleUploadBack}
@@ -2472,9 +2399,9 @@ export default function MobileApp() {
                   ? "No uploads yet."
                   : `No ${libraryFilter.toLowerCase()} uploads yet.`}
               </p>
-              <button type="button" className="mobile-library-upload-btn" onClick={handleOpenUpload}>
-                + Upload content
-              </button>
+              <p className="text-xs opacity-75">
+                Tap the upload icon in the top-right bar to add new content.
+              </p>
             </div>
           ) : (
             <>
