@@ -131,6 +131,14 @@ export type MobileTab =
   | "contact_support"
   | "report_content"
   | "community_feedback"
+  | "system_downloads_manager"
+  | "system_download_history"
+  | "system_offline_content"
+  | "system_connection_error"
+  | "system_empty_states"
+  | "system_maintenance"
+  | "system_app_update"
+  | "system_permissions"
   | "demo";
 
 type MobileBottomNavProps = {
@@ -215,6 +223,9 @@ const SAVED_SUB_TABS: readonly MobileTab[] = [
   "downloaded_items",
   "liked_items",
   "saved_collections",
+  "system_downloads_manager",
+  "system_download_history",
+  "system_offline_content",
 ];
 
 const PROFILE_SUB_TABS: readonly MobileTab[] = [
@@ -273,6 +284,11 @@ const PROFILE_SUB_TABS: readonly MobileTab[] = [
   "contact_support",
   "report_content",
   "community_feedback",
+  "system_connection_error",
+  "system_empty_states",
+  "system_maintenance",
+  "system_app_update",
+  "system_permissions",
 ];
 
 export default function MobileBottomNav({

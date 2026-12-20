@@ -15,6 +15,8 @@ type DownloadedItemsScreenProps = {
   onBack: () => void;
   onBrowseExplore: () => void;
   onSelectDownloadedAsset: (asset: UnifiedOwnedAsset) => void;
+  onOpenDownloadsManager?: () => void;
+  onOpenOfflineContent?: () => void;
 };
 
 export function DownloadedItemsScreen({
@@ -22,6 +24,8 @@ export function DownloadedItemsScreen({
   onBack,
   onBrowseExplore,
   onSelectDownloadedAsset,
+  onOpenDownloadsManager,
+  onOpenOfflineContent,
 }: DownloadedItemsScreenProps) {
   const [assetType, setAssetType] = useState<OwnedAssetCategory>("All");
   const [items, setItems] = useState<UnifiedOwnedAsset[]>([]);
@@ -120,6 +124,29 @@ export function DownloadedItemsScreen({
             </button>
           ))}
         </div>
+
+        {(onOpenDownloadsManager || onOpenOfflineContent) && (
+          <div className="grid grid-cols-2 gap-2">
+            {onOpenDownloadsManager && (
+              <button
+                type="button"
+                onClick={onOpenDownloadsManager}
+                className="min-h-[38px] rounded-xl border border-cyan-400/40 bg-cyan-500/15 px-3 text-xs font-bold text-cyan-200"
+              >
+                Downloads Manager
+              </button>
+            )}
+            {onOpenOfflineContent && (
+              <button
+                type="button"
+                onClick={onOpenOfflineContent}
+                className="min-h-[38px] rounded-xl border border-violet-400/40 bg-violet-500/15 px-3 text-xs font-bold text-violet-200"
+              >
+                Offline Content
+              </button>
+            )}
+          </div>
+        )}
 
         <DiscoveryPullToRefresh
           refreshing={refreshing}

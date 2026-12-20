@@ -112,6 +112,10 @@ export function setCachedDiscoveryFeed(items: readonly DiscoveryItem[]): void {
   writeRaw(DISCOVERY_CACHE_KEY, JSON.stringify(envelope));
 }
 
+export function clearCachedDiscoveryFeed(): void {
+  removeRaw(DISCOVERY_CACHE_KEY);
+}
+
 export function getReadNotificationIds(): string[] {
   const raw = readRaw(READ_NOTIFICATIONS_KEY);
   if (!raw) return [];

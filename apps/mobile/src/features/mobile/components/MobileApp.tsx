@@ -243,6 +243,15 @@ import { FaqsScreen } from "@/features/mobile/modules/community-support/FaqsScre
 import { ContactSupportScreen } from "@/features/mobile/modules/community-support/ContactSupportScreen";
 import { ReportContentScreen } from "@/features/mobile/modules/community-support/ReportContentScreen";
 import { FeedbackScreen } from "@/features/mobile/modules/community-support/FeedbackScreen";
+import { clearSystemUtilityStorage } from "@/features/mobile/core/services/systemUtilityStorage";
+import { DownloadsManagerScreen } from "@/features/mobile/modules/system-utility/DownloadsManagerScreen";
+import { SystemDownloadHistoryScreen } from "@/features/mobile/modules/system-utility/SystemDownloadHistoryScreen";
+import { OfflineContentScreen } from "@/features/mobile/modules/system-utility/OfflineContentScreen";
+import { InternetConnectionErrorScreen } from "@/features/mobile/modules/system-utility/InternetConnectionErrorScreen";
+import { SystemEmptyStatesScreen } from "@/features/mobile/modules/system-utility/SystemEmptyStatesScreen";
+import { MaintenanceScreen } from "@/features/mobile/modules/system-utility/MaintenanceScreen";
+import { AppUpdateScreen } from "@/features/mobile/modules/system-utility/AppUpdateScreen";
+import { PermissionRequestsScreen } from "@/features/mobile/modules/system-utility/PermissionRequestsScreen";
 import VignifyLogo from "@/features/mobile/components/VignifyLogo";
 import {
   clearOnboardingVersion,
@@ -1613,6 +1622,7 @@ export default function MobileApp() {
     clearPaymentsCreditsStorage();
     clearLocalPurchaseTransactions();
     clearCommunitySupportStorage();
+    clearSystemUtilityStorage();
     setUploadFlowOpen(false);
     setLastUploadedContent(null);
     setLibrary([]);
@@ -2093,6 +2103,54 @@ export default function MobileApp() {
           >
             Feedback Board
           </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("system_downloads_manager")}
+          >
+            Downloads Manager
+          </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("system_download_history")}
+          >
+            System Download History
+          </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("system_offline_content")}
+          >
+            Offline Content
+          </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("system_connection_error")}
+          >
+            Connection Recovery
+          </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("system_empty_states")}
+          >
+            Empty States
+          </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("system_maintenance")}
+          >
+            Maintenance Status
+          </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("system_app_update")}
+          >
+            App Updates
+          </button>
+          <button
+            type="button"
+            onClick={() => openSubScreen("system_permissions")}
+          >
+            Permissions
+          </button>
           <button type="button" onClick={() => openSubScreen("latest")}>
             Latest
           </button>
@@ -2243,6 +2301,7 @@ export default function MobileApp() {
         activeTab !== "contact_support" &&
         activeTab !== "report_content" &&
         activeTab !== "community_feedback" &&
+        !activeTab.startsWith("system_") &&
         !activeTab.startsWith("ai_") && (
           <form
             className="mobile-search-bar"
@@ -2347,6 +2406,7 @@ export default function MobileApp() {
         activeTab !== "contact_support" &&
         activeTab !== "report_content" &&
         activeTab !== "community_feedback" &&
+        !activeTab.startsWith("system_") &&
         !activeTab.startsWith("ai_") && (
           <button
             type="button"
@@ -3447,6 +3507,10 @@ export default function MobileApp() {
           onBack={goBackScreen}
           onBrowseExplore={() => handleOpenExplore("all")}
           onSelectDownloadedAsset={handleSelectOwnedAsset}
+          onOpenDownloadsManager={() =>
+            openSubScreen("system_downloads_manager")
+          }
+          onOpenOfflineContent={() => openSubScreen("system_offline_content")}
         />
       ) : activeTab === "liked_items" ? (
         <LikedItemsScreen
@@ -4316,6 +4380,70 @@ export default function MobileApp() {
           onBack={goBackScreen}
           onRequireSignIn={() => promptSignIn("login")}
         />
+      ) : activeTab === "system_downloads_manager" ? (
+        <DownloadsManagerScreen
+          userId={session?.user?.id ?? null}
+          onBack={goBackScreen}
+          onOpenDownloadHistory={() => openSubScreen("system_download_history")}
+          onOpenOfflineContent={() => openSubScreen("system_offline_content")}
+          onBrowseExplore={() => handleOpenExplore("all")}
+        />
+      ) : activeTab === "system_download_history" ? (
+        <SystemDownloadHistoryScreen
+          userId={session?.user?.id ?? null}
+          onBack={goBackScreen}
+          onOpenDownloadsManager={() =>
+            openSubScreen("system_downloads_manager")
+          }
+          onOpenPermissions={() => openSubScreen("system_permissions")}
+          onSelectAsset={handleSelectOwnedAsset}
+          onBrowseStore={() => handleOpenExplore("all")}
+        />
+      ) : activeTab === "system_offline_content" ? (
+        <OfflineContentScreen
+          userId={session?.user?.id ?? null}
+          onBack={goBackScreen}
+          onSelectDiscoveryItem={handleSelectWallpaper}
+          onSelectDownloadedAsset={handleSelectOwnedAsset}
+          onOpenDownloadsManager={() =>
+            openSubScreen("system_downloads_manager")
+          }
+        />
+      ) : activeTab === "system_connection_error" ? (
+        <InternetConnectionErrorScreen
+          onBack={goBackScreen}
+          onConnectionRestored={() => handleOpenExplore("all")}
+          onOpenOfflineContent={() => openSubScreen("system_offline_content")}
+          onOpenDownloadsManager={() =>
+            openSubScreen("system_downloads_manager")
+          }
+        />
+      ) : activeTab === "system_empty_states" ? (
+        <SystemEmptyStatesScreen
+          onBack={goBackScreen}
+          onBrowseExplore={() => handleOpenExplore("all")}
+          onOpenDownloadsManager={() =>
+            openSubScreen("system_downloads_manager")
+          }
+          onOpenOfflineContent={() => openSubScreen("system_offline_content")}
+          onOpenCollections={() => openSubScreen("collections_hub")}
+        />
+      ) : activeTab === "system_maintenance" ? (
+        <MaintenanceScreen
+          onBack={goBackScreen}
+          onOpenOfflineContent={() => openSubScreen("system_offline_content")}
+          onOpenContactSupport={() => {
+            setSupportPrefillOrderId(null);
+            openSubScreen("contact_support");
+          }}
+        />
+      ) : activeTab === "system_app_update" ? (
+        <AppUpdateScreen onBack={goBackScreen} />
+      ) : activeTab === "system_permissions" ? (
+        <PermissionRequestsScreen
+          onBack={goBackScreen}
+          onOpenPrivacySettings={() => openSubScreen("privacy_settings")}
+        />
       ) : activeTab === "edit_profile" ? (
         <EditProfileScreen
           userId={session?.user?.id ?? null}
@@ -4362,6 +4490,12 @@ export default function MobileApp() {
           onOpenWallet={() => openSubScreen("ai_credit_wallet")}
           onOpenHelpCenter={() => openSubScreen("help_center")}
           onOpenFeedback={() => openSubScreen("community_feedback")}
+          onOpenDownloadsManager={() =>
+            openSubScreen("system_downloads_manager")
+          }
+          onOpenOfflineContent={() => openSubScreen("system_offline_content")}
+          onOpenPermissions={() => openSubScreen("system_permissions")}
+          onOpenAppUpdate={() => openSubScreen("system_app_update")}
           onOpenDeleteAccount={() => openSubScreen("delete_account")}
           onSignIn={() => promptSignIn("login", "profile")}
           onSignOut={() => void handleSignOut()}

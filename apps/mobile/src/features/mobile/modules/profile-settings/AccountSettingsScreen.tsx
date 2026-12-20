@@ -1,9 +1,12 @@
 import {
   ArrowLeft,
+  ArrowUpCircle,
   Bell,
   ChevronRight,
   Coins,
   CreditCard,
+  FolderDown,
+  HardDrive,
   HelpCircle,
   KeyRound,
   Lock,
@@ -11,6 +14,7 @@ import {
   MessageSquarePlus,
   Palette,
   Shield,
+  ShieldCheck,
   Smartphone,
   Trash2,
   UserRound,
@@ -34,6 +38,10 @@ type AccountSettingsScreenProps = {
   onOpenWallet?: () => void;
   onOpenHelpCenter?: () => void;
   onOpenFeedback?: () => void;
+  onOpenDownloadsManager?: () => void;
+  onOpenOfflineContent?: () => void;
+  onOpenPermissions?: () => void;
+  onOpenAppUpdate?: () => void;
   onOpenDeleteAccount: () => void;
   onSignIn: () => void;
   onSignOut: () => void;
@@ -55,6 +63,10 @@ export function AccountSettingsScreen({
   onOpenWallet,
   onOpenHelpCenter,
   onOpenFeedback,
+  onOpenDownloadsManager,
+  onOpenOfflineContent,
+  onOpenPermissions,
+  onOpenAppUpdate,
   onOpenDeleteAccount,
   onSignIn,
   onSignOut,
@@ -189,6 +201,46 @@ export function AccountSettingsScreen({
                     sub: "Vote on roadmap features or suggest improvements",
                     Icon: MessageSquarePlus,
                     action: onOpenFeedback,
+                  },
+                ]
+              : []),
+            ...(onOpenDownloadsManager
+              ? [
+                  {
+                    label: "Downloads Manager",
+                    sub: "Queue status, paused transfers & storage cleanup",
+                    Icon: FolderDown,
+                    action: onOpenDownloadsManager,
+                  },
+                ]
+              : []),
+            ...(onOpenOfflineContent
+              ? [
+                  {
+                    label: "Offline Content & Cache",
+                    sub: "Manage cached Explore catalog & saved media",
+                    Icon: HardDrive,
+                    action: onOpenOfflineContent,
+                  },
+                ]
+              : []),
+            ...(onOpenPermissions
+              ? [
+                  {
+                    label: "Permissions & Scoped Access",
+                    sub: "Android manifest disclosures & sound/network panels",
+                    Icon: ShieldCheck,
+                    action: onOpenPermissions,
+                  },
+                ]
+              : []),
+            ...(onOpenAppUpdate
+              ? [
+                  {
+                    label: "App Updates & Diagnostics",
+                    sub: "Installed version check, release notes & maintenance",
+                    Icon: ArrowUpCircle,
+                    action: onOpenAppUpdate,
                   },
                 ]
               : []),
