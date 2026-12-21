@@ -1,15 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import {
-  BadgeCheck,
   Crown,
   Download,
   Flag,
   Grid2x2,
-  Heart,
-  Lock,
   Plus,
-  Share2,
-  ShieldCheck,
   Smartphone,
   X,
 } from "lucide-react";
@@ -37,6 +32,18 @@ import {
   submitIconPackReport,
 } from "../../core/services/mobileIconService.ts";
 import { hasPaidLocalPurchase } from "../../core/services/collectionsStorage.ts";
+import {
+  CardPriceBadge,
+  LikeBurstOverlay,
+  useLikeBurst,
+} from "../../shared/ui/LikeBurstOverlay.tsx";
+import {
+  DetailEntitlementStrip,
+  DetailStatsBar,
+  DetailTitleHeader,
+  DetailTopActionsBar,
+  shareMobileItem,
+} from "../../shared/ui/ItemDetailPrimitives.tsx";
 import { MobileButton } from "../../shared/ui/MobileButton.tsx";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner.tsx";
 import { MobileStatusView } from "../../shared/ui/MobileStatusView.tsx";
@@ -80,6 +87,7 @@ export function IconPackDetailScreen({
     useState<DiscoveryNetworkStatus>("ok");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [shareStatus, setShareStatus] = useState<string | null>(null);
+  const { burstKind, triggerLikeBurst } = useLikeBurst();
 
   const [missingRequests, setMissingRequests] = useState<
     MissingIconRequestRecord[]
@@ -130,26 +138,12 @@ export function IconPackDetailScreen({
   async function handleShare() {
     if (!detail) return;
     setShareStatus(null);
-    const text = `${detail.title} (${formatIconCountLabel(detail.iconCount)}) by ${detail.creatorHandle} on Vignify`;
-    try {
-      if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
-        await navigator.share({
-          title: detail.title,
-          text,
-          url: window.location.href,
-        });
-        setShareStatus("Shared icon pack link.");
-        return;
-      }
-      if (typeof navigator !== "undefined" && navigator.clipboard) {
-        await navigator.clipboard.writeText(text);
-        setShareStatus("Copied icon pack summary to clipboard.");
-        return;
-      }
-      setShareStatus("Ready to share.");
-    } catch {
-      // Dismissed share sheet cleanly
-    }
+    const status = await shareMobileItem({
+      title: detail.title,
+      creatorHandle: detail.creatorHandle,
+      kindLabel: "icon pack",
+    });
+    if (status) setShareStatus(status);
   }
 
   function handleQueueMissingIcon() {
@@ -190,17 +184,16 @@ export function IconPackDetailScreen({
 
   if (loading && !detail) {
     return (
-      <section className="mobile-content" aria-busy="true">
-        <div className="vm-skeleton h-10 w-32" />
+      <section className="mobile-content pt-9" aria-busy="true">
         <div className="vm-skeleton aspect-[4/3] w-full rounded-3xl" />
-        <div className="vm-skeleton h-28 w-full" />
+        <div className="vm-skeleton mt-3 h-28 w-full" />
       </section>
     );
   }
 
   if (!detail) {
     return (
-      <section className="mobile-content">
+      <section className="mobile-content pt-9">
         <MobileStatusView
           kind={networkStatus === "offline" ? "offline" : "error"}
           title="Icon pack unavailable"
@@ -225,42 +218,25 @@ export function IconPackDetailScreen({
     isOwnedOrDownloaded: detail.isOwned || hasPaidLocalPurchase(detail.id),
   });
 
+  function handleToggleFavorite() {
+    if (!detail) return;
+    triggerLikeBurst(!isSaved);
+    onToggleSave(detail);
+  }
+
   return (
     <section
-      className="mobile-content flex flex-col gap-4"
+      className="mobile-content flex flex-col gap-3.5 pb-8"
       aria-label={`${detail.title} icon pack details`}
     >
-      <div className="flex items-center justify-end gap-2">
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => void handleShare()}
-            aria-label="Share icon pack"
-            className="grid h-10 w-10 place-items-center rounded-xl border"
-            style={{
-              background: "var(--mobile-surface)",
-              borderColor: "var(--mobile-border)",
-            }}
-          >
-            <Share2 size={16} />
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setReportFeedback(null);
-              setReportModalOpen(true);
-            }}
-            aria-label="Report icon pack"
-            className="grid h-10 w-10 place-items-center rounded-xl border"
-            style={{
-              background: "var(--mobile-surface)",
-              borderColor: "var(--mobile-border)",
-            }}
-          >
-            <Flag size={16} />
-          </button>
-        </div>
-      </div>
+      <DetailTopActionsBar
+        itemLabel="icon pack"
+        onShare={() => void handleShare()}
+        onReport={() => {
+          setReportFeedback(null);
+          setReportModalOpen(true);
+        }}
+      />
 
       {errorMessage && (
         <MobileFeedbackBanner
@@ -270,126 +246,71 @@ export function IconPackDetailScreen({
       )}
       {shareStatus && <MobileFeedbackBanner tone="info" message={shareStatus} />}
 
-      <button
-        type="button"
-        onClick={() => onOpenPreview(detail)}
-        aria-label="Open full icon preview grid"
-        className="vm-cosmic-card relative flex flex-col items-center gap-4 overflow-hidden rounded-3xl p-5 text-white shadow-xl"
+      <div
+        className="vignify-detail-hero"
         style={{ background: detail.accentColors[0] }}
       >
-        <div className="flex w-full items-center justify-between">
-          <span className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold">
+        <LikeBurstOverlay kind={burstKind} />
+
+        <button
+          type="button"
+          onClick={() => onOpenPreview(detail)}
+          aria-label="Open full icon preview grid"
+          className="relative flex w-full flex-col items-center gap-4 px-5 pt-11 pb-5 text-white"
+        >
+          <IconSampleGlyphs
+            iconStyle={detail.iconStyle}
+            shape={detail.shape}
+            accentColors={detail.accentColors}
+            count={12}
+            showLabels
+          />
+
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/45 px-3.5 py-1.5 text-[11px] font-bold backdrop-blur-md">
+            <Grid2x2 size={12} aria-hidden="true" />
+            Inspect Adaptive Mask &amp; Icon Grid
+          </span>
+        </button>
+
+        <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex items-center justify-between gap-2">
+          <span className="rounded-full border border-white/20 bg-black/45 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md">
             {detail.version} · {detail.shape}
           </span>
-          <span
-            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-extrabold ${
-              detail.isFree
-                ? "bg-emerald-500/85"
-                : "bg-gradient-to-r from-[#8b5cf6] to-[#ec4899]"
-            }`}
-          >
-            {!detail.isFree && <Crown size={11} />}
-            {priceLabel}
-          </span>
-        </div>
-
-        <IconSampleGlyphs
-          iconStyle={detail.iconStyle}
-          shape={detail.shape}
-          accentColors={detail.accentColors}
-          count={12}
-          showLabels
-        />
-
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-extrabold">
-          <Grid2x2 size={13} />
-          Inspect Adaptive Mask & Icon Grid
-        </span>
-      </button>
-
-      <div className="flex flex-col gap-2">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="text-xl font-extrabold tracking-tight">
-              {detail.title}
-            </h1>
-            <p
-              className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold"
-              style={{ color: "var(--mobile-muted)" }}
-            >
-              <span>By {detail.creatorHandle}</span>
-              {detail.creatorVerified && (
-                <BadgeCheck size={13} className="text-cyan-400" />
-              )}
-              <span>· {formatIconCountLabel(detail.iconCount)}</span>
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onToggleSave(detail)}
-            aria-label={isSaved ? "Unsave icon pack" : "Save icon pack"}
-            aria-pressed={isSaved}
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-2xl border px-3.5 text-xs font-bold"
-            style={{
-              background: isSaved
-                ? "rgba(236, 72, 153, 0.16)"
-                : "var(--mobile-surface)",
-              borderColor: isSaved
-                ? "rgba(236, 72, 153, 0.5)"
-                : "var(--mobile-border)",
-            }}
-          >
-            <Heart
-              size={15}
-              className={isSaved ? "fill-pink-500 text-pink-400" : undefined}
-            />
-            <span>{isSaved ? "Saved" : "Save"}</span>
-          </button>
-        </div>
-
-        {detail.description && (
-          <p
-            className="text-xs leading-relaxed"
-            style={{ color: "var(--mobile-muted)" }}
-          >
-            {detail.description}
-          </p>
-        )}
-      </div>
-
-      <div
-        className="flex items-start gap-2.5 rounded-2xl border p-3.5 text-xs"
-        style={{
-          background: "var(--mobile-surface-raised)",
-          borderColor: "var(--mobile-border)",
-        }}
-      >
-        {entitlement.canDownloadDirect ? (
-          <ShieldCheck size={18} className="mt-0.5 shrink-0 text-emerald-400" />
-        ) : (
-          <Lock size={18} className="mt-0.5 shrink-0 text-[#c084fc]" />
-        )}
-        <div>
-          <strong className="block font-extrabold">
-            {entitlement.canDownloadDirect
-              ? "Unlocked Pack Manifest"
-              : `Premium Icon Pack (${priceLabel})`}
-          </strong>
-          <span className="opacity-80">{entitlement.explanation}</span>
+          <CardPriceBadge isFree={detail.isFree} priceInr={detail.priceInr} />
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5">
+      <DetailTitleHeader
+        title={detail.title}
+        creatorHandle={detail.creatorHandle}
+        creatorVerified={detail.creatorVerified}
+        metaSuffix={formatIconCountLabel(detail.iconCount)}
+        description={detail.description}
+        isSaved={isSaved}
+        saveLabel="icon pack"
+        onToggleSave={handleToggleFavorite}
+      />
+
+      <DetailEntitlementStrip
+        unlocked={entitlement.canDownloadDirect}
+        title={
+          entitlement.canDownloadDirect
+            ? "Unlocked Pack Manifest"
+            : `Premium Icon Pack (${priceLabel})`
+        }
+        detail={entitlement.explanation}
+      />
+
+      <div className="grid grid-cols-[1.3fr_1fr] gap-2.5">
         <MobileButton
           type="button"
           variant="primary"
           fullWidth
           leadingIcon={
             entitlement.canDownloadDirect ? (
-              <Download size={16} />
+              <Download size={15} />
             ) : (
-              <Crown size={16} />
+              <Crown size={15} />
             )
           }
           onClick={() => {
@@ -407,39 +328,31 @@ export function IconPackDetailScreen({
           type="button"
           variant="secondary"
           fullWidth
-          leadingIcon={<Smartphone size={16} />}
+          leadingIcon={<Smartphone size={15} />}
           onClick={() => onOpenApplyInstructions(detail)}
         >
           Launcher Guide
         </MobileButton>
       </div>
 
-      <div
-        className="grid grid-cols-3 gap-2 rounded-2xl border p-3 text-center"
-        style={{
-          background: "var(--mobile-surface)",
-          borderColor: "var(--mobile-border)",
-        }}
-      >
-        <div>
-          <strong className="block text-sm font-extrabold">
-            {detail.iconCount.toLocaleString("en-US")}+
-          </strong>
-          <span className="text-[10.5px] opacity-75">Total Icons</span>
-        </div>
-        <div>
-          <strong className="block text-sm font-extrabold">
-            {formatCompactCount(detail.downloadsCount)}
-          </strong>
-          <span className="text-[10.5px] opacity-75">Downloads</span>
-        </div>
-        <div>
-          <strong className="block text-sm font-extrabold">
-            {formatPackageSize(detail.packageSizeBytes)}
-          </strong>
-          <span className="text-[10.5px] opacity-75">Pack Size</span>
-        </div>
-      </div>
+      <DetailStatsBar
+        stats={[
+          {
+            value: `${detail.iconCount.toLocaleString("en-US")}+`,
+            label: "Total Icons",
+            icon: <Grid2x2 size={11} className="text-cyan-400" aria-hidden="true" />,
+          },
+          {
+            value: formatCompactCount(detail.downloadsCount),
+            label: "Downloads",
+            icon: <Download size={11} className="text-[#c084fc]" aria-hidden="true" />,
+          },
+          {
+            value: formatPackageSize(detail.packageSizeBytes),
+            label: "Pack Size",
+          },
+        ]}
+      />
 
       <div className="flex flex-col gap-2">
         <h2 className="text-sm font-extrabold">Included Icon Pack Manifest</h2>
@@ -447,17 +360,17 @@ export function IconPackDetailScreen({
           {detail.manifestSections.map((sec, i) => (
             <div
               key={i}
-              className="flex items-center justify-between gap-2 rounded-2xl border p-3 text-xs"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
+              className="vignify-detail-spec-tile flex-row items-center justify-between gap-2"
             >
-              <div>
-                <strong className="block font-bold">{sec.label}</strong>
-                <span className="text-[11px] opacity-75">{sec.detail}</span>
+              <div className="min-w-0">
+                <strong className="block truncate text-xs font-bold">
+                  {sec.label}
+                </strong>
+                <span className="block truncate text-[11px] opacity-75">
+                  {sec.detail}
+                </span>
               </div>
-              <span className="shrink-0 rounded-full bg-purple-500/15 px-2.5 py-1 text-[10px] font-bold text-[#c084fc]">
+              <span className="shrink-0 rounded-full bg-purple-500/20 px-2.5 py-1 text-[10px] font-bold text-[#d8b4fe]">
                 {sec.kind}
               </span>
             </div>
@@ -467,15 +380,11 @@ export function IconPackDetailScreen({
 
       <div className="flex flex-col gap-2">
         <h2 className="text-sm font-extrabold">Supported Launchers</h2>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5">
           {detail.supportedLaunchers.map((launcher) => (
             <span
               key={launcher}
-              className="rounded-full border px-3 py-1 text-xs font-semibold"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
+              className="vm-cosmic-pill rounded-full px-3 py-1 text-[11px] font-semibold"
             >
               {launcher}
             </span>
@@ -483,13 +392,7 @@ export function IconPackDetailScreen({
         </div>
       </div>
 
-      <div
-        className="flex flex-col gap-2.5 rounded-2xl border p-3.5 text-xs"
-        style={{
-          background: "var(--mobile-surface)",
-          borderColor: "var(--mobile-border)",
-        }}
-      >
+      <div className="vm-cosmic-card flex flex-col gap-2.5 rounded-2xl p-3.5 text-xs">
         <div>
           <strong className="block text-sm font-extrabold">
             Missing-Icon Handling
@@ -511,12 +414,7 @@ export function IconPackDetailScreen({
             onChange={(e) => setMissingAppName(e.target.value)}
             placeholder="Missing app name"
             aria-label="Missing app name"
-            className="min-h-[40px] rounded-xl border px-3 text-xs outline-none"
-            style={{
-              background: "var(--mobile-surface-raised)",
-              borderColor: "var(--mobile-border)",
-              color: "var(--mobile-text)",
-            }}
+            className="min-h-[40px] rounded-xl border border-white/15 bg-black/25 px-3 text-xs text-white outline-none"
           />
           <input
             type="text"
@@ -524,12 +422,7 @@ export function IconPackDetailScreen({
             onChange={(e) => setMissingPackageName(e.target.value)}
             placeholder="com.app.id (optional)"
             aria-label="Android package name"
-            className="min-h-[40px] rounded-xl border px-3 text-xs outline-none"
-            style={{
-              background: "var(--mobile-surface-raised)",
-              borderColor: "var(--mobile-border)",
-              color: "var(--mobile-text)",
-            }}
+            className="min-h-[40px] rounded-xl border border-white/15 bg-black/25 px-3 text-xs text-white outline-none"
           />
         </div>
 
@@ -547,7 +440,7 @@ export function IconPackDetailScreen({
             {missingRequests.slice(0, 4).map((req) => (
               <span
                 key={req.id}
-                className="rounded-full bg-purple-500/15 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#c084fc]"
+                className="rounded-full bg-purple-500/20 px-2.5 py-0.5 text-[10.5px] font-semibold text-[#d8b4fe]"
               >
                 Queued: {req.appName}
               </span>
@@ -557,9 +450,9 @@ export function IconPackDetailScreen({
       </div>
 
       {related.length > 0 && (
-        <div className="flex flex-col gap-2 pt-1">
+        <div className="flex flex-col gap-2.5 pt-1">
           <h2 className="text-sm font-extrabold">Similar Icon Packs</h2>
-          <div className="flex gap-3 overflow-x-auto pb-1">
+          <div className="vignify-carousel-strip">
             {related.map((item) => (
               <IconPackCatalogCard
                 key={item.id}
@@ -576,18 +469,15 @@ export function IconPackDetailScreen({
 
       {purchaseSheetOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm"
+          className="vignify-detail-dialog-backdrop"
           role="dialog"
           aria-modal="true"
           aria-label="Unlock premium icon pack"
+          onClick={() => setPurchaseSheetOpen(false)}
         >
           <div
-            className="flex w-full max-w-[440px] flex-col gap-3 rounded-3xl border p-5 shadow-2xl"
-            style={{
-              background: "var(--mobile-bg)",
-              borderColor: "var(--mobile-border)",
-              color: "var(--mobile-text)",
-            }}
+            className="vignify-detail-dialog-card flex flex-col gap-3"
+            onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center justify-between">
               <strong className="inline-flex items-center gap-1.5 text-base font-extrabold">
@@ -640,18 +530,15 @@ export function IconPackDetailScreen({
 
       {reportModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm"
+          className="vignify-detail-dialog-backdrop"
           role="dialog"
           aria-modal="true"
           aria-label="Report icon pack"
+          onClick={() => setReportModalOpen(false)}
         >
           <div
-            className="flex w-full max-w-[440px] flex-col gap-3 rounded-3xl border p-5 shadow-2xl"
-            style={{
-              background: "var(--mobile-bg)",
-              borderColor: "var(--mobile-border)",
-              color: "var(--mobile-text)",
-            }}
+            className="vignify-detail-dialog-card flex flex-col gap-3"
+            onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center justify-between">
               <strong className="inline-flex items-center gap-1.5 text-base font-extrabold">

@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   CheckCircle2,
-  Crown,
+  Download,
   Eye,
-  Flag,
-  Heart,
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
   Smartphone,
+  X,
 } from "lucide-react";
 import { WALLPAPER_REPORT_REASONS } from "../../core/domain/wallpaperModels";
 import {
@@ -26,6 +25,18 @@ import {
   isControlPackReported,
   submitControlPackReport,
 } from "../../core/services/mobileControlsService";
+import {
+  CardPriceBadge,
+  LikeBurstOverlay,
+  useLikeBurst,
+} from "../../shared/ui/LikeBurstOverlay";
+import {
+  DetailEntitlementStrip,
+  DetailStatsBar,
+  DetailTitleHeader,
+  DetailTopActionsBar,
+  shareMobileItem,
+} from "../../shared/ui/ItemDetailPrimitives";
 import { MobileButton } from "../../shared/ui/MobileButton";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner";
 import { MobileStatusView } from "../../shared/ui/MobileStatusView";
@@ -79,6 +90,8 @@ export function ControlPackDetailScreen({
   } | null>(null);
   const [submittingReport, setSubmittingReport] = useState(false);
   const [reported, setReported] = useState(() => isControlPackReported(packId));
+  const [shareStatus, setShareStatus] = useState<string | null>(null);
+  const { burstKind, triggerLikeBurst } = useLikeBurst();
 
   const loadDetail = useCallback(async () => {
     setLoading(true);
@@ -138,10 +151,9 @@ export function ControlPackDetailScreen({
 
   if (loading && !detail) {
     return (
-      <section className="mobile-content" aria-busy="true">
+      <section className="mobile-content pt-9" aria-busy="true">
         <div className="flex flex-col gap-4">
-          <div className="vm-skeleton h-10 w-32 rounded-xl" />
-          <div className="vm-skeleton h-52 w-full rounded-2xl" />
+          <div className="vm-skeleton h-52 w-full rounded-3xl" />
           <div className="vm-skeleton h-28 w-full rounded-2xl" />
         </div>
       </section>
@@ -150,7 +162,7 @@ export function ControlPackDetailScreen({
 
   if (!detail) {
     return (
-      <section className="mobile-content">
+      <section className="mobile-content pt-9">
         <MobileStatusView
           kind="error"
           title="Control pack unavailable"
@@ -172,54 +184,57 @@ export function ControlPackDetailScreen({
     isOwnedOrExported: detail.isOwned || hasPaidLocalPurchase(detail.id),
   });
   const compat = checkControlCompatibility(detail);
+  const priceLabel = detail.isFree ? "Free" : `₹${Math.round(detail.priceInr)}`;
+
+  async function handleShare() {
+    if (!detail) return;
+    setShareStatus(null);
+    const status = await shareMobileItem({
+      title: detail.title,
+      creatorHandle: detail.creatorHandle,
+      kindLabel: "control pack",
+    });
+    if (status) setShareStatus(status);
+  }
+
+  function handleToggleFavorite() {
+    if (!detail) return;
+    triggerLikeBurst(!isSaved);
+    onToggleSave(detail);
+  }
 
   return (
     <section className="mobile-content" aria-label={detail.title}>
-      <div className="flex flex-col gap-4 pb-6">
-        <div className="flex items-center justify-between gap-2">
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onToggleSave(detail)}
-              aria-label={isSaved ? "Remove favorite" : "Save control pack"}
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <Heart
-                size={17}
-                className={isSaved ? "fill-pink-500 text-pink-400" : undefined}
-              />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (!currentUserId) {
-                  onRequireSignIn();
-                  return;
-                }
-                setReportOpen(true);
-              }}
-              aria-label="Report control pack"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <Flag size={16} />
-            </button>
-          </div>
-        </div>
-
-        <ControlCenterPreviewCanvas
-          pack={detail}
-          config={effectiveConfig}
-          interactive
+      <div className="flex flex-col gap-3.5 pb-8">
+        <DetailTopActionsBar
+          itemLabel="control pack"
+          reported={reported}
+          onShare={() => void handleShare()}
+          onReport={() => {
+            if (!currentUserId) {
+              onRequireSignIn();
+              return;
+            }
+            setReportOpen(true);
+          }}
         />
+
+        {shareStatus && <MobileFeedbackBanner tone="info" message={shareStatus} />}
+
+        <div className="vignify-detail-hero p-3">
+          <LikeBurstOverlay kind={burstKind} />
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <span className="rounded-full border border-white/15 bg-black/45 px-2.5 py-0.5 text-[10.5px] font-bold text-white">
+              {detail.deviceTarget} · {effectiveConfig.shape}
+            </span>
+            <CardPriceBadge isFree={detail.isFree} priceInr={detail.priceInr} />
+          </div>
+          <ControlCenterPreviewCanvas
+            pack={detail}
+            config={effectiveConfig}
+            interactive
+          />
+        </div>
 
         {reportStatus && (
           <MobileFeedbackBanner
@@ -228,102 +243,41 @@ export function ControlPackDetailScreen({
           />
         )}
 
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between gap-2">
-            <h1 className="text-xl font-extrabold tracking-tight">
-              {detail.title}
-            </h1>
-            <span
-              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold ${
-                detail.isFree
-                  ? "bg-emerald-500/20 text-emerald-300"
-                  : "bg-fuchsia-500/20 text-fuchsia-300"
-              }`}
-            >
-              {!detail.isFree && <Crown size={12} />}
-              {detail.isFree ? "Free" : `₹${Math.round(detail.priceInr)}`}
-            </span>
-          </div>
-          <p className="text-xs font-bold text-purple-300">
-            {detail.creatorHandle} · {detail.deviceTarget} · {detail.version}
-          </p>
-          <p
-            className="text-xs leading-relaxed"
-            style={{ color: "var(--mobile-muted)" }}
-          >
-            {detail.description}
-          </p>
-        </div>
+        <DetailTitleHeader
+          title={detail.title}
+          creatorHandle={detail.creatorHandle}
+          metaSuffix={`${detail.deviceTarget} · ${detail.version}`}
+          description={detail.description}
+          isSaved={isSaved}
+          saveLabel="control pack"
+          onToggleSave={handleToggleFavorite}
+        />
 
-        <div className="grid grid-cols-3 gap-2">
-          <div
-            className="rounded-2xl border p-2.5 text-center"
-            style={{
-              borderColor: "var(--mobile-border)",
-              background: "var(--mobile-surface)",
-            }}
-          >
-            <strong className="block text-sm font-extrabold">
-              Android {detail.minAndroidVersion}+
-            </strong>
-            <span
-              className="text-[10.5px]"
-              style={{ color: "var(--mobile-muted)" }}
-            >
-              Min Version
-            </span>
-          </div>
-          <div
-            className="rounded-2xl border p-2.5 text-center"
-            style={{
-              borderColor: "var(--mobile-border)",
-              background: "var(--mobile-surface)",
-            }}
-          >
-            <strong className="block text-sm font-extrabold">
-              {effectiveConfig.enabledTiles.length} Tiles
-            </strong>
-            <span
-              className="text-[10.5px]"
-              style={{ color: "var(--mobile-muted)" }}
-            >
-              {effectiveConfig.shape}
-            </span>
-          </div>
-          <div
-            className="rounded-2xl border p-2.5 text-center"
-            style={{
-              borderColor: "var(--mobile-border)",
-              background: "var(--mobile-surface)",
-            }}
-          >
-            <strong className="block text-sm font-extrabold">
-              {formatControlPackCount(detail.downloadsCount)}
-            </strong>
-            <span
-              className="text-[10.5px]"
-              style={{ color: "var(--mobile-muted)" }}
-            >
-              Downloads
-            </span>
-          </div>
-        </div>
+        <DetailEntitlementStrip
+          unlocked={entitlement.canExportDirect}
+          title={
+            entitlement.canExportDirect
+              ? "Unlocked Control Pack"
+              : `Premium Control Pack (${priceLabel})`
+          }
+          detail={compat.badge}
+        />
 
         <div className="grid grid-cols-2 gap-2.5">
           <MobileButton
             variant="secondary"
             fullWidth
+            leadingIcon={<Eye size={15} />}
             onClick={() => onOpenPreview(detail, effectiveConfig)}
           >
-            <Eye size={16} />
             Shade Preview
           </MobileButton>
           <MobileButton
             variant="secondary"
             fullWidth
+            leadingIcon={<SlidersHorizontal size={15} />}
             onClick={() => onOpenCustomize(detail, effectiveConfig)}
           >
-            <SlidersHorizontal size={16} />
             Customize
           </MobileButton>
         </div>
@@ -331,27 +285,39 @@ export function ControlPackDetailScreen({
         <MobileButton
           variant="primary"
           fullWidth
+          leadingIcon={<Smartphone size={16} />}
           onClick={() => onOpenApply(detail, effectiveConfig)}
         >
-          <Smartphone size={17} />
           {entitlement.canExportDirect
-            ? "Apply / Export Control Pack"
+            ? "Apply Control Pack"
             : entitlement.ctaLabel}
         </MobileButton>
 
-        <div
-          className="space-y-2 rounded-2xl border p-3.5 text-xs"
-          style={{
-            borderColor: "var(--mobile-border)",
-            background: "var(--mobile-surface)",
-          }}
-        >
+        <DetailStatsBar
+          stats={[
+            {
+              value: `Android ${detail.minAndroidVersion}+`,
+              label: "Min Version",
+            },
+            {
+              value: `${effectiveConfig.enabledTiles.length} Tiles`,
+              label: effectiveConfig.shape,
+            },
+            {
+              value: formatControlPackCount(detail.downloadsCount),
+              label: "Downloads",
+              icon: <Download size={11} className="text-[#c084fc]" aria-hidden="true" />,
+            },
+          ]}
+        />
+
+        <div className="vm-cosmic-card space-y-2 rounded-2xl p-3.5 text-xs">
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 font-extrabold text-amber-300">
               <ShieldAlert size={15} />
-              Permissions & System Limitations
+              Permissions &amp; System Limitations
             </span>
-            <span className="rounded-full bg-purple-500/20 px-2 py-0.5 text-[10px] font-bold text-purple-200">
+            <span className="rounded-full bg-purple-500/20 px-2.5 py-0.5 text-[10px] font-bold text-[#d8b4fe]">
               {compat.badge}
             </span>
           </div>
@@ -366,7 +332,10 @@ export function ControlPackDetailScreen({
               </li>
             ))}
           </ul>
-          <p className="flex items-center gap-1.5 pt-1 text-[11px]" style={{ color: "var(--mobile-muted)" }}>
+          <p
+            className="flex items-center gap-1.5 pt-1 text-[11px]"
+            style={{ color: "var(--mobile-muted)" }}
+          >
             <ShieldCheck size={13} className="shrink-0 text-purple-300" />
             <span>
               {detail.licenseName} · {detail.sha256Digest}
@@ -399,21 +368,29 @@ export function ControlPackDetailScreen({
 
       {reportOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-3"
+          className="vignify-detail-dialog-backdrop"
           role="dialog"
           aria-modal="true"
           aria-label="Report control pack"
+          onClick={() => setReportOpen(false)}
         >
           <div
-            className="w-full max-w-md space-y-3 rounded-3xl border p-4"
-            style={{
-              borderColor: "var(--mobile-border)",
-              background: "var(--mobile-bg)",
-            }}
+            className="vignify-detail-dialog-card space-y-3"
+            onClick={(event) => event.stopPropagation()}
           >
-            <strong className="block text-base font-extrabold">
-              Report Control Pack
-            </strong>
+            <div className="flex items-center justify-between">
+              <strong className="text-base font-extrabold">
+                Report Control Pack
+              </strong>
+              <button
+                type="button"
+                onClick={() => setReportOpen(false)}
+                aria-label="Close report dialog"
+                className="grid h-8 w-8 place-items-center rounded-xl border border-white/15 bg-white/10"
+              >
+                <X size={15} />
+              </button>
+            </div>
             <div className="flex flex-wrap gap-1.5">
               {WALLPAPER_REPORT_REASONS.map((reason) => (
                 <button

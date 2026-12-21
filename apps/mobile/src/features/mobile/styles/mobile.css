@@ -4930,3 +4930,219 @@ img {
     animation: none !important;
   }
 }
+
+/* =========================================================
+   Redesigned Item Detail Pages (All Modules)
+   ========================================================= */
+.vignify-mobile-root .vignify-detail-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 28px;
+}
+
+.vignify-mobile-root .vignify-detail-action-btn {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  background: rgba(24, 18, 58, 0.72);
+  color: #e9d5ff;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.vignify-mobile-root .vignify-detail-action-btn:hover {
+  border-color: rgba(192, 132, 252, 0.62);
+  background: rgba(124, 58, 237, 0.28);
+  color: #ffffff;
+}
+
+.vignify-mobile-root .vignify-detail-action-btn:active {
+  transform: scale(0.9);
+}
+
+.vignify-mobile-root .vignify-detail-action-btn.is-reported {
+  border-color: rgba(251, 191, 36, 0.55);
+  background: rgba(245, 158, 11, 0.18);
+  color: #fde68a;
+}
+
+.vignify-mobile-root .mobile-app[data-mobile-theme="light"] .vignify-detail-action-btn {
+  border-color: rgba(124, 58, 237, 0.24);
+  background: rgba(124, 58, 237, 0.1);
+  color: #6d28d9;
+}
+
+.vignify-mobile-root .vignify-detail-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  box-shadow:
+    0 20px 44px rgba(4, 3, 18, 0.62),
+    0 0 28px rgba(124, 58, 237, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.vignify-mobile-root .vignify-detail-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  background: linear-gradient(95deg, #ffffff 0%, #e9d5ff 70%, #f0abfc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.vignify-mobile-root .mobile-app[data-mobile-theme="light"] .vignify-detail-title {
+  background: none;
+  color: var(--mobile-text);
+}
+
+.vignify-mobile-root .vignify-detail-heart-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vignify-mobile-root .vignify-detail-heart-btn:active {
+  transform: scale(0.84);
+}
+
+.vignify-mobile-root .vignify-detail-heart-btn.is-saved {
+  border-color: rgba(244, 114, 182, 0.55);
+  background: rgba(236, 72, 153, 0.18);
+  box-shadow: 0 0 18px rgba(236, 72, 153, 0.32);
+  animation: vignify-detail-heart-beat 360ms cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+@keyframes vignify-detail-heart-beat {
+  0% { transform: scale(0.82); }
+  55% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+
+.vignify-mobile-root .vignify-detail-entitlement {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(167, 139, 250, 0.22);
+  background: rgba(18, 16, 46, 0.72);
+}
+
+.vignify-mobile-root .vignify-detail-entitlement.is-unlocked {
+  border-color: rgba(16, 185, 129, 0.32);
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.12) 0%, rgba(18, 16, 46, 0.76) 100%);
+}
+
+.vignify-mobile-root .vignify-detail-entitlement.is-locked {
+  border-color: rgba(192, 132, 252, 0.36);
+  background: linear-gradient(90deg, rgba(139, 92, 246, 0.16) 0%, rgba(18, 16, 46, 0.76) 100%);
+}
+
+.vignify-mobile-root .mobile-app[data-mobile-theme="light"] .vignify-detail-entitlement {
+  background: var(--mobile-surface);
+  border-color: var(--mobile-border);
+}
+
+.vignify-mobile-root .vignify-detail-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.vignify-mobile-root .vignify-detail-spec-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(167, 139, 250, 0.16);
+  background: rgba(20, 18, 52, 0.64);
+}
+
+.vignify-mobile-root .mobile-app[data-mobile-theme="light"] .vignify-detail-spec-tile {
+  background: var(--mobile-surface);
+  border-color: var(--mobile-border);
+}
+
+.vignify-mobile-root .vignify-detail-spec-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--mobile-muted);
+}
+
+.vignify-mobile-root .vignify-detail-spec-value {
+  font-size: 12.5px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vignify-mobile-root .vignify-carousel-strip {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.vignify-mobile-root .vignify-carousel-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.vignify-mobile-root .vignify-detail-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(5, 4, 18, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: vignify-filter-backdrop-in 180ms ease-out forwards;
+}
+
+.vignify-mobile-root .vignify-detail-dialog-card {
+  width: 100%;
+  max-width: 430px;
+  border-radius: 26px;
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  background: linear-gradient(165deg, rgba(22, 18, 54, 0.98) 0%, rgba(11, 8, 32, 0.99) 100%);
+  color: #ffffff;
+  padding: 18px;
+  box-shadow: 0 24px 56px rgba(3, 2, 14, 0.8);
+  animation: vm-screen-rise 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.vignify-mobile-root .mobile-app[data-mobile-theme="light"] .vignify-detail-dialog-card {
+  background: var(--mobile-bg);
+  border-color: var(--mobile-border);
+  color: var(--mobile-text);
+}

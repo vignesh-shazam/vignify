@@ -1,15 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   CheckCircle2,
-  Crown,
+  Download,
   Eye,
-  Flag,
-  Heart,
   Layers,
   ShieldCheck,
   SlidersHorizontal,
   Smartphone,
   Sparkles,
+  X,
 } from "lucide-react";
 import { WALLPAPER_REPORT_REASONS } from "../../core/domain/wallpaperModels";
 import {
@@ -26,6 +25,18 @@ import {
 } from "../../core/services/mobileWidgetService";
 import { hasPaidLocalPurchase } from "../../core/services/collectionsStorage";
 import { getReportedWidgetIds } from "../../core/services/widgetStorage";
+import {
+  CardPriceBadge,
+  LikeBurstOverlay,
+  useLikeBurst,
+} from "../../shared/ui/LikeBurstOverlay";
+import {
+  DetailEntitlementStrip,
+  DetailStatsBar,
+  DetailTitleHeader,
+  DetailTopActionsBar,
+  shareMobileItem,
+} from "../../shared/ui/ItemDetailPrimitives";
 import { MobileButton } from "../../shared/ui/MobileButton";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner";
 import { MobileStatusView } from "../../shared/ui/MobileStatusView";
@@ -93,6 +104,8 @@ export function WidgetDetailScreen({
   const [reported, setReported] = useState(() =>
     getReportedWidgetIds().includes(widgetId),
   );
+  const [shareStatus, setShareStatus] = useState<string | null>(null);
+  const { burstKind, triggerLikeBurst } = useLikeBurst();
 
   const loadDetail = useCallback(async () => {
     setLoading(true);
@@ -152,10 +165,9 @@ export function WidgetDetailScreen({
 
   if (loading && !detail) {
     return (
-      <section className="mobile-content" aria-busy="true">
+      <section className="mobile-content pt-9" aria-busy="true">
         <div className="flex flex-col gap-4">
-          <div className="vm-skeleton h-10 w-32 rounded-xl" />
-          <div className="vm-skeleton h-40 w-full rounded-2xl" />
+          <div className="vm-skeleton h-40 w-full rounded-3xl" />
           <div className="vm-skeleton h-28 w-full rounded-2xl" />
         </div>
       </section>
@@ -164,7 +176,7 @@ export function WidgetDetailScreen({
 
   if (!detail) {
     return (
-      <section className="mobile-content">
+      <section className="mobile-content pt-9">
         <MobileStatusView
           kind="error"
           title="Widget unavailable"
@@ -186,53 +198,57 @@ export function WidgetDetailScreen({
     isOwnedOrExported: detail.isOwned || hasPaidLocalPurchase(detail.id),
   });
 
+  const priceLabel = detail.isFree ? "Free" : `₹${Math.round(detail.priceInr)}`;
+
+  async function handleShare() {
+    if (!detail) return;
+    setShareStatus(null);
+    const status = await shareMobileItem({
+      title: detail.title,
+      creatorHandle: detail.creatorHandle,
+      kindLabel: "widget",
+    });
+    if (status) setShareStatus(status);
+  }
+
+  function handleToggleFavorite() {
+    if (!detail) return;
+    triggerLikeBurst(!isSaved);
+    onToggleSave(detail);
+  }
+
   return (
     <section className="mobile-content" aria-label={detail.title}>
-      <div className="flex flex-col gap-4 pb-6">
-        <div className="flex items-center justify-between gap-2">
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onToggleSave(detail)}
-              aria-label={isSaved ? "Remove favorite" : "Save widget"}
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <Heart
-                size={17}
-                className={isSaved ? "fill-pink-500 text-pink-400" : undefined}
-              />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (!currentUserId) {
-                  onRequireSignIn();
-                  return;
-                }
-                setReportOpen(true);
-              }}
-              aria-label="Report widget"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <Flag size={16} />
-            </button>
-          </div>
-        </div>
-
-        <WidgetLivePreviewCanvas
-          widget={detail}
-          config={effectiveConfig}
-          interactive
+      <div className="flex flex-col gap-3.5 pb-8">
+        <DetailTopActionsBar
+          itemLabel="widget"
+          reported={reported}
+          onShare={() => void handleShare()}
+          onReport={() => {
+            if (!currentUserId) {
+              onRequireSignIn();
+              return;
+            }
+            setReportOpen(true);
+          }}
         />
+
+        {shareStatus && <MobileFeedbackBanner tone="info" message={shareStatus} />}
+
+        <div className="vignify-detail-hero p-3">
+          <LikeBurstOverlay kind={burstKind} />
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <span className="rounded-full border border-white/15 bg-black/45 px-2.5 py-0.5 text-[10.5px] font-bold text-white">
+              {detail.widgetStyle} · {effectiveConfig.size}
+            </span>
+            <CardPriceBadge isFree={detail.isFree} priceInr={detail.priceInr} />
+          </div>
+          <WidgetLivePreviewCanvas
+            widget={detail}
+            config={effectiveConfig}
+            interactive
+          />
+        </div>
 
         {reportStatus && (
           <MobileFeedbackBanner
@@ -241,90 +257,41 @@ export function WidgetDetailScreen({
           />
         )}
 
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between gap-2">
-            <h1 className="text-xl font-extrabold tracking-tight">
-              {detail.title}
-            </h1>
-            <span
-              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold ${
-                detail.isFree
-                  ? "bg-emerald-500/20 text-emerald-300"
-                  : "bg-fuchsia-500/20 text-fuchsia-300"
-              }`}
-            >
-              {!detail.isFree && <Crown size={12} />}
-              {detail.isFree ? "Free" : `₹${Math.round(detail.priceInr)}`}
-            </span>
-          </div>
-          <p className="text-xs font-bold text-purple-300">
-            {detail.creatorHandle} · {detail.widgetStyle} · {detail.version}
-          </p>
-          <p className="text-xs leading-relaxed" style={{ color: "var(--mobile-muted)" }}>
-            {detail.description}
-          </p>
-        </div>
+        <DetailTitleHeader
+          title={detail.title}
+          creatorHandle={detail.creatorHandle}
+          metaSuffix={`${detail.widgetStyle} · ${detail.version}`}
+          description={detail.description}
+          isSaved={isSaved}
+          saveLabel="widget"
+          onToggleSave={handleToggleFavorite}
+        />
 
-        <div className="grid grid-cols-3 gap-2">
-          <div
-            className="rounded-2xl border p-2.5 text-center"
-            style={{
-              borderColor: "var(--mobile-border)",
-              background: "var(--mobile-surface)",
-            }}
-          >
-            <strong className="block text-sm font-extrabold">
-              {formatWidgetLikes(detail.downloadsCount)}
-            </strong>
-            <span className="text-[10.5px]" style={{ color: "var(--mobile-muted)" }}>
-              Downloads
-            </span>
-          </div>
-          <div
-            className="rounded-2xl border p-2.5 text-center"
-            style={{
-              borderColor: "var(--mobile-border)",
-              background: "var(--mobile-surface)",
-            }}
-          >
-            <strong className="block text-sm font-extrabold">
-              {effectiveConfig.size}
-            </strong>
-            <span className="text-[10.5px]" style={{ color: "var(--mobile-muted)" }}>
-              Active Grid
-            </span>
-          </div>
-          <div
-            className="rounded-2xl border p-2.5 text-center"
-            style={{
-              borderColor: "var(--mobile-border)",
-              background: "var(--mobile-surface)",
-            }}
-          >
-            <strong className="block text-sm font-extrabold">
-              {detail.nativePinSupported ? "Direct Pin" : "KWGT"}
-            </strong>
-            <span className="text-[10.5px]" style={{ color: "var(--mobile-muted)" }}>
-              Host Mode
-            </span>
-          </div>
-        </div>
+        <DetailEntitlementStrip
+          unlocked={entitlement.canExportDirect}
+          title={
+            entitlement.canExportDirect
+              ? "Unlocked Widget Preset"
+              : `Premium Widget (${priceLabel})`
+          }
+          detail={detail.compatNote}
+        />
 
         <div className="grid grid-cols-2 gap-2.5">
           <MobileButton
             variant="secondary"
             fullWidth
+            leadingIcon={<Eye size={15} />}
             onClick={() => onOpenPreview(detail, effectiveConfig)}
           >
-            <Eye size={16} />
             Home Preview
           </MobileButton>
           <MobileButton
             variant="secondary"
             fullWidth
+            leadingIcon={<SlidersHorizontal size={15} />}
             onClick={() => onOpenCustomize(detail, effectiveConfig)}
           >
-            <SlidersHorizontal size={16} />
             Customize
           </MobileButton>
         </div>
@@ -332,24 +299,36 @@ export function WidgetDetailScreen({
         <MobileButton
           variant="primary"
           fullWidth
+          leadingIcon={<Smartphone size={16} />}
           onClick={() => onOpenAddInstructions(detail, effectiveConfig)}
         >
-          <Smartphone size={17} />
           {entitlement.canExportDirect
             ? "Add Widget to Home Screen"
             : entitlement.ctaLabel}
         </MobileButton>
 
-        <div
-          className="space-y-2.5 rounded-2xl border p-3.5 text-xs"
-          style={{
-            borderColor: "var(--mobile-border)",
-            background: "var(--mobile-surface)",
-          }}
-        >
+        <DetailStatsBar
+          stats={[
+            {
+              value: formatWidgetLikes(detail.downloadsCount),
+              label: "Downloads",
+              icon: <Download size={11} className="text-[#c084fc]" aria-hidden="true" />,
+            },
+            {
+              value: effectiveConfig.size,
+              label: "Active Grid",
+            },
+            {
+              value: detail.nativePinSupported ? "Direct Pin" : "KWGT",
+              label: "Host Mode",
+            },
+          ]}
+        />
+
+        <div className="vm-cosmic-card space-y-2.5 rounded-2xl p-3.5 text-xs">
           <div className="flex items-center gap-2 font-extrabold">
             <Layers size={15} className="text-purple-400" />
-            <span>Compatibility & Properties</span>
+            <span>Compatibility &amp; Properties</span>
           </div>
           <p className="flex items-center gap-2">
             <CheckCircle2 size={14} className="shrink-0 text-emerald-400" />
@@ -359,7 +338,7 @@ export function WidgetDetailScreen({
             <Sparkles size={14} className="shrink-0 text-cyan-400" />
             <span>Supported sizes: {detail.supportedSizes.join(", ")}</span>
           </p>
-          <p className="flex items-center gap-2">
+          <p className="flex items-center gap-2" style={{ color: "var(--mobile-muted)" }}>
             <ShieldCheck size={14} className="shrink-0 text-purple-300" />
             <span>
               {detail.licenseName} · {detail.sha256Digest}
@@ -392,21 +371,27 @@ export function WidgetDetailScreen({
 
       {reportOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-3"
+          className="vignify-detail-dialog-backdrop"
           role="dialog"
           aria-modal="true"
           aria-label="Report widget issue"
+          onClick={() => setReportOpen(false)}
         >
           <div
-            className="w-full max-w-md space-y-3 rounded-3xl border p-4"
-            style={{
-              borderColor: "var(--mobile-border)",
-              background: "var(--mobile-bg)",
-            }}
+            className="vignify-detail-dialog-card space-y-3"
+            onClick={(event) => event.stopPropagation()}
           >
-            <strong className="block text-base font-extrabold">
-              Report Widget
-            </strong>
+            <div className="flex items-center justify-between">
+              <strong className="text-base font-extrabold">Report Widget</strong>
+              <button
+                type="button"
+                onClick={() => setReportOpen(false)}
+                aria-label="Close report dialog"
+                className="grid h-8 w-8 place-items-center rounded-xl border border-white/15 bg-white/10"
+              >
+                <X size={15} />
+              </button>
+            </div>
             <div className="flex flex-wrap gap-1.5">
               {WALLPAPER_REPORT_REASONS.map((reason) => (
                 <button

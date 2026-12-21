@@ -1,15 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import {
-  BadgeCheck,
   Crown,
   Download,
   Eye,
   Flag,
   Heart,
-  Lock,
   Maximize2,
-  Share2,
-  ShieldCheck,
   Smartphone,
   Tag,
   X,
@@ -33,6 +29,19 @@ import {
   fetchWallpaperDetailById,
   submitWallpaperReport,
 } from "../../core/services/mobileWallpaperService.ts";
+import {
+  CardPriceBadge,
+  LikeBurstOverlay,
+  useLikeBurst,
+} from "../../shared/ui/LikeBurstOverlay.tsx";
+import {
+  DetailEntitlementStrip,
+  DetailSpecsGrid,
+  DetailStatsBar,
+  DetailTitleHeader,
+  DetailTopActionsBar,
+  shareMobileItem,
+} from "../../shared/ui/ItemDetailPrimitives.tsx";
 import { MobileButton } from "../../shared/ui/MobileButton.tsx";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner.tsx";
 import { MobileStatusView } from "../../shared/ui/MobileStatusView.tsx";
@@ -75,6 +84,7 @@ export function WallpaperDetailScreen({
     useState<DiscoveryNetworkStatus>("ok");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [shareStatus, setShareStatus] = useState<string | null>(null);
+  const { burstKind, triggerLikeBurst } = useLikeBurst();
 
   const [purchaseSheetOpen, setPurchaseSheetOpen] = useState(false);
   const [reportModalOpen, setReportModalOpen] = useState(false);
@@ -115,26 +125,12 @@ export function WallpaperDetailScreen({
   async function handleShare() {
     if (!detail) return;
     setShareStatus(null);
-    const shareText = `${detail.title} by ${detail.creatorHandle} on Vignify`;
-    try {
-      if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
-        await navigator.share({
-          title: detail.title,
-          text: shareText,
-          url: window.location.href,
-        });
-        setShareStatus("Shared wallpaper link.");
-        return;
-      }
-      if (typeof navigator !== "undefined" && navigator.clipboard) {
-        await navigator.clipboard.writeText(shareText);
-        setShareStatus("Wallpaper details copied to clipboard.");
-        return;
-      }
-      setShareStatus("Ready to share.");
-    } catch {
-      // User dismissed share sheet silently.
-    }
+    const status = await shareMobileItem({
+      title: detail.title,
+      creatorHandle: detail.creatorHandle,
+      kindLabel: "wallpaper",
+    });
+    if (status) setShareStatus(status);
   }
 
   async function handleSubmitReport() {
@@ -163,17 +159,16 @@ export function WallpaperDetailScreen({
 
   if (loading && !detail) {
     return (
-      <section className="mobile-content" aria-busy="true" aria-label="Loading wallpaper details">
-        <div className="vm-skeleton h-10 w-32" />
-        <div className="vm-skeleton aspect-[3/4] w-full rounded-3xl" />
-        <div className="vm-skeleton h-24 w-full" />
+      <section className="mobile-content pt-9" aria-busy="true" aria-label="Loading wallpaper details">
+        <div className="vm-skeleton aspect-[4/5] w-full rounded-3xl" />
+        <div className="vm-skeleton mt-3 h-24 w-full" />
       </section>
     );
   }
 
   if (!detail) {
     return (
-      <section className="mobile-content">
+      <section className="mobile-content pt-9">
         <MobileStatusView
           kind={networkStatus === "offline" ? "offline" : "error"}
           title="Wallpaper unavailable"
@@ -201,42 +196,25 @@ export function WallpaperDetailScreen({
   });
   const priceLabel = formatInrPrice(detail.isFree, detail.priceInr);
 
+  function handleToggleFavorite() {
+    if (!detail) return;
+    triggerLikeBurst(!isSaved);
+    onToggleSave(detail.id);
+  }
+
   return (
     <section
-      className="mobile-content flex flex-col gap-4"
+      className="mobile-content flex flex-col gap-3.5 pb-8"
       aria-label={`${detail.title} details`}
     >
-      <div className="flex items-center justify-end gap-2">
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => void handleShare()}
-            aria-label="Share wallpaper"
-            className="grid h-10 w-10 place-items-center rounded-xl border"
-            style={{
-              background: "var(--mobile-surface)",
-              borderColor: "var(--mobile-border)",
-            }}
-          >
-            <Share2 size={16} />
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setReportFeedback(null);
-              setReportModalOpen(true);
-            }}
-            aria-label="Report wallpaper"
-            className="grid h-10 w-10 place-items-center rounded-xl border"
-            style={{
-              background: "var(--mobile-surface)",
-              borderColor: "var(--mobile-border)",
-            }}
-          >
-            <Flag size={16} />
-          </button>
-        </div>
-      </div>
+      <DetailTopActionsBar
+        itemLabel="wallpaper"
+        onShare={() => void handleShare()}
+        onReport={() => {
+          setReportFeedback(null);
+          setReportModalOpen(true);
+        }}
+      />
 
       {errorMessage && (
         <MobileFeedbackBanner
@@ -247,12 +225,14 @@ export function WallpaperDetailScreen({
 
       {shareStatus && <MobileFeedbackBanner tone="info" message={shareStatus} />}
 
-      <div className="vm-cosmic-card relative overflow-hidden rounded-3xl">
+      <div className="vignify-detail-hero">
+        <LikeBurstOverlay kind={burstKind} />
+
         <button
           type="button"
           onClick={() => onOpenFullscreen(detail)}
           aria-label="Open fullscreen zoom preview"
-          className="relative block aspect-[3/4] w-full overflow-hidden text-left"
+          className="relative block aspect-[4/5] w-full overflow-hidden text-left"
           style={{ background: detail.accentGradient }}
         >
           <img
@@ -260,113 +240,56 @@ export function WallpaperDetailScreen({
             alt={detail.title}
             className="h-full w-full object-cover"
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050510]/90 via-transparent to-black/35" />
-          <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/65 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-md">
-            <Maximize2 size={13} aria-hidden="true" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050510]/85 via-transparent to-black/35" />
+          <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/60 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur-md">
+            <Maximize2 size={12} aria-hidden="true" />
             Zoom Preview
           </span>
         </button>
 
-        <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-          <span className="rounded-full border border-white/15 bg-black/60 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md">
+        <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex items-center justify-between gap-2">
+          <span className="rounded-full border border-white/20 bg-black/55 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md">
             {detail.style || detail.category}
           </span>
-          <span
-            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-extrabold text-white backdrop-blur-md ${
-              detail.isFree ? "bg-emerald-500/85" : "vm-premium-pill"
-            }`}
-          >
-            {!detail.isFree && <Crown size={11} aria-hidden="true" />}
-            {priceLabel}
-          </span>
+          <CardPriceBadge isFree={detail.isFree} priceInr={detail.priceInr} />
         </div>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="text-xl font-extrabold tracking-tight">
-              {detail.title}
-            </h1>
-            <p
-              className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold"
-              style={{ color: "var(--mobile-muted)" }}
-            >
-              <span>Created by {detail.creatorHandle}</span>
-              {detail.creatorVerified && (
-                <BadgeCheck
-                  size={13}
-                  className="text-cyan-400"
-                  aria-label="Verified creator"
-                />
-              )}
-            </p>
-          </div>
+      <DetailTitleHeader
+        title={detail.title}
+        creatorHandle={detail.creatorHandle}
+        creatorVerified={detail.creatorVerified}
+        metaSuffix={detail.resolution || "4K UHD"}
+        description={detail.description}
+        isSaved={isSaved}
+        saveLabel="wallpaper"
+        onToggleSave={handleToggleFavorite}
+      />
 
-          <button
-            type="button"
-            onClick={() => onToggleSave(detail.id)}
-            aria-label={isSaved ? "Remove from saved" : "Save wallpaper"}
-            aria-pressed={isSaved}
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-2xl border px-3.5 text-xs font-bold"
-            style={{
-              background: isSaved
-                ? "rgba(236, 72, 153, 0.16)"
-                : "var(--mobile-surface)",
-              borderColor: isSaved
-                ? "rgba(236, 72, 153, 0.5)"
-                : "var(--mobile-border)",
-            }}
-          >
-            <Heart
-              size={15}
-              className={isSaved ? "fill-pink-500 text-pink-400" : undefined}
-            />
-            <span>{isSaved ? "Saved" : "Save"}</span>
-          </button>
-        </div>
+      <DetailEntitlementStrip
+        unlocked={entitlement.canDownloadDirect}
+        title={
+          entitlement.canDownloadDirect
+            ? "Unlocked & Ready"
+            : `Premium Drop (${priceLabel})`
+        }
+        detail={
+          entitlement.canDownloadDirect
+            ? "Unlimited downloads & direct apply"
+            : entitlement.explanation
+        }
+      />
 
-        {detail.description && (
-          <p
-            className="text-xs leading-relaxed"
-            style={{ color: "var(--mobile-muted)" }}
-          >
-            {detail.description}
-          </p>
-        )}
-      </div>
-
-      <div className="vm-cosmic-card flex items-center justify-between gap-3 rounded-2xl p-3.5">
-        <div className="flex items-start gap-2.5">
-          {entitlement.canDownloadDirect ? (
-            <ShieldCheck size={18} className="mt-0.5 shrink-0 text-emerald-400" />
-          ) : (
-            <Lock size={18} className="mt-0.5 shrink-0 text-[#c084fc]" />
-          )}
-          <div>
-            <strong className="block text-xs font-extrabold">
-              {entitlement.canDownloadDirect ? "Unlocked & Ready" : `Premium Drop (${priceLabel})`}
-            </strong>
-            <span
-              className="text-[11px] leading-snug"
-              style={{ color: "var(--mobile-muted)" }}
-            >
-              {entitlement.explanation}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-[1.3fr_1fr] gap-2.5">
         <MobileButton
           type="button"
           variant="primary"
           fullWidth
           leadingIcon={
             entitlement.canDownloadDirect ? (
-              <Download size={16} aria-hidden="true" />
+              <Download size={15} aria-hidden="true" />
             ) : (
-              <Crown size={16} aria-hidden="true" />
+              <Crown size={15} aria-hidden="true" />
             )
           }
           onClick={() => {
@@ -384,7 +307,7 @@ export function WallpaperDetailScreen({
           type="button"
           variant="secondary"
           fullWidth
-          leadingIcon={<Smartphone size={16} aria-hidden="true" />}
+          leadingIcon={<Smartphone size={15} aria-hidden="true" />}
           onClick={() => {
             if (entitlement.canApplyDirect) {
               onOpenApply(detail);
@@ -397,87 +320,51 @@ export function WallpaperDetailScreen({
         </MobileButton>
       </div>
 
-      <div className="vm-cosmic-card grid grid-cols-3 gap-2 rounded-2xl p-3 text-center">
-        <div>
-          <strong className="block text-sm font-extrabold">
-            {formatCompactCount(detail.downloadsCount)}
-          </strong>
-          <span
-            className="inline-flex items-center gap-1 text-[10.5px]"
-            style={{ color: "var(--mobile-muted)" }}
-          >
-            <Download size={10} /> Downloads
-          </span>
-        </div>
-        <div>
-          <strong className="block text-sm font-extrabold">
-            {formatCompactCount(detail.viewsCount)}
-          </strong>
-          <span
-            className="inline-flex items-center gap-1 text-[10.5px]"
-            style={{ color: "var(--mobile-muted)" }}
-          >
-            <Eye size={10} /> Views
-          </span>
-        </div>
-        <div>
-          <strong className="block text-sm font-extrabold">
-            {formatCompactCount(detail.likesCount)}
-          </strong>
-          <span
-            className="inline-flex items-center gap-1 text-[10.5px]"
-            style={{ color: "var(--mobile-muted)" }}
-          >
-            <Heart size={10} /> Likes
-          </span>
-        </div>
-      </div>
+      <DetailStatsBar
+        stats={[
+          {
+            value: formatCompactCount(detail.downloadsCount),
+            label: "Downloads",
+            icon: <Download size={11} className="text-[#c084fc]" aria-hidden="true" />,
+          },
+          {
+            value: formatCompactCount(detail.viewsCount),
+            label: "Views",
+            icon: <Eye size={11} className="text-cyan-400" aria-hidden="true" />,
+          },
+          {
+            value: formatCompactCount(detail.likesCount + (isSaved ? 1 : 0)),
+            label: "Likes",
+            icon: <Heart size={11} className="text-pink-400" aria-hidden="true" />,
+          },
+        ]}
+      />
 
-      <div
-        className="grid grid-cols-2 gap-2 rounded-2xl border p-3.5 text-xs"
-        style={{
-          background: "var(--mobile-surface)",
-          borderColor: "var(--mobile-border)",
-        }}
-      >
-        <div>
-          <span className="block text-[10.5px] opacity-70">Resolution</span>
-          <strong>{detail.resolution || "1440x3200"}</strong>
-        </div>
-        <div>
-          <span className="block text-[10.5px] opacity-70">Aspect Ratio</span>
-          <strong>{detail.aspectRatioLabel}</strong>
-        </div>
-        <div>
-          <span className="block text-[10.5px] opacity-70">File Size</span>
-          <strong>{formatFileSizeBytes(detail.fileSizeBytes)}</strong>
-        </div>
-        <div>
-          <span className="block text-[10.5px] opacity-70">License</span>
-          <strong>{detail.licenseName}</strong>
-        </div>
-      </div>
+      <DetailSpecsGrid
+        specs={[
+          { label: "Resolution", value: detail.resolution || "1440x3200" },
+          { label: "Aspect Ratio", value: detail.aspectRatioLabel },
+          { label: "File Size", value: formatFileSizeBytes(detail.fileSizeBytes) },
+          { label: "License", value: detail.licenseName },
+        ]}
+      />
 
       {detail.tags.length > 0 && (
         <div className="flex flex-col gap-2">
           <span
-            className="inline-flex items-center gap-1 text-xs font-bold"
+            className="inline-flex items-center gap-1.5 text-xs font-bold"
             style={{ color: "var(--mobile-muted)" }}
           >
-            <Tag size={13} aria-hidden="true" />
+            <Tag size={12} className="text-[#c084fc]" aria-hidden="true" />
             Tags
           </span>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {detail.tags.map((tag) => (
               <button
                 key={tag}
                 type="button"
                 onClick={() => onSearchTag(tag)}
-                className="min-h-[34px] rounded-full border px-3 text-xs font-semibold"
-                style={{
-                  background: "var(--mobile-surface)",
-                  borderColor: "var(--mobile-border)",
-                }}
+                className="vm-cosmic-pill rounded-full px-3 py-1.5 text-[11px] font-semibold"
               >
                 #{tag}
               </button>
@@ -487,9 +374,9 @@ export function WallpaperDetailScreen({
       )}
 
       {related.length > 0 && (
-        <div className="flex flex-col gap-2 pt-1">
+        <div className="flex flex-col gap-2.5 pt-1">
           <h2 className="text-sm font-extrabold">Related Wallpapers</h2>
-          <div className="flex gap-3 overflow-x-auto pb-1">
+          <div className="vignify-carousel-strip">
             {related.map((item) => (
               <DiscoveryAssetCard
                 key={item.id}
@@ -506,18 +393,15 @@ export function WallpaperDetailScreen({
 
       {purchaseSheetOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm"
+          className="vignify-detail-dialog-backdrop"
           role="dialog"
           aria-modal="true"
           aria-label="Premium wallpaper unlock"
+          onClick={() => setPurchaseSheetOpen(false)}
         >
           <div
-            className="flex w-full max-w-[440px] flex-col gap-3 rounded-3xl border p-5 shadow-2xl"
-            style={{
-              background: "var(--mobile-bg)",
-              borderColor: "var(--mobile-border)",
-              color: "var(--mobile-text)",
-            }}
+            className="vignify-detail-dialog-card flex flex-col gap-3"
+            onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center justify-between">
               <strong className="inline-flex items-center gap-1.5 text-base font-extrabold">
@@ -570,18 +454,15 @@ export function WallpaperDetailScreen({
 
       {reportModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm"
+          className="vignify-detail-dialog-backdrop"
           role="dialog"
           aria-modal="true"
           aria-label="Report wallpaper"
+          onClick={() => setReportModalOpen(false)}
         >
           <div
-            className="flex w-full max-w-[440px] flex-col gap-3 rounded-3xl border p-5 shadow-2xl"
-            style={{
-              background: "var(--mobile-bg)",
-              borderColor: "var(--mobile-border)",
-              color: "var(--mobile-text)",
-            }}
+            className="vignify-detail-dialog-card flex flex-col gap-3"
+            onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center justify-between">
               <strong className="inline-flex items-center gap-1.5 text-base font-extrabold">

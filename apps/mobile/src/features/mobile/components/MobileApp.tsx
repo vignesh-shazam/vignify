@@ -2204,7 +2204,14 @@ export default function MobileApp() {
                 activeTab === "latest" ||
                 activeTab === "saved" ||
                 activeTab === "notifications" ||
-                activeTab === "profile")
+                activeTab === "profile" ||
+                activeTab === "wallpaper_detail" ||
+                activeTab === "theme_detail" ||
+                activeTab === "icon_detail" ||
+                activeTab === "ringtone_detail" ||
+                activeTab === "widget_detail" ||
+                activeTab === "live_wallpaper_detail" ||
+                activeTab === "control_detail")
                 ? " is-inline-row"
                 : ""
             }`}

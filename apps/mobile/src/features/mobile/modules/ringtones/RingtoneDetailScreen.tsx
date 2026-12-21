@@ -1,16 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import {
-  BadgeCheck,
   Crown,
   Download,
   Flag,
-  Heart,
-  Lock,
   Maximize2,
   Pause,
   Play,
-  Share2,
-  ShieldCheck,
   Volume2,
   X,
 } from "lucide-react";
@@ -32,6 +27,18 @@ import {
   fetchRingtoneDetailById,
   submitRingtoneReport,
 } from "../../core/services/mobileRingtoneService.ts";
+import {
+  CardPriceBadge,
+  LikeBurstOverlay,
+  useLikeBurst,
+} from "../../shared/ui/LikeBurstOverlay.tsx";
+import {
+  DetailEntitlementStrip,
+  DetailSpecsGrid,
+  DetailTitleHeader,
+  DetailTopActionsBar,
+  shareMobileItem,
+} from "../../shared/ui/ItemDetailPrimitives.tsx";
 import { MobileButton } from "../../shared/ui/MobileButton.tsx";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner.tsx";
 import { MobileStatusView } from "../../shared/ui/MobileStatusView.tsx";
@@ -76,6 +83,7 @@ export function RingtoneDetailScreen({
     useState<DiscoveryNetworkStatus>("ok");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [shareStatus, setShareStatus] = useState<string | null>(null);
+  const { burstKind, triggerLikeBurst } = useLikeBurst();
 
   const [purchaseSheetOpen, setPurchaseSheetOpen] = useState(false);
   const [reportModalOpen, setReportModalOpen] = useState(false);
@@ -118,26 +126,12 @@ export function RingtoneDetailScreen({
   async function handleShare() {
     if (!detail) return;
     setShareStatus(null);
-    const text = `${detail.title} (${formatAudioDuration(detail.durationSeconds)}) ringtone by ${detail.creatorHandle} on Vignify`;
-    try {
-      if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
-        await navigator.share({
-          title: detail.title,
-          text,
-          url: window.location.href,
-        });
-        setShareStatus("Shared ringtone link.");
-        return;
-      }
-      if (typeof navigator !== "undefined" && navigator.clipboard) {
-        await navigator.clipboard.writeText(text);
-        setShareStatus("Copied ringtone details to clipboard.");
-        return;
-      }
-      setShareStatus("Ready to share.");
-    } catch {
-      // Dismissed share sheet cleanly
-    }
+    const status = await shareMobileItem({
+      title: detail.title,
+      creatorHandle: detail.creatorHandle,
+      kindLabel: "ringtone",
+    });
+    if (status) setShareStatus(status);
   }
 
   async function handleSubmitReport() {
@@ -163,17 +157,16 @@ export function RingtoneDetailScreen({
 
   if (loading && !detail) {
     return (
-      <section className="mobile-content" aria-busy="true">
-        <div className="vm-skeleton h-10 w-32" />
+      <section className="mobile-content pt-9" aria-busy="true">
         <div className="vm-skeleton h-48 w-full rounded-3xl" />
-        <div className="vm-skeleton h-28 w-full" />
+        <div className="vm-skeleton mt-3 h-28 w-full" />
       </section>
     );
   }
 
   if (!detail) {
     return (
-      <section className="mobile-content">
+      <section className="mobile-content pt-9">
         <MobileStatusView
           kind={networkStatus === "offline" ? "offline" : "error"}
           title="Ringtone unavailable"
@@ -205,42 +198,25 @@ export function RingtoneDetailScreen({
       ? player.snapshot.currentTimeSec / player.snapshot.durationSec
       : 0;
 
+  function handleToggleFavorite() {
+    if (!detail) return;
+    triggerLikeBurst(!isSaved);
+    onToggleSave(detail);
+  }
+
   return (
     <section
-      className="mobile-content flex flex-col gap-4"
+      className="mobile-content flex flex-col gap-3.5 pb-8"
       aria-label={`${detail.title} ringtone details`}
     >
-      <div className="flex items-center justify-end gap-2">
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => void handleShare()}
-            aria-label="Share ringtone"
-            className="grid h-10 w-10 place-items-center rounded-xl border"
-            style={{
-              background: "var(--mobile-surface)",
-              borderColor: "var(--mobile-border)",
-            }}
-          >
-            <Share2 size={16} />
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setReportFeedback(null);
-              setReportModalOpen(true);
-            }}
-            aria-label="Report ringtone"
-            className="grid h-10 w-10 place-items-center rounded-xl border"
-            style={{
-              background: "var(--mobile-surface)",
-              borderColor: "var(--mobile-border)",
-            }}
-          >
-            <Flag size={16} />
-          </button>
-        </div>
-      </div>
+      <DetailTopActionsBar
+        itemLabel="ringtone"
+        onShare={() => void handleShare()}
+        onReport={() => {
+          setReportFeedback(null);
+          setReportModalOpen(true);
+        }}
+      />
 
       {errorMessage && (
         <MobileFeedbackBanner
@@ -251,21 +227,16 @@ export function RingtoneDetailScreen({
       {shareStatus && <MobileFeedbackBanner tone="info" message={shareStatus} />}
 
       <div
-        className="flex flex-col gap-4 rounded-3xl border border-white/15 p-5 text-white shadow-xl"
+        className="vignify-detail-hero flex flex-col gap-4 p-5 text-white"
         style={{ background: detail.accentGradient }}
       >
+        <LikeBurstOverlay kind={burstKind} />
+
         <div className="flex items-center justify-between gap-2">
-          <span className="rounded-full bg-black/35 px-2.5 py-1 text-[11px] font-bold">
+          <span className="rounded-full border border-white/20 bg-black/35 px-2.5 py-1 text-[11px] font-bold backdrop-blur-md">
             {detail.ringtoneCategory} · {detail.mood}
           </span>
-          <span
-            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-extrabold ${
-              detail.isFree ? "bg-emerald-500/85" : "bg-black/45"
-            }`}
-          >
-            {!detail.isFree && <Crown size={11} />}
-            {priceLabel}
-          </span>
+          <CardPriceBadge isFree={detail.isFree} priceInr={detail.priceInr} />
         </div>
 
         <div className="flex items-center gap-3">
@@ -312,7 +283,7 @@ export function RingtoneDetailScreen({
           <button
             type="button"
             onClick={() => onOpenPlayer(detail)}
-            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl bg-black/35 px-3 text-xs font-bold backdrop-blur-md"
+            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-white/25 bg-black/40 px-3 text-[11px] font-bold backdrop-blur-md"
           >
             <Maximize2 size={12} />
             Open Full Player
@@ -320,89 +291,37 @@ export function RingtoneDetailScreen({
         </div>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="text-xl font-extrabold tracking-tight">
-              {detail.title}
-            </h1>
-            <p
-              className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold"
-              style={{ color: "var(--mobile-muted)" }}
-            >
-              <span>By {detail.creatorHandle}</span>
-              {detail.creatorVerified && (
-                <BadgeCheck size={13} className="text-cyan-400" />
-              )}
-              <span>· {formatCompactCount(detail.downloadsCount)} downloads</span>
-            </p>
-          </div>
+      <DetailTitleHeader
+        title={detail.title}
+        creatorHandle={detail.creatorHandle}
+        creatorVerified={detail.creatorVerified}
+        metaSuffix={`${formatCompactCount(detail.downloadsCount)} downloads`}
+        description={detail.description}
+        isSaved={isSaved}
+        saveLabel="ringtone"
+        onToggleSave={handleToggleFavorite}
+      />
 
-          <button
-            type="button"
-            onClick={() => onToggleSave(detail)}
-            aria-label={isSaved ? "Remove ringtone from saved" : "Save ringtone"}
-            aria-pressed={isSaved}
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-2xl border px-3.5 text-xs font-bold"
-            style={{
-              background: isSaved
-                ? "rgba(236, 72, 153, 0.16)"
-                : "var(--mobile-surface)",
-              borderColor: isSaved
-                ? "rgba(236, 72, 153, 0.5)"
-                : "var(--mobile-border)",
-            }}
-          >
-            <Heart
-              size={15}
-              className={isSaved ? "fill-pink-500 text-pink-400" : undefined}
-            />
-            <span>{isSaved ? "Saved" : "Save"}</span>
-          </button>
-        </div>
+      <DetailEntitlementStrip
+        unlocked={entitlement.canDownloadDirect}
+        title={
+          entitlement.canDownloadDirect
+            ? "Unlocked Audio Track"
+            : `Premium Tone (${priceLabel})`
+        }
+        detail={entitlement.explanation}
+      />
 
-        {detail.description && (
-          <p
-            className="text-xs leading-relaxed"
-            style={{ color: "var(--mobile-muted)" }}
-          >
-            {detail.description}
-          </p>
-        )}
-      </div>
-
-      <div
-        className="flex items-start gap-2.5 rounded-2xl border p-3.5 text-xs"
-        style={{
-          background: "var(--mobile-surface-raised)",
-          borderColor: "var(--mobile-border)",
-        }}
-      >
-        {entitlement.canDownloadDirect ? (
-          <ShieldCheck size={18} className="mt-0.5 shrink-0 text-emerald-400" />
-        ) : (
-          <Lock size={18} className="mt-0.5 shrink-0 text-[#c084fc]" />
-        )}
-        <div>
-          <strong className="block font-extrabold">
-            {entitlement.canDownloadDirect
-              ? "Unlocked Audio Track"
-              : `Premium Tone (${priceLabel})`}
-          </strong>
-          <span className="opacity-80">{entitlement.explanation}</span>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-[1.3fr_1fr] gap-2.5">
         <MobileButton
           type="button"
           variant="primary"
           fullWidth
           leadingIcon={
             entitlement.canDownloadDirect ? (
-              <Download size={16} />
+              <Download size={15} />
             ) : (
-              <Crown size={16} />
+              <Crown size={15} />
             )
           }
           onClick={() => {
@@ -420,39 +339,33 @@ export function RingtoneDetailScreen({
           type="button"
           variant="secondary"
           fullWidth
-          leadingIcon={<Volume2 size={16} />}
+          leadingIcon={<Volume2 size={15} />}
           onClick={() => onOpenSetInstructions(detail)}
         >
           Set Guide
         </MobileButton>
       </div>
 
-      <div
-        className="grid grid-cols-2 gap-2 rounded-2xl border p-3.5 text-xs"
-        style={{
-          background: "var(--mobile-surface)",
-          borderColor: "var(--mobile-border)",
-        }}
-      >
-        <div>
-          <span className="block text-[10.5px] opacity-70">Format & Bitrate</span>
-          <strong>
-            {detail.formatLabel} · {detail.bitrateKbps} kbps
-          </strong>
-        </div>
-        <div>
-          <span className="block text-[10.5px] opacity-70">Sample Rate</span>
-          <strong>{(detail.sampleRateHz / 1000).toFixed(1)} kHz</strong>
-        </div>
-        <div>
-          <span className="block text-[10.5px] opacity-70">Duration</span>
-          <strong>{formatAudioDuration(detail.durationSeconds)}</strong>
-        </div>
-        <div>
-          <span className="block text-[10.5px] opacity-70">File Size</span>
-          <strong>{formatFileSizeBytes(detail.fileSizeBytes)}</strong>
-        </div>
-      </div>
+      <DetailSpecsGrid
+        specs={[
+          {
+            label: "Format & Bitrate",
+            value: `${detail.formatLabel} · ${detail.bitrateKbps} kbps`,
+          },
+          {
+            label: "Sample Rate",
+            value: `${(detail.sampleRateHz / 1000).toFixed(1)} kHz`,
+          },
+          {
+            label: "Duration",
+            value: formatAudioDuration(detail.durationSeconds),
+          },
+          {
+            label: "File Size",
+            value: formatFileSizeBytes(detail.fileSizeBytes),
+          },
+        ]}
+      />
 
       {related.length > 0 && (
         <div className="flex flex-col gap-2 pt-1">
@@ -485,18 +398,15 @@ export function RingtoneDetailScreen({
 
       {purchaseSheetOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm"
+          className="vignify-detail-dialog-backdrop"
           role="dialog"
           aria-modal="true"
           aria-label="Unlock premium ringtone"
+          onClick={() => setPurchaseSheetOpen(false)}
         >
           <div
-            className="flex w-full max-w-[440px] flex-col gap-3 rounded-3xl border p-5 shadow-2xl"
-            style={{
-              background: "var(--mobile-bg)",
-              borderColor: "var(--mobile-border)",
-              color: "var(--mobile-text)",
-            }}
+            className="vignify-detail-dialog-card flex flex-col gap-3"
+            onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center justify-between">
               <strong className="inline-flex items-center gap-1.5 text-base font-extrabold">
@@ -549,18 +459,15 @@ export function RingtoneDetailScreen({
 
       {reportModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm"
+          className="vignify-detail-dialog-backdrop"
           role="dialog"
           aria-modal="true"
           aria-label="Report ringtone"
+          onClick={() => setReportModalOpen(false)}
         >
           <div
-            className="flex w-full max-w-[440px] flex-col gap-3 rounded-3xl border p-5 shadow-2xl"
-            style={{
-              background: "var(--mobile-bg)",
-              borderColor: "var(--mobile-border)",
-              color: "var(--mobile-text)",
-            }}
+            className="vignify-detail-dialog-card flex flex-col gap-3"
+            onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center justify-between">
               <strong className="inline-flex items-center gap-1.5 text-base font-extrabold">

@@ -3,12 +3,12 @@ import {
   BatteryCharging,
   CheckCircle2,
   Crown,
+  Download,
   Eye,
-  Flag,
-  Heart,
   ShieldCheck,
   Smartphone,
   Sparkles,
+  X,
 } from "lucide-react";
 import { WALLPAPER_REPORT_REASONS } from "../../core/domain/wallpaperModels";
 import {
@@ -25,6 +25,19 @@ import {
   isLiveWallpaperReported,
   submitLiveWallpaperReport,
 } from "../../core/services/mobileLiveWallpaperService";
+import {
+  CardPriceBadge,
+  LikeBurstOverlay,
+  useLikeBurst,
+} from "../../shared/ui/LikeBurstOverlay";
+import {
+  DetailEntitlementStrip,
+  DetailSpecsGrid,
+  DetailStatsBar,
+  DetailTitleHeader,
+  DetailTopActionsBar,
+  shareMobileItem,
+} from "../../shared/ui/ItemDetailPrimitives";
 import { MobileButton } from "../../shared/ui/MobileButton";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner";
 import { MobileStatusView } from "../../shared/ui/MobileStatusView";
@@ -77,6 +90,8 @@ export function LiveWallpaperDetailScreen({
   const [reported, setReported] = useState(() =>
     isLiveWallpaperReported(wallpaperId),
   );
+  const [shareStatus, setShareStatus] = useState<string | null>(null);
+  const { burstKind, triggerLikeBurst } = useLikeBurst();
 
   const loadDetail = useCallback(async () => {
     setLoading(true);
@@ -133,10 +148,9 @@ export function LiveWallpaperDetailScreen({
 
   if (loading && !detail) {
     return (
-      <section className="mobile-content" aria-busy="true">
+      <section className="mobile-content pt-9" aria-busy="true">
         <div className="flex flex-col gap-4">
-          <div className="vm-skeleton h-10 w-32 rounded-xl" />
-          <div className="vm-skeleton h-56 w-full rounded-2xl" />
+          <div className="vm-skeleton h-56 w-full rounded-3xl" />
           <div className="vm-skeleton h-28 w-full rounded-2xl" />
         </div>
       </section>
@@ -145,7 +159,7 @@ export function LiveWallpaperDetailScreen({
 
   if (!detail) {
     return (
-      <section className="mobile-content">
+      <section className="mobile-content pt-9">
         <MobileStatusView
           kind="error"
           title="Live wallpaper unavailable"
@@ -168,50 +182,56 @@ export function LiveWallpaperDetailScreen({
   const battery = getBatteryImpactGuidance(detail.batteryImpact);
   const compat = checkLiveWallpaperCompatibility(detail);
   const sizeMb = (detail.fileSizeBytes / (1024 * 1024)).toFixed(1);
+  const priceLabel = detail.isFree ? "Free" : `₹${Math.round(detail.priceInr)}`;
+
+  async function handleShare() {
+    if (!detail) return;
+    setShareStatus(null);
+    const status = await shareMobileItem({
+      title: detail.title,
+      creatorHandle: detail.creatorHandle,
+      kindLabel: "live wallpaper",
+    });
+    if (status) setShareStatus(status);
+  }
+
+  function handleToggleFavorite() {
+    if (!detail) return;
+    triggerLikeBurst(!isSaved);
+    onToggleSave(detail);
+  }
 
   return (
     <section className="mobile-content" aria-label={detail.title}>
-      <div className="flex flex-col gap-4 pb-6">
-        <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-col gap-3.5 pb-8">
+        <DetailTopActionsBar
+          itemLabel="live wallpaper"
+          reported={reported}
+          onShare={() => void handleShare()}
+          onReport={() => {
+            if (!currentUserId) {
+              onRequireSignIn();
+              return;
+            }
+            setReportOpen(true);
+          }}
+        />
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onToggleSave(detail)}
-              aria-label={isSaved ? "Remove favorite" : "Save live wallpaper"}
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <Heart
-                size={17}
-                className={isSaved ? "fill-pink-500 text-pink-400" : undefined}
-              />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (!currentUserId) {
-                  onRequireSignIn();
-                  return;
-                }
-                setReportOpen(true);
-              }}
-              aria-label="Report live wallpaper"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <Flag size={16} />
-            </button>
+        {shareStatus && <MobileFeedbackBanner tone="info" message={shareStatus} />}
+
+        <div className="vignify-detail-hero">
+          <LikeBurstOverlay kind={burstKind} />
+          <LiveWallpaperPlayerCanvas
+            wallpaper={detail}
+            heightClass="h-64 border-0 rounded-none"
+          />
+          <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex items-center justify-between gap-2">
+            <span className="rounded-full border border-white/20 bg-black/55 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md">
+              {detail.fpsTarget} FPS · {detail.qualityMode}
+            </span>
+            <CardPriceBadge isFree={detail.isFree} priceInr={detail.priceInr} />
           </div>
         </div>
-
-        <LiveWallpaperPlayerCanvas wallpaper={detail} heightClass="h-60" />
 
         {reportStatus && (
           <MobileFeedbackBanner
@@ -220,128 +240,87 @@ export function LiveWallpaperDetailScreen({
           />
         )}
 
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between gap-2">
-            <h1 className="text-xl font-extrabold tracking-tight">
-              {detail.title}
-            </h1>
-            <span
-              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold ${
-                detail.isFree
-                  ? "bg-emerald-500/20 text-emerald-300"
-                  : "bg-fuchsia-500/20 text-fuchsia-300"
-              }`}
-            >
-              {!detail.isFree && <Crown size={12} />}
-              {detail.isFree ? "Free" : `₹${Math.round(detail.priceInr)}`}
-            </span>
-          </div>
-          <p className="text-xs font-bold text-purple-300">
-            {detail.creatorHandle} · {detail.resolutionLabel} · {detail.qualityMode}
-          </p>
-          <p
-            className="text-xs leading-relaxed"
-            style={{ color: "var(--mobile-muted)" }}
-          >
-            {detail.description}
-          </p>
-        </div>
+        <DetailTitleHeader
+          title={detail.title}
+          creatorHandle={detail.creatorHandle}
+          metaSuffix={`${detail.resolutionLabel} · ${detail.loopDurationSeconds}s Loop`}
+          description={detail.description}
+          isSaved={isSaved}
+          saveLabel="live wallpaper"
+          onToggleSave={handleToggleFavorite}
+        />
 
-        <div className="grid grid-cols-3 gap-2">
-          <div
-            className="rounded-2xl border p-2.5 text-center"
-            style={{
-              borderColor: "var(--mobile-border)",
-              background: "var(--mobile-surface)",
-            }}
-          >
-            <strong className="block text-sm font-extrabold">
-              {detail.fpsTarget} FPS
-            </strong>
-            <span
-              className="text-[10.5px]"
-              style={{ color: "var(--mobile-muted)" }}
-            >
-              {detail.loopDurationSeconds}s Loop
-            </span>
-          </div>
-          <div
-            className="rounded-2xl border p-2.5 text-center"
-            style={{
-              borderColor: "var(--mobile-border)",
-              background: "var(--mobile-surface)",
-            }}
-          >
-            <strong className="block text-sm font-extrabold">
-              {sizeMb} MB
-            </strong>
-            <span
-              className="text-[10.5px]"
-              style={{ color: "var(--mobile-muted)" }}
-            >
-              {detail.containerFormat}
-            </span>
-          </div>
-          <div
-            className="rounded-2xl border p-2.5 text-center"
-            style={{
-              borderColor: "var(--mobile-border)",
-              background: "var(--mobile-surface)",
-            }}
-          >
-            <strong className="block text-sm font-extrabold">
-              {formatLiveWallpaperCount(detail.downloadsCount)}
-            </strong>
-            <span
-              className="text-[10.5px]"
-              style={{ color: "var(--mobile-muted)" }}
-            >
-              Downloads
-            </span>
-          </div>
-        </div>
+        <DetailEntitlementStrip
+          unlocked={entitlement.canDownloadDirect}
+          title={
+            entitlement.canDownloadDirect
+              ? "Unlocked Live Loop"
+              : `Premium Live Drop (${priceLabel})`
+          }
+          detail={compat.note}
+        />
 
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-[1.2fr_1fr] gap-2.5">
           <MobileButton
-            variant="secondary"
+            variant="primary"
             fullWidth
-            onClick={() => onOpenPreview(detail)}
+            leadingIcon={
+              entitlement.canDownloadDirect ? (
+                <Download size={15} />
+              ) : (
+                <Crown size={15} />
+              )
+            }
+            onClick={() => onOpenDownload(detail)}
           >
-            <Eye size={16} />
-            Screen Preview
+            {entitlement.canDownloadDirect ? "Download Loop" : entitlement.ctaLabel}
           </MobileButton>
           <MobileButton
             variant="secondary"
             fullWidth
-            onClick={() => onOpenDownload(detail)}
+            leadingIcon={<Eye size={15} />}
+            onClick={() => onOpenPreview(detail)}
           >
-            {entitlement.canDownloadDirect ? "Download" : entitlement.ctaLabel}
+            Preview
           </MobileButton>
         </div>
 
         <MobileButton
-          variant="primary"
+          variant="secondary"
           fullWidth
+          leadingIcon={<Smartphone size={16} />}
           onClick={() => onOpenApply(detail)}
         >
-          <Smartphone size={17} />
           Apply Live Wallpaper
         </MobileButton>
 
-        <div
-          className="space-y-2.5 rounded-2xl border p-3.5 text-xs"
-          style={{
-            borderColor: "var(--mobile-border)",
-            background: "var(--mobile-surface)",
-          }}
-        >
+        <DetailStatsBar
+          stats={[
+            {
+              value: `${detail.fpsTarget} FPS`,
+              label: `${detail.loopDurationSeconds}s Loop`,
+              icon: <Sparkles size={11} className="text-cyan-400" aria-hidden="true" />,
+            },
+            {
+              value: `${sizeMb} MB`,
+              label: detail.containerFormat,
+            },
+            {
+              value: formatLiveWallpaperCount(detail.downloadsCount),
+              label: "Downloads",
+              icon: <Download size={11} className="text-[#c084fc]" aria-hidden="true" />,
+            },
+          ]}
+        />
+
+        <div className="vm-cosmic-card space-y-2 rounded-2xl p-3.5 text-xs">
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 font-extrabold">
               <BatteryCharging size={15} className="text-emerald-400" />
-              Battery & Thermal Guidance
+              Battery &amp; Thermal Guidance
             </span>
             <span
-              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${battery.badgeClass}`}
+              className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${battery.badgeClass}`}
             >
               {detail.batteryImpact}
             </span>
@@ -351,33 +330,31 @@ export function LiveWallpaperDetailScreen({
           <p style={{ color: "var(--mobile-muted)" }}>{battery.tip}</p>
         </div>
 
+        <DetailSpecsGrid
+          specs={[
+            { label: "Codec", value: detail.codecLabel },
+            { label: "Battery Tier", value: detail.batteryImpact },
+            { label: "Compatibility", value: compat.note },
+            { label: "License", value: detail.licenseName },
+          ]}
+        />
+
         <div
-          className="space-y-2 rounded-2xl border p-3.5 text-xs"
-          style={{
-            borderColor: "var(--mobile-border)",
-            background: "var(--mobile-surface)",
-          }}
+          className="vignify-detail-spec-tile flex-row items-center gap-2 text-xs"
+          style={{ color: "var(--mobile-muted)" }}
         >
-          <p className="flex items-center gap-2">
-            <CheckCircle2 size={14} className="shrink-0 text-emerald-400" />
-            <span>{compat.note}</span>
-          </p>
-          <p className="flex items-center gap-2">
-            <Sparkles size={14} className="shrink-0 text-cyan-400" />
-            <span>Codec: {detail.codecLabel}</span>
-          </p>
-          <p className="flex items-center gap-2">
-            <ShieldCheck size={14} className="shrink-0 text-purple-300" />
-            <span>
-              {detail.licenseName} · {detail.sha256Digest}
-            </span>
-          </p>
-          {reported && (
-            <p className="text-[11px] font-bold text-amber-300">
-              You previously flagged this live wallpaper for review.
-            </p>
-          )}
+          <CheckCircle2 size={14} className="shrink-0 text-emerald-400" />
+          <ShieldCheck size={14} className="shrink-0 text-[#c084fc]" />
+          <span className="truncate">
+            Digest: {detail.sha256Digest}
+          </span>
         </div>
+
+        {reported && (
+          <p className="text-[11px] font-bold text-amber-300">
+            You previously flagged this live wallpaper for review.
+          </p>
+        )}
 
         {related.length > 0 && (
           <div className="space-y-2.5 pt-1">
@@ -399,21 +376,29 @@ export function LiveWallpaperDetailScreen({
 
       {reportOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-3"
+          className="vignify-detail-dialog-backdrop"
           role="dialog"
           aria-modal="true"
           aria-label="Report live wallpaper"
+          onClick={() => setReportOpen(false)}
         >
           <div
-            className="w-full max-w-md space-y-3 rounded-3xl border p-4"
-            style={{
-              borderColor: "var(--mobile-border)",
-              background: "var(--mobile-bg)",
-            }}
+            className="vignify-detail-dialog-card space-y-3"
+            onClick={(event) => event.stopPropagation()}
           >
-            <strong className="block text-base font-extrabold">
-              Report Live Wallpaper
-            </strong>
+            <div className="flex items-center justify-between">
+              <strong className="text-base font-extrabold">
+                Report Live Wallpaper
+              </strong>
+              <button
+                type="button"
+                onClick={() => setReportOpen(false)}
+                aria-label="Close report dialog"
+                className="grid h-8 w-8 place-items-center rounded-xl border border-white/15 bg-white/10"
+              >
+                <X size={15} />
+              </button>
+            </div>
             <div className="flex flex-wrap gap-1.5">
               {WALLPAPER_REPORT_REASONS.map((reason) => (
                 <button
