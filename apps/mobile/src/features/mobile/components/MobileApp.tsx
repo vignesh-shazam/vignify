@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowLeft,
   BadgeCheck,
   Bell,
   Bookmark,
@@ -2179,6 +2180,31 @@ export default function MobileApp() {
           </button>
         </div>
       )}
+
+      {(activeTab !== "home" ||
+        uploadFlowOpen ||
+        Boolean(lastUploadedContent)) &&
+        activeTab !== "wallpaper_fullscreen" && (
+          <div className="vignify-module-back-bar">
+            <button
+              type="button"
+              className="vignify-small-back-btn"
+              aria-label="Go back"
+              onClick={() => {
+                if (uploadFlowOpen) {
+                  handleUploadBack();
+                } else if (lastUploadedContent) {
+                  setLastUploadedContent(null);
+                } else {
+                  goBackScreen();
+                }
+              }}
+            >
+              <ArrowLeft size={13} strokeWidth={2.5} aria-hidden="true" />
+              <span>Back</span>
+            </button>
+          </div>
+        )}
 
       {activeTab !== "home" &&
         activeTab !== "search" &&

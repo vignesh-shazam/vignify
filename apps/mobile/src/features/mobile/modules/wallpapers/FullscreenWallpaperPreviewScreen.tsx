@@ -1,5 +1,6 @@
 import { useRef, useState, type PointerEvent } from "react";
 import {
+  ArrowLeft,
   Download,
   Heart,
   Home,
@@ -24,6 +25,7 @@ type OverlayPreviewMode = "clean" | "lock" | "home";
 export function FullscreenWallpaperPreviewScreen({
   wallpaper,
   isSaved,
+  onBack,
   onToggleSave,
   onOpenDownload,
   onOpenApply,
@@ -161,6 +163,15 @@ export function FullscreenWallpaperPreviewScreen({
       {hudVisible && (
         <>
           <header className="relative z-20 flex items-center justify-between gap-2 bg-gradient-to-b from-black/80 to-transparent px-4 pt-[calc(14px+env(safe-area-inset-top))] pb-4">
+            <button
+              type="button"
+              onClick={onBack}
+              aria-label="Go back"
+              className="vignify-small-back-btn"
+            >
+              <ArrowLeft size={13} strokeWidth={2.5} aria-hidden="true" />
+              <span>Back</span>
+            </button>
 
             <div className="min-w-0 text-center">
               <strong className="block truncate text-sm font-extrabold">
