@@ -8,6 +8,7 @@ import {
 type DiscoveryAssetCardProps = {
   item: DiscoveryItem;
   variant?: "grid" | "featured" | "row" | "tile";
+  displayOnly?: boolean;
   isSaved: boolean;
   onToggleSave: (id: string) => void;
   onSelect: (item: DiscoveryItem) => void;
@@ -16,6 +17,7 @@ type DiscoveryAssetCardProps = {
 export function DiscoveryAssetCard({
   item,
   variant = "grid",
+  displayOnly = false,
   isSaved,
   onToggleSave,
   onSelect,
@@ -182,27 +184,45 @@ export function DiscoveryAssetCard({
 
   return (
     <article
-      className={`vm-cosmic-card group relative overflow-hidden rounded-2xl ${cardSizeClass}`}
+      className={`vm-cosmic-card group relative overflow-hidden rounded-2xl ${cardSizeClass}${displayOnly ? " pointer-events-none select-none" : ""}`}
     >
       <div className="relative aspect-[3/4] w-full overflow-hidden">
-        <button
-          type="button"
-          onClick={() => onSelect(item)}
-          className="block h-full w-full text-left"
-          style={{ background: item.accentGradient }}
-          aria-label={`Preview ${item.title}`}
-        >
-          {!imageError && (
-            <img
-              src={item.imageUrl}
-              alt={item.title}
-              loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-              onError={() => setImageError(true)}
-            />
-          )}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/35" />
-        </button>
+        {displayOnly ? (
+          <div
+            className="block h-full w-full text-left"
+            style={{ background: item.accentGradient }}
+          >
+            {!imageError && (
+              <img
+                src={item.imageUrl}
+                alt={item.title}
+                loading="lazy"
+                className="h-full w-full object-cover"
+                onError={() => setImageError(true)}
+              />
+            )}
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/35" />
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onSelect(item)}
+            className="block h-full w-full text-left"
+            style={{ background: item.accentGradient }}
+            aria-label={`Preview ${item.title}`}
+          >
+            {!imageError && (
+              <img
+                src={item.imageUrl}
+                alt={item.title}
+                loading="lazy"
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                onError={() => setImageError(true)}
+              />
+            )}
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/35" />
+          </button>
+        )}
 
         <div className="pointer-events-none absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-1.5">
           <span className="truncate rounded-full border border-white/15 bg-black/55 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
@@ -220,44 +240,70 @@ export function DiscoveryAssetCard({
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onToggleSave(item.id)}
-          aria-label={isSaved ? `Remove ${item.title} from saved` : `Save ${item.title}`}
-          aria-pressed={isSaved}
-          className="absolute right-2 bottom-11 grid h-9 w-9 place-items-center rounded-full border border-white/25 bg-black/55 text-white shadow-md backdrop-blur-md transition-transform active:scale-90"
-        >
-          <Heart
-            size={16}
-            className={isSaved ? "fill-pink-500 text-pink-400" : undefined}
-          />
-        </button>
+        {!displayOnly && (
+          <button
+            type="button"
+            onClick={() => onToggleSave(item.id)}
+            aria-label={isSaved ? `Remove ${item.title} from saved` : `Save ${item.title}`}
+            aria-pressed={isSaved}
+            className="absolute right-2 bottom-11 grid h-9 w-9 place-items-center rounded-full border border-white/25 bg-black/55 text-white shadow-md backdrop-blur-md transition-transform active:scale-90"
+          >
+            <Heart
+              size={16}
+              className={isSaved ? "fill-pink-500 text-pink-400" : undefined}
+            />
+          </button>
+        )}
 
-        <button
-          type="button"
-          onClick={() => onSelect(item)}
-          className="absolute inset-x-0 bottom-0 flex flex-col gap-0.5 p-2.5 text-left text-white"
-        >
-          <strong className="truncate text-xs font-bold leading-tight">
-            {item.title}
-          </strong>
-          <div className="flex items-center justify-between text-[10.5px] text-white/80">
-            <span className="inline-flex min-w-0 items-center gap-1 truncate">
-              <span className="truncate">{item.creatorHandle}</span>
-              {item.creatorVerified && (
-                <BadgeCheck
-                  size={11}
-                  className="shrink-0 text-cyan-300"
-                  aria-hidden="true"
-                />
-              )}
-            </span>
-            <span className="inline-flex shrink-0 items-center gap-1 font-semibold">
-              <Download size={10} aria-hidden="true" />
-              {formatCompactCount(item.downloadsCount)}
-            </span>
+        {displayOnly ? (
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-0.5 p-2.5 text-left text-white">
+            <strong className="truncate text-xs font-bold leading-tight">
+              {item.title}
+            </strong>
+            <div className="flex items-center justify-between text-[10.5px] text-white/80">
+              <span className="inline-flex min-w-0 items-center gap-1 truncate">
+                <span className="truncate">{item.creatorHandle}</span>
+                {item.creatorVerified && (
+                  <BadgeCheck
+                    size={11}
+                    className="shrink-0 text-cyan-300"
+                    aria-hidden="true"
+                  />
+                )}
+              </span>
+              <span className="inline-flex shrink-0 items-center gap-1 font-semibold">
+                <Download size={10} aria-hidden="true" />
+                {formatCompactCount(item.downloadsCount)}
+              </span>
+            </div>
           </div>
-        </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onSelect(item)}
+            className="absolute inset-x-0 bottom-0 flex flex-col gap-0.5 p-2.5 text-left text-white"
+          >
+            <strong className="truncate text-xs font-bold leading-tight">
+              {item.title}
+            </strong>
+            <div className="flex items-center justify-between text-[10.5px] text-white/80">
+              <span className="inline-flex min-w-0 items-center gap-1 truncate">
+                <span className="truncate">{item.creatorHandle}</span>
+                {item.creatorVerified && (
+                  <BadgeCheck
+                    size={11}
+                    className="shrink-0 text-cyan-300"
+                    aria-hidden="true"
+                  />
+                )}
+              </span>
+              <span className="inline-flex shrink-0 items-center gap-1 font-semibold">
+                <Download size={10} aria-hidden="true" />
+                {formatCompactCount(item.downloadsCount)}
+              </span>
+            </div>
+          </button>
+        )}
       </div>
     </article>
   );

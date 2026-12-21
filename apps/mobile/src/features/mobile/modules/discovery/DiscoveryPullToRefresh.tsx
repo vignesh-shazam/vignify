@@ -46,7 +46,7 @@ export function DiscoveryPullToRefresh({
 
   return (
     <div
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-2.5"
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}

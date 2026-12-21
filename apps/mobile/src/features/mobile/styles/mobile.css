@@ -164,7 +164,7 @@ img {
 
 .vignify-mobile-root .mobile-content {
   flex: 1;
-  padding: 8px 16px 24px;
+  padding: 6px 14px 16px;
   animation: vignify-mobile-enter 220ms ease both;
 }
 
@@ -3941,59 +3941,34 @@ img {
   cursor: pointer;
 }
 
-/* Discovery Home Search, Hero Carousel & Quick Access Grid */
-.vignify-mobile-root .vignify-home-search-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 6px 4px 14px;
-  border: 1px solid rgba(167, 139, 250, 0.24);
-  border-radius: 16px;
-  background: rgba(19, 15, 44, 0.78);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+/* Discovery Hero Carousel, Quick Access Tiles & Auto-Scrolling Trending */
+.vignify-mobile-root .vignify-home-hero-viewport {
+  overflow: hidden;
+  width: 100%;
+  border-radius: 20px;
 }
 
-.vignify-mobile-root .vignify-home-search-btn {
+.vignify-mobile-root .vignify-home-hero-track {
   display: flex;
-  flex: 1;
-  min-width: 0;
-  min-height: 38px;
-  align-items: center;
-  gap: 10px;
-  border: 0;
-  background: transparent;
-  color: rgba(194, 196, 226, 0.8);
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.vignify-mobile-root .vignify-home-filter-btn {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  place-items: center;
-  border: 1px solid rgba(167, 139, 250, 0.24);
-  border-radius: 12px;
-  background: rgba(34, 24, 74, 0.7);
-  color: #e9d5ff;
-  cursor: pointer;
+  width: 100%;
+  will-change: transform;
 }
 
 .vignify-mobile-root .vignify-home-hero-card {
   position: relative;
   display: flex;
-  min-height: 164px;
+  width: 100%;
+  flex: 0 0 100%;
+  min-height: 146px;
   align-items: center;
   overflow: hidden;
-  padding: 18px 16px;
+  padding: 14px 16px;
   border: 1px solid rgba(167, 139, 250, 0.34);
-  border-radius: 22px;
+  border-radius: 20px;
   background: linear-gradient(125deg, #1b0f47 0%, #2a146b 48%, #1a1046 100%);
   color: #ffffff;
   box-shadow:
-    0 16px 34px rgba(10, 6, 36, 0.65),
+    0 12px 26px rgba(10, 6, 36, 0.6),
     inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
@@ -4014,7 +3989,7 @@ img {
 
 .vignify-mobile-root .vignify-home-hero-butterfly {
   position: absolute;
-  top: 34%;
+  top: 32%;
   right: 33%;
   z-index: 2;
   pointer-events: none;
@@ -4029,26 +4004,26 @@ img {
   max-width: 62%;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 5px;
 }
 
 .vignify-mobile-root .vignify-home-hero-badge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 9px;
+  padding: 2px 9px;
   border: 1px solid rgba(192, 132, 252, 0.42);
   border-radius: 999px;
   background: rgba(124, 58, 237, 0.55);
   color: #f3e8ff;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
   backdrop-filter: blur(8px);
 }
 
 .vignify-mobile-root .vignify-home-hero-copy h2 {
   margin: 0;
-  font-size: 21px;
+  font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.5px;
   line-height: 1.15;
@@ -4057,48 +4032,117 @@ img {
 .vignify-mobile-root .vignify-home-hero-copy p {
   margin: 0;
   color: rgba(224, 222, 248, 0.86);
-  font-size: 11.5px;
-  line-height: 1.38;
+  font-size: 11px;
+  line-height: 1.35;
 }
 
 .vignify-mobile-root .vignify-home-hero-cta {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 4px;
-  padding: 7px 14px;
+  margin-top: 3px;
+  padding: 6px 13px;
   border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 999px;
   background: linear-gradient(92deg, #9333ea 0%, #c026d3 100%);
   color: #ffffff;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 6px 18px rgba(168, 85, 247, 0.52);
 }
 
 .vignify-mobile-root .vignify-quick-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 76px;
-  padding: 10px 6px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  gap: 5px;
+  min-height: 68px;
+  overflow: hidden;
+  padding: 8px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 16px;
   color: #ffffff;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 11.5px;
+  font-weight: 800;
   cursor: pointer;
   box-shadow:
-    0 10px 22px rgba(4, 3, 18, 0.45),
+    0 8px 18px rgba(4, 3, 18, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.24);
   transition: transform 150ms ease, filter 160ms ease;
 }
 
+.vignify-mobile-root .vignify-quick-card-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.78;
+  pointer-events: none;
+  transition: transform 280ms ease;
+}
+
+.vignify-mobile-root .vignify-quick-card-scrim {
+  position: absolute;
+  inset: 0;
+  opacity: 0.62;
+  pointer-events: none;
+}
+
+.vignify-mobile-root .vignify-quick-card-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-shadow: 0 2px 8px rgba(4, 3, 18, 0.85);
+}
+
 .vignify-mobile-root .vignify-quick-card:active {
   transform: scale(0.95);
+}
+
+.vignify-mobile-root .vignify-quick-card:hover .vignify-quick-card-bg {
+  transform: scale(1.06);
+}
+
+.vignify-mobile-root .vignify-trending-marquee {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.vignify-mobile-root .vignify-trending-marquee::-webkit-scrollbar {
+  display: none;
+}
+
+.vignify-mobile-root .vignify-trending-marquee-track {
+  display: flex;
+  gap: 10px;
+  width: max-content;
+  will-change: transform;
+  animation: vignify-trending-marquee-scroll 28s linear infinite;
+}
+
+@keyframes vignify-trending-marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vignify-mobile-root .vignify-trending-marquee-track {
+    animation: none !important;
+  }
 }
 
 @keyframes vignify-drawer-fade {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Clock3,
@@ -7,7 +7,6 @@ import {
   LayoutGrid,
   Music2,
   Palette,
-  Search,
   Shapes,
   SlidersHorizontal,
   Sparkles,
@@ -32,7 +31,7 @@ type HomeFeaturedScreenProps = {
   savedIds: readonly string[];
   uploadedItems?: readonly UploadedContent[];
   onOpenExplore: (categorySlug?: DiscoveryCategorySlug, query?: string) => void;
-  onOpenUniversalSearch: () => void;
+  onOpenUniversalSearch?: () => void;
   onOpenCategories: () => void;
   onOpenTrending: () => void;
   onOpenLatest: () => void;
@@ -47,42 +46,49 @@ const QUICK_ACCESS_CARDS: readonly {
   label: string;
   Icon: typeof WallpaperImg;
   gradient: string;
+  bgImage: string;
 }[] = [
   {
     slug: "wallpapers",
     label: "Wallpapers",
     Icon: WallpaperImg,
-    gradient: "linear-gradient(145deg, #2563eb 0%, #1d4ed8 55%, #1e3a8a 100%)",
+    gradient: "linear-gradient(145deg, rgba(37, 99, 235, 0.85) 0%, rgba(30, 58, 138, 0.92) 100%)",
+    bgImage: "/images/vignify/qa-wallpapers-bg.jpg",
   },
   {
     slug: "themes",
     label: "Themes",
     Icon: Palette,
-    gradient: "linear-gradient(145deg, #a855f7 0%, #7e22ce 55%, #581c87 100%)",
+    gradient: "linear-gradient(145deg, rgba(168, 85, 247, 0.84) 0%, rgba(88, 28, 135, 0.92) 100%)",
+    bgImage: "/images/vignify/qa-themes-bg.jpg",
   },
   {
     slug: "icon-packs",
     label: "Icons",
     Icon: LayoutGrid,
-    gradient: "linear-gradient(145deg, #0ea5e9 0%, #0284c7 55%, #075985 100%)",
+    gradient: "linear-gradient(145deg, rgba(14, 165, 233, 0.84) 0%, rgba(7, 89, 133, 0.92) 100%)",
+    bgImage: "/images/vignify/qa-icons-bg.jpg",
   },
   {
     slug: "widgets",
     label: "Widgets",
     Icon: Shapes,
-    gradient: "linear-gradient(145deg, #10b981 0%, #059669 55%, #065f46 100%)",
+    gradient: "linear-gradient(145deg, rgba(16, 185, 129, 0.84) 0%, rgba(6, 95, 70, 0.92) 100%)",
+    bgImage: "/images/vignify/qa-widgets-bg.jpg",
   },
   {
     slug: "ringtones",
     label: "Ringtones",
     Icon: Music2,
-    gradient: "linear-gradient(145deg, #f97316 0%, #d97706 55%, #9a3412 100%)",
+    gradient: "linear-gradient(145deg, rgba(249, 115, 22, 0.84) 0%, rgba(154, 52, 18, 0.92) 100%)",
+    bgImage: "/images/vignify/qa-ringtones-bg.jpg",
   },
   {
     slug: "controls",
     label: "Controls",
     Icon: SlidersHorizontal,
-    gradient: "linear-gradient(145deg, #6366f1 0%, #4f46e5 55%, #312e81 100%)",
+    gradient: "linear-gradient(145deg, rgba(99, 102, 241, 0.84) 0%, rgba(49, 46, 129, 0.92) 100%)",
+    bgImage: "/images/vignify/qa-controls-bg.jpg",
   },
 ];
 
@@ -90,7 +96,6 @@ export function HomeFeaturedScreen({
   savedIds,
   uploadedItems = [],
   onOpenExplore,
-  onOpenUniversalSearch,
   onOpenCategories,
   onOpenTrending,
   onOpenLatest,
@@ -98,8 +103,10 @@ export function HomeFeaturedScreen({
   onSelectWallpaper,
   onToggleSave,
 }: HomeFeaturedScreenProps) {
-  const [heroIndex, setHeroIndex] = useState(0);
-  const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  const [trackIndex, setTrackIndex] = useState(0);
+  const [trackAnimated, setTrackAnimated] = useState(true);
+  const touchStartXRef = useRef<number | null>(null);
+  const isTouchingBannerRef = useRef(false);
 
   const trendingFeed = usePaginatedDiscovery({
     sort: "trending",
@@ -177,7 +184,19 @@ export function HomeFeaturedScreen({
     },
   ] as const;
 
-  const activeSlide = heroSlides[heroIndex] ?? heroSlides[0];
+  const extendedSlides = [...heroSlides, heroSlides[0]] as const;
+  const activeHeroDot = trackIndex % heroSlides.length;
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (isTouchingBannerRef.current) return;
+      setTrackAnimated(true);
+      setTrackIndex((prev) =>
+        prev >= heroSlides.length ? 1 : prev + 1,
+      );
+    }, 3600);
+    return () => window.clearInterval(timer);
+  }, [heroSlides.length]);
 
   async function handleRefreshHome() {
     await Promise.all([trendingFeed.refresh(), latestFeed.refresh()]);
@@ -192,82 +211,102 @@ export function HomeFeaturedScreen({
         refreshing={trendingFeed.refreshing || latestFeed.refreshing}
         onRefresh={handleRefreshHome}
       >
-        {/* Top Search & Filter Capsule */}
-        <div className="vignify-home-search-row">
-          <button
-            type="button"
-            onClick={onOpenUniversalSearch}
-            className="vignify-home-search-btn"
-            aria-label="Search wallpapers, themes and customizations"
-          >
-            <Search size={17} className="text-[#a5a9cf]" aria-hidden="true" />
-            <span className="flex-1 truncate text-left">
-              Search wallpapers, themes...
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onOpenExplore("all")}
-            className="vignify-home-filter-btn"
-            aria-label="Open category filters"
-          >
-            <SlidersHorizontal size={16} aria-hidden="true" />
-          </button>
-        </div>
-
-        {/* Hero Feature Carousel Banner ("Create with AI") */}
+        {/* Auto Smooth-Scrolling Hero Carousel Banner */}
         <div
-          className="flex flex-col gap-2"
-          onTouchStart={(e) => setTouchStartX(e.touches[0]?.clientX ?? null)}
+          className="flex flex-col gap-1.5"
+          onTouchStart={(e) => {
+            isTouchingBannerRef.current = true;
+            touchStartXRef.current = e.touches[0]?.clientX ?? null;
+          }}
           onTouchEnd={(e) => {
-            if (touchStartX === null) return;
-            const delta = (e.changedTouches[0]?.clientX ?? touchStartX) - touchStartX;
+            isTouchingBannerRef.current = false;
+            const startX = touchStartXRef.current;
+            touchStartXRef.current = null;
+            if (startX === null) return;
+            const delta = (e.changedTouches[0]?.clientX ?? startX) - startX;
             if (delta < -45) {
-              setHeroIndex((prev) => (prev + 1) % heroSlides.length);
+              setTrackAnimated(true);
+              setTrackIndex((prev) =>
+                prev >= heroSlides.length ? 1 : prev + 1,
+              );
             } else if (delta > 45) {
-              setHeroIndex((prev) => (prev - 1 + heroSlides.length) % heroSlides.length);
+              setTrackAnimated(true);
+              setTrackIndex((prev) =>
+                prev <= 0 ? heroSlides.length - 1 : prev - 1,
+              );
             }
-            setTouchStartX(null);
+          }}
+          onTouchCancel={() => {
+            isTouchingBannerRef.current = false;
+            touchStartXRef.current = null;
           }}
         >
-          <div className="vignify-home-hero-card">
-            <img
-              src={activeSlide.visualUrl}
-              alt=""
-              aria-hidden="true"
-              className="vignify-home-hero-art"
-            />
-            {activeSlide.showButterfly && (
-              <div className="vignify-home-hero-butterfly" aria-hidden="true">
-                <VignifyLogo variant="butterfly" size={34} />
-              </div>
-            )}
+          <div className="vignify-home-hero-viewport">
+            <div
+              className="vignify-home-hero-track"
+              style={{
+                transform: `translate3d(-${trackIndex * 100}%, 0, 0)`,
+                transition: trackAnimated
+                  ? "transform 650ms cubic-bezier(0.22, 1, 0.36, 1)"
+                  : "none",
+              }}
+              onTransitionEnd={() => {
+                if (trackIndex >= heroSlides.length) {
+                  setTrackAnimated(false);
+                  setTrackIndex(0);
+                }
+              }}
+            >
+              {extendedSlides.map((slide, slidePos) => (
+                <div
+                  key={`${slide.id}-${slidePos}`}
+                  className="vignify-home-hero-card"
+                  aria-hidden={slidePos === heroSlides.length}
+                >
+                  <img
+                    src={slide.visualUrl}
+                    alt=""
+                    aria-hidden="true"
+                    className="vignify-home-hero-art"
+                  />
+                  {slide.showButterfly && (
+                    <div
+                      className="vignify-home-hero-butterfly"
+                      aria-hidden="true"
+                    >
+                      <VignifyLogo variant="butterfly" size={32} />
+                    </div>
+                  )}
 
-            <div className="vignify-home-hero-copy">
-              <span className="vignify-home-hero-badge">
-                <Sparkles size={11} aria-hidden="true" />
-                {activeSlide.badge}
-              </span>
-              <h2>{activeSlide.title}</h2>
-              <p>{activeSlide.subtitle}</p>
-              <button
-                type="button"
-                onClick={activeSlide.action}
-                className="vignify-home-hero-cta"
-              >
-                <span>{activeSlide.ctaLabel}</span>
-                <ArrowRight size={13} strokeWidth={2.5} aria-hidden="true" />
-              </button>
+                  <div className="vignify-home-hero-copy">
+                    <span className="vignify-home-hero-badge">
+                      <Sparkles size={11} aria-hidden="true" />
+                      {slide.badge}
+                    </span>
+                    <h2>{slide.title}</h2>
+                    <p>{slide.subtitle}</p>
+                    <button
+                      type="button"
+                      tabIndex={slidePos === heroSlides.length ? -1 : 0}
+                      onClick={slide.action}
+                      className="vignify-home-hero-cta"
+                    >
+                      <span>{slide.ctaLabel}</span>
+                      <ArrowRight size={13} strokeWidth={2.5} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 
           <div
-            className="flex items-center justify-center gap-2 pt-0.5"
+            className="flex items-center justify-center gap-2"
             role="tablist"
             aria-label="Featured showcase slides"
           >
             {heroSlides.map((slide, idx) => {
-              const active = idx === heroIndex;
+              const active = idx === activeHeroDot;
               return (
                 <button
                   key={slide.id}
@@ -275,7 +314,10 @@ export function HomeFeaturedScreen({
                   role="tab"
                   aria-selected={active}
                   aria-label={`View ${slide.title}`}
-                  onClick={() => setHeroIndex(idx)}
+                  onClick={() => {
+                    setTrackAnimated(true);
+                    setTrackIndex(idx);
+                  }}
                   className={`h-1.5 rounded-full transition-all ${
                     active ? "w-5 bg-white" : "w-1.5 bg-white/30"
                   }`}
@@ -299,27 +341,27 @@ export function HomeFeaturedScreen({
             />
           )}
 
-        {/* Quick Access 3x2 Vibrant Gradient Grid */}
-        <div className="flex flex-col gap-2.5">
+        {/* Quick Access 3x2 Related Artwork Tiles */}
+        <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
-            <h2 className="inline-flex items-center gap-1.5 text-[15px] font-extrabold tracking-tight">
-              <Flame size={16} className="text-orange-400" aria-hidden="true" />
+            <h2 className="inline-flex items-center gap-1.5 text-[14.5px] font-extrabold tracking-tight">
+              <Flame size={15} className="text-orange-400" aria-hidden="true" />
               Quick Access
             </h2>
             <button
               type="button"
               onClick={onOpenCategories}
-              className="inline-flex min-h-[32px] items-center gap-0.5 text-xs font-semibold text-[#c4c8ea]"
+              className="inline-flex min-h-[26px] items-center gap-0.5 text-xs font-semibold text-[#c4c8ea]"
             >
               See All <span aria-hidden="true">›</span>
             </button>
           </div>
 
           <div
-            className="grid grid-cols-3 gap-2.5"
+            className="grid grid-cols-3 gap-2"
             aria-label="Quick Access Categories"
           >
-            {QUICK_ACCESS_CARDS.map(({ slug, label, Icon, gradient }) => (
+            {QUICK_ACCESS_CARDS.map(({ slug, label, Icon, gradient, bgImage }) => (
               <button
                 key={slug}
                 type="button"
@@ -327,19 +369,32 @@ export function HomeFeaturedScreen({
                 className="vignify-quick-card"
                 style={{ background: gradient }}
               >
-                <Icon size={24} strokeWidth={2} aria-hidden="true" />
-                <span>{label}</span>
+                <img
+                  src={bgImage}
+                  alt=""
+                  aria-hidden="true"
+                  className="vignify-quick-card-bg"
+                />
+                <span
+                  className="vignify-quick-card-scrim"
+                  style={{ background: gradient }}
+                  aria-hidden="true"
+                />
+                <span className="vignify-quick-card-inner">
+                  <Icon size={22} strokeWidth={2.2} aria-hidden="true" />
+                  <span>{label}</span>
+                </span>
               </button>
             ))}
           </div>
         </div>
 
-        {/* Trending Horizontal Showcase */}
-        <div className="flex flex-col gap-2">
+        {/* Display-Only Auto-Scrolling Trending Marquee (No Scrollbar) */}
+        <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
-            <h2 className="inline-flex items-center gap-1.5 text-[15px] font-extrabold tracking-tight">
+            <h2 className="inline-flex items-center gap-1.5 text-[14.5px] font-extrabold tracking-tight">
               <TrendingUp
-                size={16}
+                size={15}
                 className="text-[#c084fc]"
                 aria-hidden="true"
               />
@@ -348,14 +403,14 @@ export function HomeFeaturedScreen({
             <button
               type="button"
               onClick={onOpenTrending}
-              className="inline-flex min-h-[32px] items-center gap-0.5 text-xs font-semibold text-[#c4c8ea]"
+              className="inline-flex min-h-[26px] items-center gap-0.5 text-xs font-semibold text-[#c4c8ea]"
             >
               See All <span aria-hidden="true">›</span>
             </button>
           </div>
 
           {trendingFeed.loading && trendingItems.length === 0 ? (
-            <div className="flex gap-3 overflow-x-auto pb-1">
+            <div className="flex gap-2.5 overflow-hidden">
               {Array.from({ length: 3 }).map((_, idx) => (
                 <div
                   key={idx}
@@ -364,32 +419,50 @@ export function HomeFeaturedScreen({
               ))}
             </div>
           ) : (
-            <div className="flex gap-3 overflow-x-auto pb-1">
-              {trendingItems.map((item) => (
-                <DiscoveryAssetCard
-                  key={item.id}
-                  item={item}
-                  variant="featured"
-                  isSaved={savedIds.includes(item.id)}
-                  onToggleSave={onToggleSave}
-                  onSelect={onSelectWallpaper}
-                />
-              ))}
+            <div
+              className="vignify-trending-marquee"
+              aria-label="Trending showcase"
+            >
+              <div className="vignify-trending-marquee-track">
+                {trendingItems.map((item) => (
+                  <DiscoveryAssetCard
+                    key={`t1-${item.id}`}
+                    item={item}
+                    variant="featured"
+                    displayOnly
+                    isSaved={false}
+                    onToggleSave={onToggleSave}
+                    onSelect={onSelectWallpaper}
+                  />
+                ))}
+                {trendingItems.map((item) => (
+                  <div key={`t2-${item.id}`} aria-hidden="true">
+                    <DiscoveryAssetCard
+                      item={item}
+                      variant="featured"
+                      displayOnly
+                      isSaved={false}
+                      onToggleSave={onToggleSave}
+                      onSelect={onSelectWallpaper}
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>
 
         {/* Latest Drops Grid */}
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
-            <h2 className="inline-flex items-center gap-1.5 text-[15px] font-extrabold tracking-tight">
+            <h2 className="inline-flex items-center gap-1.5 text-[14.5px] font-extrabold tracking-tight">
               <Clock3 size={15} className="text-cyan-400" aria-hidden="true" />
               Latest Drops
             </h2>
             <button
               type="button"
               onClick={onOpenLatest}
-              className="inline-flex min-h-[32px] items-center gap-0.5 text-xs font-semibold text-[#c4c8ea]"
+              className="inline-flex min-h-[26px] items-center gap-0.5 text-xs font-semibold text-[#c4c8ea]"
             >
               See All <span aria-hidden="true">›</span>
             </button>
