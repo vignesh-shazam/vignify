@@ -148,16 +148,17 @@ function fallbackImageForCategory(slug: ConcreteCategorySlug): string {
     case "themes":
     case "widgets":
     case "collections":
-      return "/images/vignify-hero-phones.png";
+      return "/images/live-wallpapers/tile-fantasy.jpg";
     case "icon-packs":
     case "controls":
-      return "/images/vignify/creator-upload.png";
+      return "/images/vignify/auth-crystal-bg.jpg";
     case "ringtones":
-      return "/images/vignify/profile-bg.jpg";
+      return "/images/vignify/splash-cosmos-bg.jpg";
     case "live-wallpapers":
+      return "/images/live-wallpapers/moonlit-lake.jpg";
     case "wallpapers":
     default:
-      return "/images/vignify/admin-bg.jpg";
+      return "/images/live-wallpapers/hero-cosmos.jpg";
   }
 }
 
@@ -338,11 +339,13 @@ export async function fetchPaginatedDiscovery(
         queryText,
       );
       if (filteredCached.length > 0 || queryText.length > 0) {
+        const start = page * pageSize;
+        const end = start + pageSize;
         return {
-          items: page === 0 ? filteredCached : [],
+          items: filteredCached.slice(start, end),
           page,
           pageSize,
-          hasMore: false,
+          hasMore: end < filteredCached.length,
           fromCache: true,
           source: "cache",
           networkStatus: status,
@@ -360,12 +363,14 @@ export async function fetchPaginatedDiscovery(
       sort,
       queryText,
     );
+    const start = page * pageSize;
+    const end = start + pageSize;
 
     return {
-      items: page === 0 ? filteredCurated : [],
+      items: filteredCurated.slice(start, end),
       page,
       pageSize,
-      hasMore: false,
+      hasMore: end < filteredCurated.length,
       fromCache: false,
       source: "curated",
       networkStatus: status,
@@ -471,21 +476,7 @@ export async function fetchPaginatedDiscovery(
     const totalRemoteRows = wallpapersRows.length + contentRows.length;
 
     if (totalRemoteRows === 0) {
-      if (page === 0) {
-        // Real server response had 0 rows for this query/category.
-        // For explicit search queries, return zero results unless starter items explicitly match.
-        return buildLocalFallback("ok", null, false);
-      }
-      return {
-        items: [],
-        page,
-        pageSize,
-        hasMore: false,
-        fromCache: false,
-        source: "live",
-        networkStatus: "ok",
-        errorMessage: null,
-      };
+      return buildLocalFallback("ok", null, false);
     }
 
     const storagePaths = [

@@ -1,14 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   BookmarkCheck,
-  ChevronDown,
   CloudSun,
   Footprints,
-  Grid2x2,
-  Loader2,
-  RefreshCw,
   SlidersHorizontal,
-  Sparkles,
   Sun,
   Volume2,
   Wifi,
@@ -30,6 +25,7 @@ import { getSavedWidgetConfigs } from "../../core/services/widgetStorage";
 import { MobileButton } from "../../shared/ui/MobileButton";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner";
 import { MobileStatusView } from "../../shared/ui/MobileStatusView";
+import { ModuleFeedFooter } from "../../shared/ui/ModuleFeedFooter";
 import { DiscoveryPullToRefresh } from "../discovery/DiscoveryPullToRefresh";
 import { WidgetCatalogCard } from "./WidgetCatalogCard";
 
@@ -107,7 +103,7 @@ export function WidgetsListingScreen({
       const res = await fetchWidgetsCatalogPage({
         filters: nextFilters,
         page: pageNum,
-        pageSize: 12,
+        pageSize: 5,
       });
 
       setItems((prev) =>
@@ -169,31 +165,17 @@ export function WidgetsListingScreen({
       aria-label="Widgets catalog"
     >
       <div className="flex flex-col gap-3.5 pb-6">
-        {/* Compact Header (No Back Arrow, Smaller Cosmic Colored Title) */}
         <div className="vignify-wall-header">
           <h1 className="vignify-screen-title">Widgets</h1>
 
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={onOpenCategories}
-              aria-label="Widget categories"
-              className="vignify-wall-header-btn"
-            >
-              <Grid2x2 size={15} />
-            </button>
-            <button
-              type="button"
-              onClick={() => void loadPage(filters, 0, "refresh")}
-              aria-label="Refresh widgets"
-              className="vignify-wall-header-btn"
-            >
-              <RefreshCw
-                size={15}
-                className={refreshing ? "vm-spin" : undefined}
-              />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setFilterSheetOpen(true)}
+            aria-label="Open widget filters"
+            className={`vignify-wall-header-btn${activeFilterCount > 0 ? " is-active" : ""}`}
+          >
+            <SlidersHorizontal size={15} aria-hidden="true" />
+          </button>
         </div>
 
         {/* Glowing Filter Pills ("All" | "Clock" | "Weather" | "Tools" ...) */}
@@ -398,93 +380,8 @@ export function WidgetsListingScreen({
           </div>
         </div>
 
-        {/* Filter Toolbar */}
-        <div className="vignify-wall-toolbar">
-          <div className="flex min-w-0 items-center gap-2">
-            <label className="vignify-wall-select-wrap">
-              <span className="sr-only">Filter widgets by price</span>
-              <select
-                aria-label="Filter widgets by price"
-                value={filters.pricing}
-                onChange={(e) =>
-                  setFilters((prev) => ({
-                    ...prev,
-                    pricing: e.target.value as DiscoveryPricingFilter,
-                  }))
-                }
-                className="vignify-wall-select"
-              >
-                <option value="all">All</option>
-                <option value="free">Free</option>
-                <option value="premium">Premium</option>
-              </select>
-              <ChevronDown
-                size={13}
-                className="vignify-wall-select-chevron"
-                aria-hidden="true"
-              />
-            </label>
-
-            <button
-              type="button"
-              onClick={() => setFilterSheetOpen(true)}
-              aria-label="Open widget filters"
-              className={`vignify-wall-more-btn${activeFilterCount > 0 ? " is-active" : ""}`}
-            >
-              <SlidersHorizontal size={14} aria-hidden="true" />
-              <span>
-                Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
-              </span>
-            </button>
-          </div>
-
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#a6add4]">
-            <Sparkles size={12} className="text-purple-400" />
-            {visibleItems.length} widgets
-          </span>
-        </div>
-
-        {Object.keys(savedConfigMap).length > 0 && (
-          <button
-            type="button"
-            onClick={() => setSavedConfigsOnly((prev) => !prev)}
-            className={`inline-flex min-h-[36px] items-center justify-center gap-2 rounded-2xl border px-3 text-xs font-bold ${
-              savedConfigsOnly
-                ? "border-emerald-400 bg-emerald-500/20 text-emerald-200"
-                : ""
-            }`}
-            style={
-              savedConfigsOnly
-                ? undefined
-                : {
-                    borderColor: "var(--mobile-border)",
-                    background: "var(--mobile-surface)",
-                  }
-            }
-          >
-            <BookmarkCheck size={14} />
-            <span>
-              {savedConfigsOnly
-                ? "Showing My Customized Widgets"
-                : `Saved Configurations (${Object.keys(savedConfigMap).length})`}
-            </span>
-          </button>
-        )}
-
-        {errorMessage && (
-          <div className="space-y-2">
-            <MobileFeedbackBanner
-              tone={networkStatus === "offline" ? "offline" : "error"}
-              message={errorMessage}
-            />
-            <MobileButton
-              variant="secondary"
-              fullWidth
-              onClick={() => void loadPage(filters, 0, "reset")}
-            >
-              Retry
-            </MobileButton>
-          </div>
+        {errorMessage && networkStatus === "offline" && (
+          <MobileFeedbackBanner tone="offline" message={errorMessage} />
         )}
 
         <DiscoveryPullToRefresh
@@ -498,25 +395,33 @@ export function WidgetsListingScreen({
               ))}
             </div>
           ) : visibleItems.length === 0 ? (
-            <MobileStatusView
-              kind="empty"
-              title="No matching widgets"
-              description="Try clearing your style, size, or customization filters."
-              primaryActionLabel="Reset Filters"
-              onPrimaryAction={() => {
-                setSavedConfigsOnly(false);
-                setSelectedPillLabel("All");
-                setFilters({
-                  category: "All",
-                  style: "all",
-                  size: "all",
-                  androidCompat: "all",
-                  pricing: "all",
-                  sort: "trending",
-                  query: "",
-                });
-              }}
-            />
+            <div className="flex flex-col gap-2">
+              <MobileStatusView
+                kind="empty"
+                title="No matching widgets"
+                description="Try clearing your style, size, or customization filters."
+                primaryActionLabel="Reset Filters"
+                onPrimaryAction={() => {
+                  setSavedConfigsOnly(false);
+                  setSelectedPillLabel("All");
+                  setFilters({
+                    category: "All",
+                    style: "all",
+                    size: "all",
+                    androidCompat: "all",
+                    pricing: "all",
+                    sort: "trending",
+                    query: "",
+                  });
+                }}
+              />
+              <ModuleFeedFooter
+                hasMore={false}
+                loadingMore={false}
+                itemCount={0}
+                onLoadMore={() => {}}
+              />
+            </div>
           ) : (
             <div className="flex flex-col gap-3">
               {visibleItems.map((widget) => (
@@ -528,27 +433,15 @@ export function WidgetsListingScreen({
                   onToggleSave={onToggleSave}
                 />
               ))}
+              <ModuleFeedFooter
+                hasMore={hasMore && !savedConfigsOnly}
+                loadingMore={loadingMore}
+                itemCount={visibleItems.length}
+                onLoadMore={() => void loadPage(filters, page + 1, "append")}
+              />
             </div>
           )}
         </DiscoveryPullToRefresh>
-
-        {hasMore && !loading && !savedConfigsOnly && (
-          <MobileButton
-            variant="secondary"
-            fullWidth
-            disabled={loadingMore}
-            onClick={() => void loadPage(filters, page + 1, "append")}
-          >
-            {loadingMore ? (
-              <span className="inline-flex items-center gap-2">
-                <Loader2 size={16} className="vm-spin" />
-                Loading more widgets...
-              </span>
-            ) : (
-              "Load more widgets"
-            )}
-          </MobileButton>
-        )}
       </div>
 
       {filterSheetOpen && (
@@ -567,16 +460,55 @@ export function WidgetsListingScreen({
           >
             <div className="flex items-center justify-between">
               <strong className="text-base font-extrabold">Filter Widgets</strong>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterSheetOpen(false);
+                    onOpenCategories();
+                  }}
+                  className="rounded-xl border border-purple-400/35 bg-purple-500/20 px-2.5 py-1.5 text-[11px] font-bold text-purple-200"
+                >
+                  Categories
+                </button>
+                <button
+                  type="button"
+                  aria-label="Close filters"
+                  onClick={() => setFilterSheetOpen(false)}
+                  className="grid h-9 w-9 place-items-center rounded-xl border"
+                  style={{ borderColor: "var(--mobile-border)" }}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            </div>
+
+            {Object.keys(savedConfigMap).length > 0 && (
               <button
                 type="button"
-                aria-label="Close filters"
-                onClick={() => setFilterSheetOpen(false)}
-                className="grid h-9 w-9 place-items-center rounded-xl border"
-                style={{ borderColor: "var(--mobile-border)" }}
+                onClick={() => setSavedConfigsOnly((prev) => !prev)}
+                className={`inline-flex min-h-[36px] w-full items-center justify-center gap-2 rounded-2xl border px-3 text-xs font-bold ${
+                  savedConfigsOnly
+                    ? "border-emerald-400 bg-emerald-500/20 text-emerald-200"
+                    : ""
+                }`}
+                style={
+                  savedConfigsOnly
+                    ? undefined
+                    : {
+                        borderColor: "var(--mobile-border)",
+                        background: "var(--mobile-surface)",
+                      }
+                }
               >
-                <X size={16} />
+                <BookmarkCheck size={14} />
+                <span>
+                  {savedConfigsOnly
+                    ? "Showing My Customized Widgets"
+                    : `Saved Configurations (${Object.keys(savedConfigMap).length})`}
+                </span>
               </button>
-            </div>
+            )}
 
             <div className="space-y-1.5">
               <span className="text-xs font-bold uppercase opacity-75">

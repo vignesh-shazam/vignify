@@ -69,16 +69,37 @@ export async function fetchWallpapersCatalogPage(params: {
     query: params.filters.query,
   });
 
-  const mergedPool =
-    params.page === 0
-      ? mergePaginatedDiscoveryItems(response.items, ALL_CURATED_WALLPAPERS)
-      : response.items;
+  if (response.source === "live" && response.items.length > 0) {
+    const mergedPool =
+      params.page === 0 && !response.hasMore
+        ? mergePaginatedDiscoveryItems(response.items, ALL_CURATED_WALLPAPERS)
+        : response.items;
 
-  const filtered = filterAndSortWallpapers(mergedPool, params.filters);
+    const filtered = filterAndSortWallpapers(mergedPool, params.filters);
+
+    return {
+      items: filtered,
+      hasMore: response.hasMore,
+      fromCache: response.fromCache,
+      networkStatus: response.networkStatus,
+      errorMessage: response.errorMessage,
+    };
+  }
+
+  const fullCuratedPool = mergePaginatedDiscoveryItems(
+    ALL_CURATED_WALLPAPERS,
+    response.items,
+  );
+  const filteredCurated = filterAndSortWallpapers(
+    fullCuratedPool,
+    params.filters,
+  );
+  const start = params.page * params.pageSize;
+  const end = start + params.pageSize;
 
   return {
-    items: filtered,
-    hasMore: response.hasMore,
+    items: filteredCurated.slice(start, end),
+    hasMore: end < filteredCurated.length,
     fromCache: response.fromCache,
     networkStatus: response.networkStatus,
     errorMessage: response.errorMessage,
@@ -255,7 +276,7 @@ export async function fetchWallpaperDetailById(
         ? r.image_path
         : signedUrls.get(r.image_path) ||
           curatedMatch?.imageUrl ||
-          "/images/vignify/admin-bg.jpg";
+          "/images/live-wallpapers/hero-cosmos.jpg";
 
     const liveItem: DiscoveryItem = {
       id: r.id,
@@ -403,7 +424,7 @@ export async function fetchUserDownloadHistory(
       const imageUrl =
         w.image_path.startsWith("http") || w.image_path.startsWith("/")
           ? w.image_path
-          : signedMap.get(w.image_path) || "/images/vignify/admin-bg.jpg";
+          : signedMap.get(w.image_path) || "/images/live-wallpapers/hero-cosmos.jpg";
       return {
         id: row.id,
         wallpaperId: w.id,

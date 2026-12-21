@@ -80,7 +80,7 @@ function mapRemoteContentToRingtone(
     category: "Ringtones",
     categorySlug: "ringtones",
     style: ringtoneCategory,
-    imageUrl: "/images/vignify/profile-bg.jpg",
+    imageUrl: "/images/live-wallpapers/digital-tunnel.jpg",
     rating: "4.8",
     description: row.description || undefined,
     resolution: row.resolution || "320 kbps · 0:30",
@@ -139,16 +139,17 @@ export async function fetchRingtonesCatalogPage(params: {
   const curatedFallback = (
     status: DiscoveryNetworkStatus,
     errorMessage: string | null,
-  ) => ({
-    items:
-      params.page === 0
-        ? filterAndSortRingtones(CURATED_RINGTONES, params.filters)
-        : [],
-    hasMore: false,
-    fromCache: false,
-    networkStatus: status,
-    errorMessage,
-  });
+  ) => {
+    const filtered = filterAndSortRingtones(CURATED_RINGTONES, params.filters);
+    const paged = filtered.slice(from, from + params.pageSize);
+    return {
+      items: paged,
+      hasMore: from + paged.length < filtered.length,
+      fromCache: false,
+      networkStatus: status,
+      errorMessage,
+    };
+  };
 
   if (isDeviceOffline()) {
     return curatedFallback(
@@ -564,7 +565,7 @@ export async function fetchRingtoneDownloadHistory(
         ringtoneCategory: c.style || "BGM",
         durationSeconds: 30,
         formatLabel: "Audio",
-        imageUrl: "/images/vignify/profile-bg.jpg",
+        imageUrl: "/images/live-wallpapers/digital-tunnel.jpg",
         savedLocation: "Vignify Account Sync",
         downloadedAt: row.created_at,
         isFree: c.is_free,

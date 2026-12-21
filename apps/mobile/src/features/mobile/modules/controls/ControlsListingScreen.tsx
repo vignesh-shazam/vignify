@@ -1,14 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   Bluetooth,
-  ChevronDown,
   Flashlight,
-  Grid2x2,
-  Loader2,
   Lock,
   MoonStar,
   Play,
-  RefreshCw,
   SlidersHorizontal,
   Sun,
   Volume2,
@@ -31,6 +27,7 @@ import { fetchControlsCatalogPage } from "../../core/services/mobileControlsServ
 import { MobileButton } from "../../shared/ui/MobileButton";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner";
 import { MobileStatusView } from "../../shared/ui/MobileStatusView";
+import { ModuleFeedFooter } from "../../shared/ui/ModuleFeedFooter";
 import { DiscoveryPullToRefresh } from "../discovery/DiscoveryPullToRefresh";
 import { ControlPackCard } from "./ControlPackCard";
 
@@ -105,7 +102,7 @@ export function ControlsListingScreen({
       const res = await fetchControlsCatalogPage({
         filters: nextFilters,
         page: pageNum,
-        pageSize: 12,
+        pageSize: 5,
       });
 
       setItems((prev) =>
@@ -142,31 +139,17 @@ export function ControlsListingScreen({
       aria-label="Control packs catalog"
     >
       <div className="flex flex-col gap-3.5 pb-6">
-        {/* Compact Header (No Back Arrow, No Search Icon, Smaller Colored Title) */}
         <div className="vignify-wall-header">
           <h1 className="vignify-screen-title">Controls</h1>
 
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={onOpenCategories}
-              aria-label="Control categories"
-              className="vignify-wall-header-btn"
-            >
-              <Grid2x2 size={15} />
-            </button>
-            <button
-              type="button"
-              onClick={() => void loadPage(filters, 0, "refresh")}
-              aria-label="Refresh controls"
-              className="vignify-wall-header-btn"
-            >
-              <RefreshCw
-                size={15}
-                className={refreshing ? "vm-spin" : undefined}
-              />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setFilterSheetOpen(true)}
+            aria-label="Open control filters"
+            className={`vignify-wall-header-btn${activeFilterCount > 0 ? " is-active" : ""}`}
+          >
+            <SlidersHorizontal size={15} aria-hidden="true" />
+          </button>
         </div>
 
         {/* Category Pills ("All" | "System" | "Media" ...) */}
@@ -357,65 +340,8 @@ export function ControlsListingScreen({
           </div>
         </div>
 
-        {/* Filter Bar */}
-        <div className="vignify-wall-toolbar">
-          <div className="flex min-w-0 items-center gap-2">
-            <label className="vignify-wall-select-wrap">
-              <span className="sr-only">Filter controls by price</span>
-              <select
-                aria-label="Filter controls by price"
-                value={filters.pricing}
-                onChange={(e) =>
-                  setFilters((prev) => ({
-                    ...prev,
-                    pricing: e.target.value as DiscoveryPricingFilter,
-                  }))
-                }
-                className="vignify-wall-select"
-              >
-                <option value="all">All</option>
-                <option value="free">Free</option>
-                <option value="premium">Premium</option>
-              </select>
-              <ChevronDown
-                size={13}
-                className="vignify-wall-select-chevron"
-                aria-hidden="true"
-              />
-            </label>
-
-            <button
-              type="button"
-              onClick={() => setFilterSheetOpen(true)}
-              aria-label="Open control filters"
-              className={`vignify-wall-more-btn${activeFilterCount > 0 ? " is-active" : ""}`}
-            >
-              <SlidersHorizontal size={14} aria-hidden="true" />
-              <span>
-                Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
-              </span>
-            </button>
-          </div>
-
-          <span className="text-[11px] font-semibold text-[#a6add4]">
-            {items.length} packs
-          </span>
-        </div>
-
-        {errorMessage && (
-          <div className="space-y-2">
-            <MobileFeedbackBanner
-              tone={networkStatus === "offline" ? "offline" : "error"}
-              message={errorMessage}
-            />
-            <MobileButton
-              variant="secondary"
-              fullWidth
-              onClick={() => void loadPage(filters, 0, "reset")}
-            >
-              Retry
-            </MobileButton>
-          </div>
+        {errorMessage && networkStatus === "offline" && (
+          <MobileFeedbackBanner tone="offline" message={errorMessage} />
         )}
 
         <DiscoveryPullToRefresh
@@ -429,23 +355,31 @@ export function ControlsListingScreen({
               ))}
             </div>
           ) : items.length === 0 ? (
-            <MobileStatusView
-              kind="empty"
-              title="No matching control packs"
-              description="Try clearing style, shape, or OEM target filters."
-              primaryActionLabel="Reset Filters"
-              onPrimaryAction={() =>
-                setFilters({
-                  category: "All",
-                  style: "all",
-                  shape: "all",
-                  deviceTarget: "all",
-                  pricing: "all",
-                  sort: "trending",
-                  query: "",
-                })
-              }
-            />
+            <div className="flex flex-col gap-2">
+              <MobileStatusView
+                kind="empty"
+                title="No matching control packs"
+                description="Try clearing style, shape, or OEM target filters."
+                primaryActionLabel="Reset Filters"
+                onPrimaryAction={() =>
+                  setFilters({
+                    category: "All",
+                    style: "all",
+                    shape: "all",
+                    deviceTarget: "all",
+                    pricing: "all",
+                    sort: "trending",
+                    query: "",
+                  })
+                }
+              />
+              <ModuleFeedFooter
+                hasMore={false}
+                loadingMore={false}
+                itemCount={0}
+                onLoadMore={() => {}}
+              />
+            </div>
           ) : (
             <div className="flex flex-col gap-3">
               {items.map((pack) => (
@@ -457,27 +391,15 @@ export function ControlsListingScreen({
                   onToggleSave={onToggleSave}
                 />
               ))}
+              <ModuleFeedFooter
+                hasMore={hasMore}
+                loadingMore={loadingMore}
+                itemCount={items.length}
+                onLoadMore={() => void loadPage(filters, page + 1, "append")}
+              />
             </div>
           )}
         </DiscoveryPullToRefresh>
-
-        {hasMore && !loading && (
-          <MobileButton
-            variant="secondary"
-            fullWidth
-            disabled={loadingMore}
-            onClick={() => void loadPage(filters, page + 1, "append")}
-          >
-            {loadingMore ? (
-              <span className="inline-flex items-center gap-2">
-                <Loader2 size={16} className="vm-spin" />
-                Loading more packs...
-              </span>
-            ) : (
-              "Load more control packs"
-            )}
-          </MobileButton>
-        )}
       </div>
 
       {filterSheetOpen && (
@@ -498,15 +420,27 @@ export function ControlsListingScreen({
               <strong className="text-base font-extrabold">
                 Filter Control Packs
               </strong>
-              <button
-                type="button"
-                aria-label="Close filters"
-                onClick={() => setFilterSheetOpen(false)}
-                className="grid h-9 w-9 place-items-center rounded-xl border"
-                style={{ borderColor: "var(--mobile-border)" }}
-              >
-                <X size={16} />
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterSheetOpen(false);
+                    onOpenCategories();
+                  }}
+                  className="rounded-xl border border-purple-400/35 bg-purple-500/20 px-2.5 py-1.5 text-[11px] font-bold text-purple-200"
+                >
+                  Categories
+                </button>
+                <button
+                  type="button"
+                  aria-label="Close filters"
+                  onClick={() => setFilterSheetOpen(false)}
+                  className="grid h-9 w-9 place-items-center rounded-xl border"
+                  style={{ borderColor: "var(--mobile-border)" }}
+                >
+                  <X size={16} />
+                </button>
+              </div>
             </div>
 
             <div className="space-y-1.5">

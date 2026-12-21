@@ -1,10 +1,8 @@
-import { useEffect, useRef } from "react";
-import { Loader2, RefreshCw } from "lucide-react";
 import type { DiscoveryItem } from "../../core/domain/discoveryModels.ts";
 import type { DiscoveryNetworkStatus } from "../../core/services/mobileDiscoveryService.ts";
-import { MobileButton } from "../../shared/ui/MobileButton.tsx";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner.tsx";
 import { MobileStatusView } from "../../shared/ui/MobileStatusView.tsx";
+import { ModuleFeedFooter } from "../../shared/ui/ModuleFeedFooter.tsx";
 import { DiscoveryAssetCard } from "./DiscoveryAssetCard.tsx";
 
 type DiscoveryFeedGridProps = {
@@ -48,26 +46,6 @@ export function DiscoveryFeedGrid({
   onToggleSave,
   onSelect,
 }: DiscoveryFeedGridProps) {
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const node = sentinelRef.current;
-    if (!node || !hasMore || loading || loadingMore) return;
-    if (typeof IntersectionObserver === "undefined") return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          onLoadMore();
-        }
-      },
-      { rootMargin: "160px" },
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [hasMore, loading, loadingMore, onLoadMore]);
-
   if (loading && items.length === 0) {
     return (
       <div
@@ -124,41 +102,36 @@ export function DiscoveryFeedGrid({
 
   if (items.length === 0) {
     return (
-      <MobileStatusView
-        kind="empty"
-        title={emptyTitle}
-        description={emptyDescription}
-        primaryActionLabel={emptyActionLabel}
-        onPrimaryAction={onEmptyAction}
-      />
+      <div className="flex flex-col gap-2">
+        <MobileStatusView
+          kind="empty"
+          title={emptyTitle}
+          description={emptyDescription}
+          primaryActionLabel={emptyActionLabel}
+          onPrimaryAction={onEmptyAction}
+        />
+        <ModuleFeedFooter
+          hasMore={false}
+          loadingMore={false}
+          itemCount={0}
+          onLoadMore={onLoadMore}
+        />
+      </div>
     );
   }
 
   const showWarningBanner =
-    Boolean(errorMessage) &&
-    (networkStatus === "offline" ||
-      networkStatus === "timeout" ||
-      networkStatus === "error");
+    Boolean(errorMessage) && networkStatus === "offline";
 
   return (
     <div className="flex flex-col gap-3">
       {showWarningBanner && errorMessage && (
-        <div className="flex flex-col gap-2">
-          <MobileFeedbackBanner
-            tone={networkStatus === "offline" ? "offline" : "warning"}
-            message={
-              fromCache ? `${errorMessage} (Cached preview)` : errorMessage
-            }
-          />
-          <MobileButton
-            type="button"
-            variant="secondary"
-            leadingIcon={<RefreshCw size={14} aria-hidden="true" />}
-            onClick={onRetry}
-          >
-            Retry Connection
-          </MobileButton>
-        </div>
+        <MobileFeedbackBanner
+          tone="offline"
+          message={
+            fromCache ? `${errorMessage} (Cached preview)` : errorMessage
+          }
+        />
       )}
 
       <div
@@ -184,34 +157,12 @@ export function DiscoveryFeedGrid({
         ))}
       </div>
 
-      {hasMore ? (
-        <div
-          ref={sentinelRef}
-          className="flex flex-col items-center gap-2 pt-2"
-        >
-          <MobileButton
-            type="button"
-            variant="secondary"
-            fullWidth
-            disabled={loadingMore}
-            leadingIcon={
-              loadingMore ? (
-                <Loader2 size={15} className="vm-spin" aria-hidden="true" />
-              ) : undefined
-            }
-            onClick={onLoadMore}
-          >
-            {loadingMore ? "Loading more items..." : "Load More"}
-          </MobileButton>
-        </div>
-      ) : (
-        <p
-          className="py-2 text-center text-[11px] font-medium"
-          style={{ color: "var(--mobile-muted)" }}
-        >
-          You have reached the end of this feed.
-        </p>
-      )}
+      <ModuleFeedFooter
+        hasMore={hasMore}
+        loadingMore={loadingMore}
+        itemCount={items.length}
+        onLoadMore={onLoadMore}
+      />
     </div>
   );
 }

@@ -1,13 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  ChevronDown,
-  Grid2x2,
-  History,
-  Loader2,
-  RefreshCw,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+import { History, SlidersHorizontal, X } from "lucide-react";
 import type {
   DiscoveryPricingFilter,
   DiscoverySortMode,
@@ -22,6 +14,7 @@ import { fetchRingtonesCatalogPage } from "../../core/services/mobileRingtoneSer
 import { MobileButton } from "../../shared/ui/MobileButton.tsx";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner.tsx";
 import { MobileStatusView } from "../../shared/ui/MobileStatusView.tsx";
+import { ModuleFeedFooter } from "../../shared/ui/ModuleFeedFooter.tsx";
 import { DiscoveryPullToRefresh } from "../discovery/DiscoveryPullToRefresh.tsx";
 import { RingtoneCatalogCard } from "./RingtoneCatalogCard.tsx";
 import { useRingtonePlayer } from "./useRingtonePlayer.ts";
@@ -84,14 +77,13 @@ export function RingtonesListingScreen({
 
   const player = useRingtonePlayer();
   const seqRef = useRef(0);
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   const loadRingtones = useCallback(
     async (targetPage: number, nextFilters: RingtoneFilterOptions) => {
       const seq = ++seqRef.current;
       const res = await fetchRingtonesCatalogPage({
         page: targetPage,
-        pageSize: 10,
+        pageSize: 5,
         filters: nextFilters,
       });
       if (seq !== seqRef.current) return;
@@ -129,20 +121,6 @@ export function RingtonesListingScreen({
     setLoadingMore(true);
     void loadRingtones(page + 1, filters);
   }, [filters, hasMore, loadRingtones, loading, loadingMore, page]);
-
-  useEffect(() => {
-    const node = sentinelRef.current;
-    if (!node || !hasMore || loading || loadingMore) return;
-    if (typeof IntersectionObserver === "undefined") return;
-    const obs = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) handleLoadMore();
-      },
-      { rootMargin: "150px" },
-    );
-    obs.observe(node);
-    return () => obs.disconnect();
-  }, [handleLoadMore, hasMore, loading, loadingMore]);
 
   function updateFilters(patch: Partial<RingtoneFilterOptions>) {
     setLoading(true);
@@ -190,42 +168,17 @@ export function RingtonesListingScreen({
           return loadRingtones(0, filters);
         }}
       >
-        {/* Compact Header (No Back Arrow, No Duplicate Search, Smaller Colored Title) */}
         <div className="vignify-wall-header">
           <h1 className="vignify-screen-title">Ringtones</h1>
 
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={onOpenCategories}
-              aria-label="Ringtone categories"
-              className="vignify-wall-header-btn"
-            >
-              <Grid2x2 size={15} />
-            </button>
-            <button
-              type="button"
-              onClick={onOpenDownloadHistory}
-              aria-label="Ringtone download history"
-              className="vignify-wall-header-btn"
-            >
-              <History size={15} />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setRefreshing(true);
-                void loadRingtones(0, filters);
-              }}
-              aria-label="Refresh ringtones"
-              className="vignify-wall-header-btn"
-            >
-              <RefreshCw
-                size={15}
-                className={refreshing ? "vm-spin" : undefined}
-              />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setFilterSheetOpen(true)}
+            aria-label="Open audio filters"
+            className={`vignify-wall-header-btn${activeFilterCount > 0 ? " is-active" : ""}`}
+          >
+            <SlidersHorizontal size={15} aria-hidden="true" />
+          </button>
         </div>
 
         {/* Category Pills ("Popular" | "Trending" | "Nature" ...) */}
@@ -251,60 +204,6 @@ export function RingtonesListingScreen({
           })}
         </div>
 
-        {/* Compact Filter Bar (No Hero Headphone Banner) */}
-        <div className="vignify-wall-toolbar">
-          <div className="flex min-w-0 items-center gap-2">
-            <label className="vignify-wall-select-wrap">
-              <span className="sr-only">Filter ringtones by price</span>
-              <select
-                aria-label="Filter ringtones by price"
-                value={filters.pricing}
-                onChange={(e) =>
-                  updateFilters({
-                    pricing: e.target.value as DiscoveryPricingFilter,
-                  })
-                }
-                className="vignify-wall-select"
-              >
-                <option value="all">All</option>
-                <option value="free">Free</option>
-                <option value="premium">Premium</option>
-              </select>
-              <ChevronDown
-                size={13}
-                className="vignify-wall-select-chevron"
-                aria-hidden="true"
-              />
-            </label>
-
-            <button
-              type="button"
-              onClick={() => setFilterSheetOpen(true)}
-              aria-label="Open audio filters"
-              className={`vignify-wall-more-btn${activeFilterCount > 0 ? " is-active" : ""}`}
-            >
-              <SlidersHorizontal size={14} aria-hidden="true" />
-              <span>
-                Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
-              </span>
-            </button>
-          </div>
-
-          {activeFilterCount > 0 ? (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="text-xs font-bold text-[#c084fc]"
-            >
-              Reset
-            </button>
-          ) : (
-            <span className="text-[11px] font-semibold text-[#a6add4]">
-              Tap play to preview
-            </span>
-          )}
-        </div>
-
         {player.snapshot.status === "interrupted" && (
           <MobileFeedbackBanner
             tone="warning"
@@ -319,11 +218,8 @@ export function RingtonesListingScreen({
           />
         )}
 
-        {errorMessage && (
-          <MobileFeedbackBanner
-            tone={networkStatus === "offline" ? "offline" : "warning"}
-            message={errorMessage}
-          />
+        {errorMessage && networkStatus === "offline" && (
+          <MobileFeedbackBanner tone="offline" message={errorMessage} />
         )}
 
         {loading && items.length === 0 ? (
@@ -333,13 +229,21 @@ export function RingtonesListingScreen({
             ))}
           </div>
         ) : items.length === 0 ? (
-          <MobileStatusView
-            kind="empty"
-            title="No ringtones match these filters"
-            description="Reset category, mood, or duration filters to hear more ringtones."
-            primaryActionLabel="Reset Audio Filters"
-            onPrimaryAction={resetFilters}
-          />
+          <div className="flex flex-col gap-2">
+            <MobileStatusView
+              kind="empty"
+              title="No ringtones match these filters"
+              description="Reset category, mood, or duration filters to hear more ringtones."
+              primaryActionLabel="Reset Audio Filters"
+              onPrimaryAction={resetFilters}
+            />
+            <ModuleFeedFooter
+              hasMore={false}
+              loadingMore={false}
+              itemCount={0}
+              onLoadMore={handleLoadMore}
+            />
+          </div>
         ) : (
           <div className="flex flex-col gap-3">
             {items.map((ringtone) => {
@@ -365,24 +269,12 @@ export function RingtonesListingScreen({
               );
             })}
 
-            {hasMore && (
-              <div ref={sentinelRef} className="pt-1">
-                <MobileButton
-                  type="button"
-                  variant="secondary"
-                  fullWidth
-                  disabled={loadingMore}
-                  leadingIcon={
-                    loadingMore ? (
-                      <Loader2 size={15} className="vm-spin" />
-                    ) : undefined
-                  }
-                  onClick={handleLoadMore}
-                >
-                  {loadingMore ? "Loading ringtones..." : "Load More Audio"}
-                </MobileButton>
-              </div>
-            )}
+            <ModuleFeedFooter
+              hasMore={hasMore}
+              loadingMore={loadingMore}
+              itemCount={items.length}
+              onLoadMore={handleLoadMore}
+            />
           </div>
         )}
       </DiscoveryPullToRefresh>
@@ -404,18 +296,41 @@ export function RingtonesListingScreen({
           >
             <div className="flex items-center justify-between">
               <h2 className="text-base font-extrabold">Audio Filters</h2>
-              <button
-                type="button"
-                onClick={() => setFilterSheetOpen(false)}
-                aria-label="Close ringtone filters"
-                className="grid h-10 w-10 place-items-center rounded-xl border"
-                style={{
-                  background: "var(--mobile-surface)",
-                  borderColor: "var(--mobile-border)",
-                }}
-              >
-                <X size={16} />
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterSheetOpen(false);
+                    onOpenDownloadHistory();
+                  }}
+                  aria-label="Ringtone download history"
+                  className="grid h-9 w-9 place-items-center rounded-xl border border-white/15 bg-white/10 text-white"
+                >
+                  <History size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterSheetOpen(false);
+                    onOpenCategories();
+                  }}
+                  className="rounded-xl border border-purple-400/35 bg-purple-500/20 px-2.5 py-1.5 text-[11px] font-bold text-purple-200"
+                >
+                  Categories
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFilterSheetOpen(false)}
+                  aria-label="Close ringtone filters"
+                  className="grid h-9 w-9 place-items-center rounded-xl border"
+                  style={{
+                    background: "var(--mobile-surface)",
+                    borderColor: "var(--mobile-border)",
+                  }}
+                >
+                  <X size={16} />
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">

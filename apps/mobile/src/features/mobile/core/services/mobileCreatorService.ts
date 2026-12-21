@@ -141,7 +141,7 @@ export async function fetchCreatorsDirectoryPage(params: {
           (r.avatar_path.startsWith("http") || r.avatar_path.startsWith("/"))
             ? r.avatar_path
             : (r.avatar_path && signedMap.get(r.avatar_path)) ||
-              "/images/vignify/profile-bg.jpg";
+              "/images/vignify/splash-cosmos-bg.jpg";
         remoteCreators.push({
           id: r.id,
           slug: cleanSlug,
@@ -209,7 +209,7 @@ export async function fetchCreatorProfileByIdentifier(params: {
         title: item.title,
         assetType: mapCategorySlugToAssetType(item.categorySlug),
         categorySlug: item.categorySlug,
-        imageUrl: item.imageUrl || "/images/vignify/profile-bg.jpg",
+        imageUrl: item.imageUrl || "/images/live-wallpapers/hero-cosmos.jpg",
         isFree: item.isFree,
         priceInr: item.priceInr,
         likesCount: item.likesCount,
@@ -367,7 +367,7 @@ export async function fetchCreatorProfileByIdentifier(params: {
         imageUrl:
           w.image_path.startsWith("http") || w.image_path.startsWith("/")
             ? w.image_path
-            : signedUrls.get(w.image_path) || "/images/vignify/profile-bg.jpg",
+            : signedUrls.get(w.image_path) || "/images/live-wallpapers/hero-cosmos.jpg",
         isFree: w.is_free,
         priceInr: Number(w.price_inr ?? 0),
         likesCount: Number(w.likes_count ?? 0),
@@ -384,7 +384,7 @@ export async function fetchCreatorProfileByIdentifier(params: {
           imageUrl:
             raw.startsWith("http") || raw.startsWith("/")
               ? raw
-              : signedUrls.get(raw) || "/images/vignify/profile-bg.jpg",
+              : signedUrls.get(raw) || "/images/live-wallpapers/tile-fantasy.jpg",
           isFree: c.is_free,
           priceInr: Number(c.price_inr ?? 0),
           likesCount: Number(c.likes_count ?? 0),
@@ -402,7 +402,7 @@ export async function fetchCreatorProfileByIdentifier(params: {
       (row.avatar_path.startsWith("http") || row.avatar_path.startsWith("/"))
         ? row.avatar_path
         : (row.avatar_path && signedUrls.get(row.avatar_path)) ||
-          "/images/vignify/profile-bg.jpg";
+          "/images/vignify/splash-cosmos-bg.jpg";
     const totalDownloads = uploads.reduce(
       (sum, item) => sum + item.downloadsCount,
       0,
@@ -549,7 +549,7 @@ export function fetchCreatorFollowersSample(
           : `@${viewerHandle}`,
         displayName: "You",
         bio: "Following this creator on Vignify Mobile.",
-        avatarUrl: "/images/vignify/profile-bg.jpg",
+        avatarUrl: "/images/vignify/splash-cosmos-bg.jpg",
         verified: false,
         specialties: creator.specialties,
         followedAt: new Date().toISOString(),

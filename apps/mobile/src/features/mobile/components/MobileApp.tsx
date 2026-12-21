@@ -67,6 +67,7 @@ import {
   type WallpaperDetailRecord,
 } from "@/features/mobile/core/domain/wallpaperModels";
 import { isLocallyDownloadedWallpaper } from "@/features/mobile/core/services/wallpaperStorage";
+import { ModuleFeedFooter } from "@/features/mobile/shared/ui/ModuleFeedFooter";
 import { WallpapersListingScreen } from "@/features/mobile/modules/wallpapers/WallpapersListingScreen";
 import { WallpaperCategoriesScreen } from "@/features/mobile/modules/wallpapers/WallpaperCategoriesScreen";
 import { WallpaperDetailScreen } from "@/features/mobile/modules/wallpapers/WallpaperDetailScreen";
@@ -1830,9 +1831,8 @@ export default function MobileApp() {
           }}
         >
           <span className="mobile-brand-mark" aria-hidden="true">
-            <VignifyLogo variant="butterfly" size={30} ariaLabel="Vignify logo" />
+            <VignifyLogo variant="butterfly" size={28} ariaLabel="Vignify logo" />
           </span>
-          <span className="mobile-brand-name">Vignify</span>
         </a>
 
         <div className="mobile-theme-actions">
@@ -2185,7 +2185,27 @@ export default function MobileApp() {
         uploadFlowOpen ||
         Boolean(lastUploadedContent)) &&
         activeTab !== "wallpaper_fullscreen" && (
-          <div className="vignify-module-back-bar">
+          <div
+            className={`vignify-module-back-bar${
+              !uploadFlowOpen &&
+              !lastUploadedContent &&
+              (activeTab === "wallpapers" ||
+                activeTab === "themes" ||
+                activeTab === "widgets" ||
+                activeTab === "ringtones" ||
+                activeTab === "controls" ||
+                activeTab === "icons" ||
+                activeTab === "live_wallpapers" ||
+                activeTab === "explore" ||
+                activeTab === "trending" ||
+                activeTab === "latest" ||
+                activeTab === "saved" ||
+                activeTab === "notifications" ||
+                activeTab === "profile")
+                ? " is-inline-row"
+                : ""
+            }`}
+          >
             <button
               type="button"
               className="vignify-small-back-btn"
@@ -2387,14 +2407,15 @@ export default function MobileApp() {
       ) : activeTab === "saved" ? (
         <section className="mobile-content mobile-library vm-screen-enter" key="saved">
           <div className="mobile-library-header">
-            <div className="flex items-center justify-between gap-2">
-              <h1>My Collections</h1>
+            <div className="vignify-wall-header">
+              <h1 className="vignify-screen-title">My Collections</h1>
               <button
                 type="button"
                 onClick={() => openSubScreen("collections_hub")}
-                className="rounded-full bg-gradient-to-r from-[#7c3aed] to-[#d946ef] px-3.5 py-1.5 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(168,85,247,0.42)]"
+                aria-label="Collections Hub"
+                className="vignify-wall-header-link"
               >
-                Collections Hub
+                Hub
               </button>
             </div>
             <div className="vm-cosmic-card mt-2 grid grid-cols-3 gap-2 rounded-2xl p-2.5 text-center">
@@ -2538,6 +2559,13 @@ export default function MobileApp() {
               )}
             </>
           )}
+
+          <ModuleFeedFooter
+            hasMore={false}
+            loadingMore={false}
+            itemCount={library.length}
+            onLoadMore={() => {}}
+          />
         </section>
       ) : activeTab === "explore" ? (
         <ExploreScreen

@@ -123,16 +123,17 @@ export async function fetchThemesCatalogPage(params: {
   const curatedFallback = (
     status: DiscoveryNetworkStatus,
     errorMessage: string | null,
-  ) => ({
-    items:
-      params.page === 0
-        ? filterAndSortThemes(CURATED_THEME_CATALOG, params.filters)
-        : [],
-    hasMore: false,
-    fromCache: false,
-    networkStatus: status,
-    errorMessage,
-  });
+  ) => {
+    const filtered = filterAndSortThemes(CURATED_THEME_CATALOG, params.filters);
+    const paged = filtered.slice(from, from + params.pageSize);
+    return {
+      items: paged,
+      hasMore: from + paged.length < filtered.length,
+      fromCache: false,
+      networkStatus: status,
+      errorMessage,
+    };
+  };
 
   if (isDeviceOffline()) {
     return curatedFallback(
@@ -237,7 +238,7 @@ export async function fetchThemesCatalogPage(params: {
       const imageUrl =
         path.startsWith("http") || path.startsWith("/")
           ? path
-          : urlMap.get(path) || "/images/vignify-hero-phones.png";
+          : urlMap.get(path) || "/images/live-wallpapers/tile-fantasy.jpg";
       return mapRemoteContentToThemeDetail(
         row,
         imageUrl,
@@ -397,7 +398,7 @@ export async function fetchThemeDetailById(
     const imageUrl =
       assetPath.startsWith("http") || assetPath.startsWith("/")
         ? assetPath
-        : urlMap.get(assetPath) || "/images/vignify-hero-phones.png";
+        : urlMap.get(assetPath) || "/images/live-wallpapers/tile-fantasy.jpg";
 
     return {
       detail: mapRemoteContentToThemeDetail(
@@ -636,7 +637,7 @@ export async function fetchThemeDownloadHistory(
         title: c.title,
         version: "v1.0.0",
         platformStyle: c.style || "Themes",
-        imageUrl: "/images/vignify-hero-phones.png",
+        imageUrl: "/images/live-wallpapers/tile-fantasy.jpg",
         savedLocation: "Vignify Account Sync",
         downloadedAt: row.created_at,
         sha256Short: c.id.slice(0, 8),

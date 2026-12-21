@@ -1,14 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  ChevronDown,
-  History,
-  LayoutGrid,
-  List,
-  Loader2,
-  RefreshCw,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+import { History, SlidersHorizontal, X } from "lucide-react";
 import type {
   DiscoveryPricingFilter,
   DiscoverySortMode,
@@ -23,6 +14,7 @@ import { fetchIconPacksCatalogPage } from "../../core/services/mobileIconService
 import { MobileButton } from "../../shared/ui/MobileButton.tsx";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner.tsx";
 import { MobileStatusView } from "../../shared/ui/MobileStatusView.tsx";
+import { ModuleFeedFooter } from "../../shared/ui/ModuleFeedFooter.tsx";
 import { DiscoveryPullToRefresh } from "../discovery/DiscoveryPullToRefresh.tsx";
 import { IconPackCatalogCard } from "./IconPackCatalogCard.tsx";
 
@@ -77,14 +69,13 @@ export function IconsListingScreen({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const seqRef = useRef(0);
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   const loadIcons = useCallback(
     async (targetPage: number, nextFilters: IconFilterOptions) => {
       const seq = ++seqRef.current;
       const res = await fetchIconPacksCatalogPage({
         page: targetPage,
-        pageSize: 10,
+        pageSize: 6,
         filters: nextFilters,
       });
       if (seq !== seqRef.current) return;
@@ -123,20 +114,6 @@ export function IconsListingScreen({
     void loadIcons(page + 1, filters);
   }, [filters, hasMore, loadIcons, loading, loadingMore, page]);
 
-  useEffect(() => {
-    const node = sentinelRef.current;
-    if (!node || !hasMore || loading || loadingMore) return;
-    if (typeof IntersectionObserver === "undefined") return;
-    const obs = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) handleLoadMore();
-      },
-      { rootMargin: "150px" },
-    );
-    obs.observe(node);
-    return () => obs.disconnect();
-  }, [handleLoadMore, hasMore, loading, loadingMore]);
-
   function updateFilters(patch: Partial<IconFilterOptions>) {
     setLoading(true);
     setFilters((prev) => ({ ...prev, ...patch }));
@@ -157,7 +134,8 @@ export function IconsListingScreen({
     (filters.style !== "All" ? 1 : 0) +
     (filters.shape !== "all" ? 1 : 0) +
     (filters.launcher !== "all" ? 1 : 0) +
-    (filters.pricing !== "all" ? 1 : 0);
+    (filters.pricing !== "all" ? 1 : 0) +
+    (layoutMode !== "grid" ? 1 : 0);
 
   return (
     <section
@@ -171,34 +149,17 @@ export function IconsListingScreen({
           return loadIcons(0, filters);
         }}
       >
-        {/* Compact Header (No Back Arrow, No Duplicate Search, Smaller Colored Title) */}
         <div className="vignify-wall-header">
           <h1 className="vignify-screen-title">Icons</h1>
 
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={onOpenDownloadHistory}
-              aria-label="Icon pack download history"
-              className="vignify-wall-header-btn"
-            >
-              <History size={15} />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setRefreshing(true);
-                void loadIcons(0, filters);
-              }}
-              aria-label="Refresh icon packs"
-              className="vignify-wall-header-btn"
-            >
-              <RefreshCw
-                size={15}
-                className={refreshing ? "vm-spin" : undefined}
-              />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setFilterSheetOpen(true)}
+            aria-label="Open icon pack filters"
+            className={`vignify-wall-header-btn${activeFilterCount > 0 ? " is-active" : ""}`}
+          >
+            <SlidersHorizontal size={15} aria-hidden="true" />
+          </button>
         </div>
 
         {/* Style Pills ("All" | "Neon" | "Minimal" | "Glass" ...) */}
@@ -225,76 +186,8 @@ export function IconsListingScreen({
           })}
         </div>
 
-        {/* Compact Filter Bar & Layout Toggle (No Hero Spotlight Banner) */}
-        <div className="vignify-wall-toolbar">
-          <div className="flex min-w-0 items-center gap-2">
-            <label className="vignify-wall-select-wrap">
-              <span className="sr-only">Filter icon packs by price</span>
-              <select
-                aria-label="Filter icon packs by price"
-                value={filters.pricing}
-                onChange={(e) =>
-                  updateFilters({
-                    pricing: e.target.value as DiscoveryPricingFilter,
-                  })
-                }
-                className="vignify-wall-select"
-              >
-                <option value="all">All</option>
-                <option value="free">Free</option>
-                <option value="premium">Premium</option>
-              </select>
-              <ChevronDown
-                size={13}
-                className="vignify-wall-select-chevron"
-                aria-hidden="true"
-              />
-            </label>
-
-            <button
-              type="button"
-              onClick={() => setFilterSheetOpen(true)}
-              aria-label="Open icon pack filters"
-              className={`vignify-wall-more-btn${activeFilterCount > 0 ? " is-active" : ""}`}
-            >
-              <SlidersHorizontal size={14} aria-hidden="true" />
-              <span>
-                Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
-              </span>
-            </button>
-          </div>
-
-          <div
-            className="flex shrink-0 items-center gap-1.5"
-            role="group"
-            aria-label="Layout mode"
-          >
-            <button
-              type="button"
-              onClick={() => setLayoutMode("grid")}
-              aria-label="Grid layout"
-              aria-pressed={layoutMode === "grid"}
-              className={`vignify-wall-layout-btn${layoutMode === "grid" ? " is-active" : ""}`}
-            >
-              <LayoutGrid size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={() => setLayoutMode("row")}
-              aria-label="List layout"
-              aria-pressed={layoutMode === "row"}
-              className={`vignify-wall-layout-btn${layoutMode === "row" ? " is-active" : ""}`}
-            >
-              <List size={16} />
-            </button>
-          </div>
-        </div>
-
-        {errorMessage && (
-          <MobileFeedbackBanner
-            tone={networkStatus === "offline" ? "offline" : "warning"}
-            message={errorMessage}
-          />
+        {errorMessage && networkStatus === "offline" && (
+          <MobileFeedbackBanner tone="offline" message={errorMessage} />
         )}
 
         {loading && items.length === 0 ? (
@@ -304,13 +197,21 @@ export function IconsListingScreen({
             ))}
           </div>
         ) : items.length === 0 ? (
-          <MobileStatusView
-            kind="empty"
-            title="No icon packs match these filters"
-            description="Reset shape, launcher, or style filters to see available packs."
-            primaryActionLabel="Reset Icon Filters"
-            onPrimaryAction={resetFilters}
-          />
+          <div className="flex flex-col gap-2">
+            <MobileStatusView
+              kind="empty"
+              title="No icon packs match these filters"
+              description="Reset shape, launcher, or style filters to see available packs."
+              primaryActionLabel="Reset Icon Filters"
+              onPrimaryAction={resetFilters}
+            />
+            <ModuleFeedFooter
+              hasMore={false}
+              loadingMore={false}
+              itemCount={0}
+              onLoadMore={handleLoadMore}
+            />
+          </div>
         ) : (
           <div className="flex flex-col gap-3">
             <div
@@ -332,24 +233,12 @@ export function IconsListingScreen({
               ))}
             </div>
 
-            {hasMore && (
-              <div ref={sentinelRef} className="pt-1">
-                <MobileButton
-                  type="button"
-                  variant="secondary"
-                  fullWidth
-                  disabled={loadingMore}
-                  leadingIcon={
-                    loadingMore ? (
-                      <Loader2 size={15} className="vm-spin" />
-                    ) : undefined
-                  }
-                  onClick={handleLoadMore}
-                >
-                  {loadingMore ? "Loading icon packs..." : "Load More Packs"}
-                </MobileButton>
-              </div>
-            )}
+            <ModuleFeedFooter
+              hasMore={hasMore}
+              loadingMore={loadingMore}
+              itemCount={items.length}
+              onLoadMore={handleLoadMore}
+            />
           </div>
         )}
       </DiscoveryPullToRefresh>
@@ -371,18 +260,56 @@ export function IconsListingScreen({
           >
             <div className="flex items-center justify-between">
               <h2 className="text-base font-extrabold">Icon Pack Filters</h2>
-              <button
-                type="button"
-                onClick={() => setFilterSheetOpen(false)}
-                aria-label="Close icon filters"
-                className="grid h-10 w-10 place-items-center rounded-xl border"
-                style={{
-                  background: "var(--mobile-surface)",
-                  borderColor: "var(--mobile-border)",
-                }}
-              >
-                <X size={16} />
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterSheetOpen(false);
+                    onOpenDownloadHistory();
+                  }}
+                  aria-label="Icon pack download history"
+                  className="grid h-9 w-9 place-items-center rounded-xl border border-white/15 bg-white/10 text-white"
+                >
+                  <History size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFilterSheetOpen(false)}
+                  aria-label="Close icon filters"
+                  className="grid h-9 w-9 place-items-center rounded-xl border"
+                  style={{
+                    background: "var(--mobile-surface)",
+                    borderColor: "var(--mobile-border)",
+                  }}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs font-bold uppercase opacity-75">
+                Layout View
+              </span>
+              <div className="grid grid-cols-2 gap-2">
+                {(
+                  [
+                    { id: "grid", label: "Grid View" },
+                    { id: "row", label: "List View" },
+                  ] as const
+                ).map(({ id, label }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setLayoutMode(id)}
+                    className={`vm-cosmic-pill min-h-[38px] rounded-xl px-3 text-xs font-bold ${
+                      layoutMode === id ? "is-active" : ""
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">

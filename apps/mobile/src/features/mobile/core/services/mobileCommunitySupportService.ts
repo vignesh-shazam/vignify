@@ -214,7 +214,7 @@ export async function publishCommunityPost(params: {
     authorHandle: handle.startsWith("@") ? handle : `@${handle}`,
     authorName: params.authorName?.trim() || "Vignify Member",
     authorAvatarUrl:
-      params.authorAvatarUrl?.trim() || "/images/vignify/profile-bg.jpg",
+      params.authorAvatarUrl?.trim() || "/images/vignify/splash-cosmos-bg.jpg",
     verifiedCreator: false,
     imageUrl: validated.normalized.imageUrl || undefined,
     deviceTag: validated.normalized.deviceTag,

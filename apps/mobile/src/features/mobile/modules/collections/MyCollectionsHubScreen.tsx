@@ -134,30 +134,17 @@ export function MyCollectionsHubScreen({
   return (
     <section className="mobile-content" aria-label="My Collections Hub">
       <div className="flex flex-col gap-4 pb-6">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <div>
-              <h1 className="text-xl font-extrabold tracking-tight">
-                My Collections
-              </h1>
-              <p className="text-xs" style={{ color: "var(--mobile-muted)" }}>
-                Uploads, purchases, downloads & saved folders
-              </p>
-            </div>
-          </div>
+        <div className="vignify-wall-header">
+          <h1 className="vignify-screen-title">My Collections</h1>
 
           <button
             type="button"
             onClick={() => void loadHub(true)}
             aria-label="Refresh My Collections"
-            className="grid h-10 w-10 place-items-center rounded-xl border"
-            style={{
-              borderColor: "var(--mobile-border)",
-              background: "var(--mobile-surface)",
-            }}
+            className="vignify-wall-header-btn"
           >
             <RefreshCw
-              size={17}
+              size={15}
               className={refreshing ? "vm-spin" : undefined}
             />
           </button>
@@ -410,6 +397,12 @@ export function MyCollectionsHubScreen({
           </div>
         )}
       </div>
+
+      {!loading && (
+        <p className="py-2 text-center text-[11.5px] font-semibold text-[#9498c2]" role="status">
+          No more items
+        </p>
+      )}
     </section>
   );
 }

@@ -53,7 +53,7 @@ function createUuid(): string {
 }
 
 async function resolveAvatarUrl(avatarPath: string | null): Promise<string> {
-  if (!avatarPath) return "/images/vignify/profile-bg.jpg";
+  if (!avatarPath) return "/images/vignify/splash-cosmos-bg.jpg";
   if (
     avatarPath.startsWith("http://") ||
     avatarPath.startsWith("https://") ||
@@ -70,9 +70,9 @@ async function resolveAvatarUrl(avatarPath: string | null): Promise<string> {
     const { data: pub } = supabase.storage
       .from("avatars")
       .getPublicUrl(avatarPath);
-    return pub?.publicUrl || "/images/vignify/profile-bg.jpg";
+    return pub?.publicUrl || "/images/vignify/splash-cosmos-bg.jpg";
   } catch {
-    return "/images/vignify/profile-bg.jpg";
+    return "/images/vignify/splash-cosmos-bg.jpg";
   }
 }
 
@@ -97,7 +97,7 @@ export async function fetchMyProfileRecord(session: Session | null): Promise<{
     bio: "",
     location: "",
     avatarPath: null,
-    avatarUrl: "/images/vignify/profile-bg.jpg",
+    avatarUrl: "/images/vignify/splash-cosmos-bg.jpg",
     isVerifiedCreator: false,
     emailVerified: Boolean(user.email_confirmed_at),
     joinedAt: user.created_at ?? new Date().toISOString(),
@@ -360,7 +360,7 @@ export async function removeMyAvatar(params: {
       saveCachedUserProfile({
         ...cached,
         avatarPath: null,
-        avatarUrl: "/images/vignify/profile-bg.jpg",
+        avatarUrl: "/images/vignify/splash-cosmos-bg.jpg",
       });
     }
     return { ok: true, message: "Reverted to default Vignify avatar." };

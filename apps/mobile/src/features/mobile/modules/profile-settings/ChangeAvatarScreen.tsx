@@ -29,7 +29,7 @@ export function ChangeAvatarScreen({
 }: ChangeAvatarScreenProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>(
-    profile?.avatarUrl || "/images/vignify/profile-bg.jpg",
+    profile?.avatarUrl || "/images/vignify/splash-cosmos-bg.jpg",
   );
   const [busy, setBusy] = useState(false);
   const [banner, setBanner] = useState<{
@@ -115,11 +115,11 @@ export function ChangeAvatarScreen({
       return;
     }
 
-    setPreviewUrl("/images/vignify/profile-bg.jpg");
+    setPreviewUrl("/images/vignify/splash-cosmos-bg.jpg");
     setSelectedFile(null);
     setBanner({ tone: "info", message: res.message });
     setBusy(false);
-    onAvatarUpdated("/images/vignify/profile-bg.jpg", null);
+    onAvatarUpdated("/images/vignify/splash-cosmos-bg.jpg", null);
   }
 
   return (

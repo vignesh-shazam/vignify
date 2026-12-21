@@ -113,7 +113,7 @@ function dbRowToControlRecord(
   const imageUrl =
     (row.preview_path ? signedUrls.get(row.preview_path) : undefined) ||
     signedUrls.get(row.file_path) ||
-    "/images/vignify/profile-bg.jpg";
+    "/images/live-wallpapers/tile-scifi.jpg";
   const controlStyle = normalizeControlStyle(row.style);
   const tag = normalizeControlTag(row.style);
   const defaultShape: ControlShapeId =

@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { LayoutGrid, List, RefreshCw, Search, SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal, X } from "lucide-react";
 import {
   MOBILE_DISCOVERY_CATEGORIES,
-  getCategoryDisplayName,
   type DiscoveryCategorySlug,
   type DiscoveryItem,
   type DiscoveryPricingFilter,
   type DiscoverySortMode,
 } from "../../core/domain/discoveryModels.ts";
+import { MobileButton } from "../../shared/ui/MobileButton.tsx";
 import { DiscoveryFeedGrid } from "./DiscoveryFeedGrid.tsx";
 import { DiscoveryPullToRefresh } from "./DiscoveryPullToRefresh.tsx";
 import { usePaginatedDiscovery } from "./usePaginatedDiscovery.ts";
@@ -38,87 +38,55 @@ export function ExploreScreen({
   const [sortMode, setSortMode] = useState<DiscoverySortMode>("featured");
   const [pricingFilter, setPricingFilter] = useState<DiscoveryPricingFilter>("all");
   const [layoutMode, setLayoutMode] = useState<"grid" | "row">("grid");
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
 
   const feed = usePaginatedDiscovery({
     sort: sortMode,
     category,
     pricing: pricingFilter,
     query: queryFilter,
-    pageSize: 10,
+    pageSize: 6,
   });
+
+  const activeFilterCount =
+    (category !== "all" ? 1 : 0) +
+    (pricingFilter !== "all" ? 1 : 0) +
+    (sortMode !== "featured" ? 1 : 0) +
+    (layoutMode !== "grid" ? 1 : 0) +
+    (queryFilter ? 1 : 0);
 
   function handleResetFilters() {
     onCategoryChange("all");
     setPricingFilter("all");
     setSortMode("featured");
+    setLayoutMode("grid");
     onClearQueryFilter();
   }
 
   return (
-    <section className="mobile-content" aria-label="Explore catalog">
+    <section
+      className="mobile-content vm-screen-enter"
+      aria-label="Explore catalog"
+    >
       <DiscoveryPullToRefresh
         refreshing={feed.refreshing}
         onRefresh={feed.refresh}
       >
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h1 className="text-xl font-extrabold tracking-tight">Explore</h1>
-            <p className="text-xs" style={{ color: "var(--mobile-muted)" }}>
-              {category === "all"
-                ? "Discover community setups, walls, themes & icons"
-                : `Browsing ${getCategoryDisplayName(category)}`}
-            </p>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={onOpenCategories}
-              aria-label="Open all categories"
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
-            >
-              <SlidersHorizontal size={14} />
-              <span>Browse</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => void feed.refresh()}
-              aria-label="Refresh explore feed"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
-            >
-              <RefreshCw
-                size={15}
-                className={feed.refreshing ? "vm-spin" : undefined}
-              />
-            </button>
-          </div>
+        <div className="vignify-wall-header">
+          <h1 className="vignify-screen-title">Explore</h1>
+
+          <button
+            type="button"
+            onClick={() => setFilterSheetOpen(true)}
+            aria-label="Open explore filters"
+            className={`vignify-wall-header-btn${activeFilterCount > 0 ? " is-active" : ""}`}
+          >
+            <SlidersHorizontal size={15} aria-hidden="true" />
+          </button>
         </div>
 
-        <button
-          type="button"
-          onClick={onOpenUniversalSearch}
-          className="vm-cosmic-card flex min-h-[46px] w-full items-center gap-2.5 rounded-2xl px-3.5 text-left text-xs"
-          style={{
-            color: "var(--mobile-muted)",
-          }}
-        >
-          <Search size={16} className="text-[#c084fc]" aria-hidden="true" />
-          <span className="flex-1 truncate">
-            {queryFilter
-              ? `Searching: "${queryFilter}"`
-              : "Search anything..."}
-          </span>
-        </button>
-
         <div
-          className="flex gap-2 overflow-x-auto pb-1"
+          className="vignify-wall-pills"
           role="tablist"
           aria-label="Category filters"
         >
@@ -127,9 +95,7 @@ export function ExploreScreen({
             role="tab"
             aria-selected={category === "all"}
             onClick={() => onCategoryChange("all")}
-            className={`vm-cosmic-pill min-h-[38px] shrink-0 rounded-full px-4 text-xs font-bold ${
-              category === "all" ? "is-active" : ""
-            }`}
+            className={`vignify-wall-pill${category === "all" ? " is-active" : ""}`}
           >
             All
           </button>
@@ -142,9 +108,7 @@ export function ExploreScreen({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onCategoryChange(cat.slug)}
-                className={`vm-cosmic-pill min-h-[38px] shrink-0 rounded-full px-4 text-xs font-bold ${
-                  active ? "is-active" : ""
-                }`}
+                className={`vignify-wall-pill${active ? " is-active" : ""}`}
               >
                 {cat.shortLabel}
               </button>
@@ -153,19 +117,7 @@ export function ExploreScreen({
         </div>
 
         <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold tracking-tight">
-              Popular Categories
-            </h2>
-            <button
-              type="button"
-              onClick={onOpenCategories}
-              className="text-xs font-bold text-[#c084fc]"
-            >
-              See All
-            </button>
-          </div>
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-3 gap-2">
             {(
               [
                 {
@@ -206,7 +158,7 @@ export function ExploreScreen({
                   key={tile.slug}
                   type="button"
                   onClick={() => onCategoryChange(tile.slug)}
-                  className={`vm-cosmic-card relative flex h-24 flex-col justify-end overflow-hidden rounded-2xl p-2 text-left ${
+                  className={`vm-cosmic-card relative flex h-20 flex-col justify-end overflow-hidden rounded-2xl p-2 text-left ${
                     selected ? "ring-2 ring-[#c084fc]" : ""
                   }`}
                 >
@@ -222,72 +174,6 @@ export function ExploreScreen({
                 </button>
               );
             })}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5" role="group" aria-label="Sort order">
-            {(
-              [
-                { id: "featured", label: "Featured" },
-                { id: "trending", label: "Trending" },
-                { id: "latest", label: "Latest" },
-              ] as const
-            ).map(({ id, label }) => {
-              const active = sortMode === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setSortMode(id)}
-                  className={`vm-cosmic-pill min-h-[36px] rounded-xl px-3 text-xs font-bold ${
-                    active ? "is-active" : ""
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <select
-              aria-label="Pricing filter"
-              value={pricingFilter}
-              onChange={(event) =>
-                setPricingFilter(event.target.value as DiscoveryPricingFilter)
-              }
-              className="min-h-[36px] rounded-xl border px-2.5 text-xs font-semibold"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-                color: "var(--mobile-text)",
-              }}
-            >
-              <option value="all">All Prices</option>
-              <option value="free">Free Only</option>
-              <option value="premium">Premium</option>
-            </select>
-
-            <button
-              type="button"
-              onClick={() =>
-                setLayoutMode((prev) => (prev === "grid" ? "row" : "grid"))
-              }
-              aria-label={`Switch to ${layoutMode === "grid" ? "list" : "grid"} layout`}
-              className="grid h-9 w-9 place-items-center rounded-xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
-            >
-              {layoutMode === "grid" ? (
-                <List size={15} />
-              ) : (
-                <LayoutGrid size={15} />
-              )}
-            </button>
           </div>
         </div>
 
@@ -311,6 +197,150 @@ export function ExploreScreen({
           onSelect={onSelect}
         />
       </DiscoveryPullToRefresh>
+
+      {filterSheetOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-3 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Explore filters"
+        >
+          <div className="vm-cosmic-card flex w-full max-w-[440px] flex-col gap-4 rounded-3xl p-5 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-extrabold text-white">
+                Explore Filters
+              </h2>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterSheetOpen(false);
+                    onOpenUniversalSearch();
+                  }}
+                  className="rounded-xl border border-purple-400/35 bg-purple-500/20 px-2.5 py-1.5 text-[11px] font-bold text-purple-200"
+                >
+                  Search
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterSheetOpen(false);
+                    onOpenCategories();
+                  }}
+                  className="rounded-xl border border-purple-400/35 bg-purple-500/20 px-2.5 py-1.5 text-[11px] font-bold text-purple-200"
+                >
+                  Categories
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFilterSheetOpen(false)}
+                  aria-label="Close explore filters"
+                  className="grid h-9 w-9 place-items-center rounded-xl border border-white/15 bg-white/10 text-white"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs font-bold uppercase text-[#a6add4]">
+                Sort Order
+              </span>
+              <div className="grid grid-cols-3 gap-2">
+                {(
+                  [
+                    { id: "featured", label: "Featured" },
+                    { id: "trending", label: "Trending" },
+                    { id: "latest", label: "Latest" },
+                  ] as const
+                ).map(({ id, label }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setSortMode(id)}
+                    className={`vm-cosmic-pill min-h-[38px] rounded-xl px-2 text-xs font-bold ${
+                      sortMode === id ? "is-active" : ""
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs font-bold uppercase text-[#a6add4]">
+                Pricing
+              </span>
+              <div className="grid grid-cols-3 gap-2">
+                {(
+                  [
+                    { id: "all", label: "All Prices" },
+                    { id: "free", label: "Free Only" },
+                    { id: "premium", label: "Premium" },
+                  ] as const
+                ).map(({ id, label }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setPricingFilter(id)}
+                    className={`vm-cosmic-pill min-h-[38px] rounded-xl px-2 text-xs font-bold ${
+                      pricingFilter === id ? "is-active" : ""
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs font-bold uppercase text-[#a6add4]">
+                Layout View
+              </span>
+              <div className="grid grid-cols-2 gap-2">
+                {(
+                  [
+                    { id: "grid", label: "Grid View" },
+                    { id: "row", label: "List View" },
+                  ] as const
+                ).map(({ id, label }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setLayoutMode(id)}
+                    className={`vm-cosmic-pill min-h-[38px] rounded-xl px-3 text-xs font-bold ${
+                      layoutMode === id ? "is-active" : ""
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <MobileButton
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  handleResetFilters();
+                  setFilterSheetOpen(false);
+                }}
+              >
+                Reset All
+              </MobileButton>
+              <MobileButton
+                type="button"
+                variant="primary"
+                onClick={() => setFilterSheetOpen(false)}
+              >
+                Show Results ({feed.items.length})
+              </MobileButton>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

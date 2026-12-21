@@ -12,7 +12,6 @@ import {
   LogOut,
   MapPin,
   MessageSquare,
-  RefreshCw,
   Settings,
   ShieldCheck,
   Sparkles,
@@ -70,7 +69,6 @@ export function MyProfileScreen({
 }: MyProfileScreenProps) {
   const [profile, setProfile] = useState<UserProfileRecord | null>(null);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
   const [showFullEmail, setShowFullEmail] = useState(false);
   const [banner, setBanner] = useState<{
     tone: "warning" | "error";
@@ -78,9 +76,8 @@ export function MyProfileScreen({
   } | null>(null);
 
   const loadProfile = useCallback(
-    async (isRefresh = false) => {
-      if (isRefresh) setRefreshing(true);
-      else setLoading(true);
+    async () => {
+      setLoading(true);
 
       const res = await fetchMyProfileRecord(session);
       setProfile(res.profile);
@@ -94,14 +91,13 @@ export function MyProfileScreen({
       }
 
       setLoading(false);
-      setRefreshing(false);
     },
     [session],
   );
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      void loadProfile(false);
+      void loadProfile();
     }, 0);
     return () => window.clearTimeout(timer);
   }, [loadProfile]);
@@ -121,43 +117,17 @@ export function MyProfileScreen({
   return (
     <section className="mobile-content" aria-label="My Profile">
       <div className="flex flex-col gap-4 pb-6">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <h1 className="text-xl font-extrabold tracking-tight">My Profile</h1>
-            <p className="text-xs" style={{ color: "var(--mobile-muted)" }}>
-              Identity, customization studio & account controls
-            </p>
-          </div>
+        <div className="vignify-wall-header">
+          <h1 className="vignify-screen-title">My Profile</h1>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => void loadProfile(true)}
-              aria-label="Refresh profile"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <RefreshCw
-                size={16}
-                className={refreshing ? "vm-spin" : undefined}
-              />
-            </button>
-            <button
-              type="button"
-              onClick={onOpenAccountSettings}
-              aria-label="Open Account Settings"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <Settings size={17} />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onOpenAccountSettings}
+            aria-label="Open Account Settings"
+            className="vignify-wall-header-btn"
+          >
+            <Settings size={16} />
+          </button>
         </div>
 
         {banner && (
@@ -181,7 +151,7 @@ export function MyProfileScreen({
                 style={{ borderColor: "var(--mobile-border)" }}
               >
                 <img
-                  src={profile?.avatarUrl || "/images/vignify/profile-bg.jpg"}
+                  src={profile?.avatarUrl || "/images/vignify/splash-cosmos-bg.jpg"}
                   alt={profile?.displayName || fallbackName}
                   className="h-full w-full object-cover"
                 />

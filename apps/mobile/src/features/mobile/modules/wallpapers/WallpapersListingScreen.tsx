@@ -1,12 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  ChevronDown,
-  History,
-  LayoutGrid,
-  List,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+import { History, SlidersHorizontal, X } from "lucide-react";
 import type {
   DiscoveryItem,
   DiscoveryPricingFilter,
@@ -88,7 +81,7 @@ export function WallpapersListingScreen({
       const seq = ++seqRef.current;
       const res = await fetchWallpapersCatalogPage({
         page: targetPage,
-        pageSize: 12,
+        pageSize: 9,
         filters: nextFilters,
       });
       if (seq !== seqRef.current) return;
@@ -142,7 +135,8 @@ export function WallpapersListingScreen({
     (filters.resolution !== "all" ? 1 : 0) +
     (filters.orientation !== "all" ? 1 : 0) +
     (filters.pricing !== "all" ? 1 : 0) +
-    (filters.style !== "All" ? 1 : 0);
+    (filters.style !== "All" ? 1 : 0) +
+    (layoutMode !== "grid" ? 1 : 0);
 
   return (
     <section
@@ -156,17 +150,16 @@ export function WallpapersListingScreen({
           return loadCatalog(0, filters);
         }}
       >
-        {/* Compact Screen Title Header (No back arrow or duplicate search) */}
         <div className="vignify-wall-header">
           <h1 className="vignify-screen-title">Wallpapers</h1>
 
           <button
             type="button"
-            onClick={onOpenDownloadHistory}
-            aria-label="Wallpaper download history"
-            className="vignify-wall-header-btn"
+            onClick={() => setFilterSheetOpen(true)}
+            aria-label="Open wallpaper filters"
+            className={`vignify-wall-header-btn${activeFilterCount > 0 ? " is-active" : ""}`}
           >
-            <History size={16} />
+            <SlidersHorizontal size={15} aria-hidden="true" />
           </button>
         </div>
 
@@ -198,97 +191,6 @@ export function WallpapersListingScreen({
               </button>
             );
           })}
-        </div>
-
-        {/* Compact Dropdown Filter Bar ("All v" | "4K v" | Grid / List Toggle) */}
-        <div className="vignify-wall-toolbar">
-          <div className="flex min-w-0 items-center gap-2">
-            <label className="vignify-wall-select-wrap">
-              <span className="sr-only">Filter by price</span>
-              <select
-                aria-label="Filter by price"
-                value={filters.pricing}
-                onChange={(e) =>
-                  updateFilters({
-                    pricing: e.target.value as DiscoveryPricingFilter,
-                  })
-                }
-                className="vignify-wall-select"
-              >
-                <option value="all">All</option>
-                <option value="free">Free</option>
-                <option value="premium">Premium</option>
-              </select>
-              <ChevronDown
-                size={13}
-                className="vignify-wall-select-chevron"
-                aria-hidden="true"
-              />
-            </label>
-
-            <label className="vignify-wall-select-wrap">
-              <span className="sr-only">Filter by resolution</span>
-              <select
-                aria-label="Filter by resolution"
-                value={filters.resolution}
-                onChange={(e) =>
-                  updateFilters({
-                    resolution: e.target.value as WallpaperResolutionFilter,
-                  })
-                }
-                className="vignify-wall-select"
-              >
-                <option value="all">All Res</option>
-                <option value="4k">4K</option>
-                <option value="qhd">2K QHD</option>
-                <option value="fhd">Full HD</option>
-              </select>
-              <ChevronDown
-                size={13}
-                className="vignify-wall-select-chevron"
-                aria-hidden="true"
-              />
-            </label>
-
-            <button
-              type="button"
-              onClick={() => setFilterSheetOpen(true)}
-              aria-label="More wallpaper filters"
-              className={`vignify-wall-more-btn${activeFilterCount > 0 ? " is-active" : ""}`}
-            >
-              <SlidersHorizontal size={14} aria-hidden="true" />
-              {activeFilterCount > 0 && (
-                <span className="text-[11px] font-extrabold">
-                  {activeFilterCount}
-                </span>
-              )}
-            </button>
-          </div>
-
-          <div
-            className="flex shrink-0 items-center gap-1.5"
-            role="group"
-            aria-label="Layout mode"
-          >
-            <button
-              type="button"
-              onClick={() => setLayoutMode("grid")}
-              aria-label="3-column grid layout"
-              aria-pressed={layoutMode === "grid"}
-              className={`vignify-wall-layout-btn${layoutMode === "grid" ? " is-active" : ""}`}
-            >
-              <LayoutGrid size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={() => setLayoutMode("row")}
-              aria-label="List layout"
-              aria-pressed={layoutMode === "row"}
-              className={`vignify-wall-layout-btn${layoutMode === "row" ? " is-active" : ""}`}
-            >
-              <List size={16} />
-            </button>
-          </div>
         </div>
 
         <DiscoveryFeedGrid
@@ -363,6 +265,31 @@ export function WallpapersListingScreen({
                 >
                   <X size={16} />
                 </button>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs font-bold uppercase text-[#a6add4]">
+                Layout View
+              </span>
+              <div className="grid grid-cols-2 gap-2">
+                {(
+                  [
+                    { id: "grid", label: "3-Col Grid" },
+                    { id: "row", label: "List View" },
+                  ] as const
+                ).map(({ id, label }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setLayoutMode(id)}
+                    className={`vm-cosmic-pill min-h-[36px] rounded-xl px-3 text-xs font-bold ${
+                      layoutMode === id ? "is-active" : ""
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
             </div>
 

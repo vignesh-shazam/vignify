@@ -206,7 +206,7 @@ export const CURATED_WIDGET_ITEMS: readonly WidgetDetailRecord[] = [
     category: "Widgets",
     categorySlug: "widgets",
     style: "Glass",
-    imageUrl: "/images/landing/sunset-peaks.jpg",
+    imageUrl: "/images/live-wallpapers/hero-cosmos.jpg",
     rating: "4.9",
     description:
       "Frosted glass dual-panel digital clock engineered for high readability over colorful AMOLED wallpapers.",
@@ -245,7 +245,7 @@ export const CURATED_WIDGET_ITEMS: readonly WidgetDetailRecord[] = [
     category: "Widgets",
     categorySlug: "widgets",
     style: "Dynamic",
-    imageUrl: "/images/landing/aurora-peaks.jpg",
+    imageUrl: "/images/live-wallpapers/moonlit-lake.jpg",
     rating: "4.8",
     description:
       "Dynamic local sky shader weather card displaying live temperature, condition icon, and humidity summary.",
@@ -284,7 +284,7 @@ export const CURATED_WIDGET_ITEMS: readonly WidgetDetailRecord[] = [
     category: "Widgets",
     categorySlug: "widgets",
     style: "Clean",
-    imageUrl: "/images/vignify/profile-bg.jpg",
+    imageUrl: "/images/live-wallpapers/tile-scifi.jpg",
     rating: "4.8",
     description:
       "Ultra-clean month matrix widget highlighting today and weekend columns with subtle lavender contrast.",
@@ -323,7 +323,7 @@ export const CURATED_WIDGET_ITEMS: readonly WidgetDetailRecord[] = [
     category: "Widgets",
     categorySlug: "widgets",
     style: "Glass",
-    imageUrl: "/images/landing/dark-galaxy.jpg",
+    imageUrl: "/images/live-wallpapers/digital-tunnel.jpg",
     rating: "4.9",
     description:
       "Frosted translucent media deck with album artwork, active track title, and tactile transport buttons.",
@@ -362,7 +362,7 @@ export const CURATED_WIDGET_ITEMS: readonly WidgetDetailRecord[] = [
     category: "Widgets",
     categorySlug: "widgets",
     style: "Minimal",
-    imageUrl: "/images/vignify/splash-bg.jpg",
+    imageUrl: "/images/vignify/splash-cosmos-bg.jpg",
     rating: "4.7",
     description:
       "Crisp 2x2 glowing emerald arc gauge displaying exact battery percentage and charge status on dark grids.",
@@ -401,7 +401,7 @@ export const CURATED_WIDGET_ITEMS: readonly WidgetDetailRecord[] = [
     category: "Widgets",
     categorySlug: "widgets",
     style: "Anime",
-    imageUrl: "/images/themes/anime-crimson.jpg",
+    imageUrl: "/images/live-wallpapers/cherry-blossom.jpg",
     rating: "4.9",
     description:
       "Split-art crimson anime clock with high-contrast digital numerals and custom tagline badge.",
@@ -440,7 +440,7 @@ export const CURATED_WIDGET_ITEMS: readonly WidgetDetailRecord[] = [
     category: "Widgets",
     categorySlug: "widgets",
     style: "Neon",
-    imageUrl: "/images/vignify/splash-bg.jpg",
+    imageUrl: "/images/live-wallpapers/space-explorer.jpg",
     rating: "4.8",
     description:
       "Compact 4x1 neon control strip with quick hardware tile previews for Wi-Fi, Bluetooth, Torch, and Flight Mode.",
@@ -479,7 +479,7 @@ export const CURATED_WIDGET_ITEMS: readonly WidgetDetailRecord[] = [
     category: "Widgets",
     categorySlug: "widgets",
     style: "Minimal",
-    imageUrl: "/images/landing/forest-mist.jpg",
+    imageUrl: "/images/live-wallpapers/waterfall-paradise.jpg",
     rating: "4.7",
     description:
       "Clean Health Connect companion layout tracking step ring completion against your daily movement goal.",

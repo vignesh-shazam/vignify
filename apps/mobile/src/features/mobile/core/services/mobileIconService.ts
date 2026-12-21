@@ -137,16 +137,17 @@ export async function fetchIconPacksCatalogPage(params: {
   const curatedFallback = (
     status: DiscoveryNetworkStatus,
     errorMessage: string | null,
-  ) => ({
-    items:
-      params.page === 0
-        ? filterAndSortIconPacks(CURATED_ICON_PACKS, params.filters)
-        : [],
-    hasMore: false,
-    fromCache: false,
-    networkStatus: status,
-    errorMessage,
-  });
+  ) => {
+    const filtered = filterAndSortIconPacks(CURATED_ICON_PACKS, params.filters);
+    const paged = filtered.slice(from, from + params.pageSize);
+    return {
+      items: paged,
+      hasMore: from + paged.length < filtered.length,
+      fromCache: false,
+      networkStatus: status,
+      errorMessage,
+    };
+  };
 
   if (isDeviceOffline()) {
     return curatedFallback(
@@ -251,7 +252,7 @@ export async function fetchIconPacksCatalogPage(params: {
       const imageUrl =
         path.startsWith("http") || path.startsWith("/")
           ? path
-          : urlMap.get(path) || "/images/vignify/creator-upload.png";
+          : urlMap.get(path) || "/images/vignify/auth-crystal-bg.jpg";
       return mapRemoteContentToIconPack(
         row,
         imageUrl,
@@ -408,7 +409,7 @@ export async function fetchIconPackDetailById(
     const imageUrl =
       assetPath.startsWith("http") || assetPath.startsWith("/")
         ? assetPath
-        : urlMap.get(assetPath) || "/images/vignify/creator-upload.png";
+        : urlMap.get(assetPath) || "/images/vignify/auth-crystal-bg.jpg";
 
     return {
       detail: mapRemoteContentToIconPack(
@@ -582,7 +583,7 @@ export async function fetchIconDownloadHistory(
         version: "v1.0.0",
         iconStyle: c.style || "Minimal",
         iconCount: 1850,
-        imageUrl: "/images/vignify/creator-upload.png",
+        imageUrl: "/images/vignify/auth-crystal-bg.jpg",
         savedLocation: "Vignify Account Sync",
         downloadedAt: row.created_at,
         sha256Short: c.id.slice(0, 8),

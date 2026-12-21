@@ -206,7 +206,7 @@ function buildLocalDownloadsIndex(): {
       categorySlug: "controls",
       title: matched?.title || "Control Pack Preset",
       subtitle: "Exported .vignify-controls.json",
-      imageUrl: matched?.imageUrl || "/images/vignify/profile-bg.jpg",
+      imageUrl: matched?.imageUrl || "/images/live-wallpapers/tile-scifi.jpg",
       source: "purchased",
       entitlementStatus: "paid",
       isActionable: true,
@@ -244,7 +244,7 @@ export async function fetchUnifiedOwnedLibrary(params: {
       categorySlug: mapAssetTypeToCategorySlug(assetType),
       title: u.title,
       subtitle: `Local Upload · ${u.category}`,
-      imageUrl: u.previewUrl || "/images/vignify/profile-bg.jpg",
+      imageUrl: u.previewUrl || "/images/live-wallpapers/hero-cosmos.jpg",
       source: "uploaded",
       entitlementStatus: "paid",
       isActionable: true,
@@ -367,7 +367,7 @@ export async function fetchUnifiedOwnedLibrary(params: {
       const imageUrl =
         wp.image_path.startsWith("http") || wp.image_path.startsWith("/")
           ? wp.image_path
-          : signedUrls.get(wp.image_path) || "/images/vignify/profile-bg.jpg";
+          : signedUrls.get(wp.image_path) || "/images/live-wallpapers/hero-cosmos.jpg";
       remoteUploads.push({
         id: wp.id,
         assetType: "Wallpaper",
@@ -393,7 +393,7 @@ export async function fetchUnifiedOwnedLibrary(params: {
       const imageUrl =
         rawPath.startsWith("http") || rawPath.startsWith("/")
           ? rawPath
-          : signedUrls.get(rawPath) || "/images/vignify/profile-bg.jpg";
+          : signedUrls.get(rawPath) || "/images/live-wallpapers/tile-fantasy.jpg";
       remoteUploads.push({
         id: ci.id,
         assetType,
@@ -493,7 +493,7 @@ export async function fetchUnifiedDownloadedItems(
             categorySlug: "wallpapers",
             title: row.wallpapers.title,
             subtitle: "Cloud Download History",
-            imageUrl: "/images/vignify/profile-bg.jpg",
+            imageUrl: "/images/live-wallpapers/hero-cosmos.jpg",
             source: "purchased",
             entitlementStatus: "paid",
             isActionable: true,
@@ -514,7 +514,7 @@ export async function fetchUnifiedDownloadedItems(
             categorySlug: row.content_items.category_slug,
             title: row.content_items.title,
             subtitle: `Cloud Download (${assetType})`,
-            imageUrl: "/images/vignify/profile-bg.jpg",
+            imageUrl: "/images/live-wallpapers/tile-fantasy.jpg",
             source: "purchased",
             entitlementStatus: "paid",
             isActionable: true,
@@ -562,7 +562,7 @@ export async function fetchLikedItemsCatalog(params: {
         categorySlug: match.categorySlug,
         title: match.title,
         subtitle: `${match.creatorHandle} · ${assetType}`,
-        imageUrl: match.imageUrl || "/images/vignify/profile-bg.jpg",
+        imageUrl: match.imageUrl || "/images/live-wallpapers/hero-cosmos.jpg",
         source: "purchased",
         entitlementStatus: "paid",
         isActionable: true,
@@ -642,7 +642,7 @@ export async function fetchLikedItemsCatalog(params: {
             const img =
               raw.startsWith("http") || raw.startsWith("/")
                 ? raw
-                : signedUrls.get(raw) || "/images/vignify/profile-bg.jpg";
+                : signedUrls.get(raw) || "/images/live-wallpapers/hero-cosmos.jpg";
             byId.set(r.wallpapers.id, {
               id: r.wallpapers.id,
               assetType: "Wallpaper",
@@ -668,7 +668,7 @@ export async function fetchLikedItemsCatalog(params: {
             const img =
               raw.startsWith("http") || raw.startsWith("/")
                 ? raw
-                : signedUrls.get(raw) || "/images/vignify/profile-bg.jpg";
+                : signedUrls.get(raw) || "/images/live-wallpapers/tile-fantasy.jpg";
             byId.set(ci.id, {
               id: ci.id,
               assetType,

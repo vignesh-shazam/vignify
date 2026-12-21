@@ -51,7 +51,7 @@ export function OwnedAssetRowCard({
         className="flex min-w-0 flex-1 items-center gap-3 text-left"
       >
         <img
-          src={asset.imageUrl || "/images/vignify/profile-bg.jpg"}
+          src={asset.imageUrl || "/images/live-wallpapers/hero-cosmos.jpg"}
           alt={asset.title}
           className="h-16 w-16 shrink-0 rounded-xl object-cover"
         />

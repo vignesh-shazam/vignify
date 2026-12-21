@@ -1,13 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   BatteryCharging,
-  ChevronDown,
-  Grid2x2,
   History,
-  LayoutGrid,
-  List,
-  Loader2,
-  RefreshCw,
   SlidersHorizontal,
   X,
 } from "lucide-react";
@@ -31,6 +25,7 @@ import { fetchLiveWallpapersCatalogPage } from "../../core/services/mobileLiveWa
 import { MobileButton } from "../../shared/ui/MobileButton";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner";
 import { MobileStatusView } from "../../shared/ui/MobileStatusView";
+import { ModuleFeedFooter } from "../../shared/ui/ModuleFeedFooter";
 import { DiscoveryPullToRefresh } from "../discovery/DiscoveryPullToRefresh";
 import { LiveWallpaperCatalogCard } from "./LiveWallpaperCatalogCard";
 
@@ -102,7 +97,7 @@ export function LiveWallpapersListingScreen({
       const res = await fetchLiveWallpapersCatalogPage({
         filters: nextFilters,
         page: pageNum,
-        pageSize: 12,
+        pageSize: 6,
       });
 
       setItems((prev) =>
@@ -140,7 +135,8 @@ export function LiveWallpapersListingScreen({
     (filters.qualityMode !== "all" ? 1 : 0) +
     (filters.deviceCompat !== "all" ? 1 : 0) +
     (filters.pricing !== "all" ? 1 : 0) +
-    (filters.sort !== "trending" ? 1 : 0);
+    (filters.sort !== "trending" ? 1 : 0) +
+    (layoutMode !== "grid" ? 1 : 0);
 
   return (
     <section
@@ -148,53 +144,17 @@ export function LiveWallpapersListingScreen({
       aria-label="Live wallpapers catalog"
     >
       <div className="flex flex-col gap-3.5 pb-6">
-        {/* Compact Header (No Back Arrow, No Duplicate Search, Smaller Colored Title) */}
         <div className="vignify-wall-header">
           <h1 className="vignify-screen-title">Live Wallpapers</h1>
 
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={toggleAutoPlaySaver}
-              aria-label={
-                autoPlayPreviews ? "Pause loop previews" : "Enable auto-play previews"
-              }
-              title={autoPlayPreviews ? "Auto-play: On" : "Battery Saver: Paused"}
-              className="vignify-wall-header-btn"
-            >
-              <BatteryCharging
-                size={15}
-                className={autoPlayPreviews ? "text-emerald-300" : "text-slate-400"}
-              />
-            </button>
-            <button
-              type="button"
-              onClick={onOpenCategories}
-              aria-label="Live wallpaper categories"
-              className="vignify-wall-header-btn"
-            >
-              <Grid2x2 size={15} />
-            </button>
-            <button
-              type="button"
-              onClick={onOpenDownloadHistory}
-              aria-label="Live wallpaper downloads"
-              className="vignify-wall-header-btn"
-            >
-              <History size={15} />
-            </button>
-            <button
-              type="button"
-              onClick={() => void loadPage(filters, 0, "refresh")}
-              aria-label="Refresh live wallpapers"
-              className="vignify-wall-header-btn"
-            >
-              <RefreshCw
-                size={15}
-                className={refreshing ? "vm-spin" : undefined}
-              />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setFilterSheetOpen(true)}
+            aria-label="Open live wallpaper filters"
+            className={`vignify-wall-header-btn${activeFilterCount > 0 ? " is-active" : ""}`}
+          >
+            <SlidersHorizontal size={15} aria-hidden="true" />
+          </button>
         </div>
 
         {/* Category Pills ("All" | "Nature" | "Sci-Fi" | "Fantasy" ...) */}
@@ -223,86 +183,8 @@ export function LiveWallpapersListingScreen({
           })}
         </div>
 
-        {/* Compact Filter Bar & 3-Col Animated Grid / Rich Card List Toggle (No Banner) */}
-        <div className="vignify-wall-toolbar">
-          <div className="flex min-w-0 items-center gap-2">
-            <label className="vignify-wall-select-wrap">
-              <span className="sr-only">Filter live wallpapers by price</span>
-              <select
-                aria-label="Filter live wallpapers by price"
-                value={filters.pricing}
-                onChange={(e) =>
-                  setFilters((prev) => ({
-                    ...prev,
-                    pricing: e.target.value as DiscoveryPricingFilter,
-                  }))
-                }
-                className="vignify-wall-select"
-              >
-                <option value="all">All</option>
-                <option value="free">Free</option>
-                <option value="premium">Premium</option>
-              </select>
-              <ChevronDown
-                size={13}
-                className="vignify-wall-select-chevron"
-                aria-hidden="true"
-              />
-            </label>
-
-            <button
-              type="button"
-              onClick={() => setFilterSheetOpen(true)}
-              aria-label="Open live wallpaper filters"
-              className={`vignify-wall-more-btn${activeFilterCount > 0 ? " is-active" : ""}`}
-            >
-              <SlidersHorizontal size={14} aria-hidden="true" />
-              <span>
-                Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
-              </span>
-            </button>
-          </div>
-
-          <div
-            className="flex shrink-0 items-center gap-1.5"
-            role="group"
-            aria-label="Layout mode"
-          >
-            <button
-              type="button"
-              onClick={() => setLayoutMode("grid")}
-              aria-label="3-column animated grid layout"
-              aria-pressed={layoutMode === "grid"}
-              className={`vignify-wall-layout-btn${layoutMode === "grid" ? " is-active" : ""}`}
-            >
-              <LayoutGrid size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={() => setLayoutMode("row")}
-              aria-label="Expanded preview layout"
-              aria-pressed={layoutMode === "row"}
-              className={`vignify-wall-layout-btn${layoutMode === "row" ? " is-active" : ""}`}
-            >
-              <List size={16} />
-            </button>
-          </div>
-        </div>
-
-        {errorMessage && (
-          <div className="space-y-2">
-            <MobileFeedbackBanner
-              tone={networkStatus === "offline" ? "offline" : "error"}
-              message={errorMessage}
-            />
-            <MobileButton
-              variant="secondary"
-              fullWidth
-              onClick={() => void loadPage(filters, 0, "reset")}
-            >
-              Retry
-            </MobileButton>
-          </div>
+        {errorMessage && networkStatus === "offline" && (
+          <MobileFeedbackBanner tone="offline" message={errorMessage} />
         )}
 
         <DiscoveryPullToRefresh
@@ -316,63 +198,62 @@ export function LiveWallpapersListingScreen({
               ))}
             </div>
           ) : items.length === 0 ? (
-            <MobileStatusView
-              kind="empty"
-              title="No matching live wallpapers"
-              description="Try clearing resolution, quality mode, or device filters."
-              primaryActionLabel="Reset Filters"
-              onPrimaryAction={() =>
-                setFilters({
-                  category: "All",
-                  resolution: "all",
-                  qualityMode: "all",
-                  deviceCompat: "all",
-                  pricing: "all",
-                  sort: "trending",
-                  query: "",
-                })
-              }
-            />
+            <div className="flex flex-col gap-2">
+              <MobileStatusView
+                kind="empty"
+                title="No matching live wallpapers"
+                description="Try clearing resolution, quality mode, or device filters."
+                primaryActionLabel="Reset Filters"
+                onPrimaryAction={() =>
+                  setFilters({
+                    category: "All",
+                    resolution: "all",
+                    qualityMode: "all",
+                    deviceCompat: "all",
+                    pricing: "all",
+                    sort: "trending",
+                    query: "",
+                  })
+                }
+              />
+              <ModuleFeedFooter
+                hasMore={false}
+                loadingMore={false}
+                itemCount={0}
+                onLoadMore={() => {}}
+              />
+            </div>
           ) : (
-            <div
-              className={
-                layoutMode === "row"
-                  ? "flex flex-col gap-3"
-                  : "grid grid-cols-3 gap-2"
-              }
-            >
-              {items.map((wp) => (
-                <LiveWallpaperCatalogCard
-                  key={wp.id}
-                  wallpaper={wp}
-                  variant={layoutMode}
-                  autoPlay={autoPlayPreviews}
-                  isSaved={savedIds.includes(wp.id)}
-                  onSelect={onSelectWallpaper}
-                  onToggleSave={onToggleSave}
-                />
-              ))}
+            <div className="flex flex-col gap-3">
+              <div
+                className={
+                  layoutMode === "row"
+                    ? "flex flex-col gap-3"
+                    : "grid grid-cols-3 gap-2"
+                }
+              >
+                {items.map((wp) => (
+                  <LiveWallpaperCatalogCard
+                    key={wp.id}
+                    wallpaper={wp}
+                    variant={layoutMode}
+                    autoPlay={autoPlayPreviews}
+                    isSaved={savedIds.includes(wp.id)}
+                    onSelect={onSelectWallpaper}
+                    onToggleSave={onToggleSave}
+                  />
+                ))}
+              </div>
+
+              <ModuleFeedFooter
+                hasMore={hasMore}
+                loadingMore={loadingMore}
+                itemCount={items.length}
+                onLoadMore={() => void loadPage(filters, page + 1, "append")}
+              />
             </div>
           )}
         </DiscoveryPullToRefresh>
-
-        {hasMore && !loading && (
-          <MobileButton
-            variant="secondary"
-            fullWidth
-            disabled={loadingMore}
-            onClick={() => void loadPage(filters, page + 1, "append")}
-          >
-            {loadingMore ? (
-              <span className="inline-flex items-center gap-2">
-                <Loader2 size={16} className="vm-spin" />
-                Loading more loops...
-              </span>
-            ) : (
-              "Load more live wallpapers"
-            )}
-          </MobileButton>
-        )}
       </div>
 
       {filterSheetOpen && (
@@ -393,15 +274,76 @@ export function LiveWallpapersListingScreen({
               <strong className="text-base font-extrabold">
                 Filter Live Wallpapers
               </strong>
-              <button
-                type="button"
-                aria-label="Close filters"
-                onClick={() => setFilterSheetOpen(false)}
-                className="grid h-9 w-9 place-items-center rounded-xl border"
-                style={{ borderColor: "var(--mobile-border)" }}
-              >
-                <X size={16} />
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={toggleAutoPlaySaver}
+                  aria-label={
+                    autoPlayPreviews ? "Pause loop previews" : "Enable auto-play previews"
+                  }
+                  className="grid h-9 w-9 place-items-center rounded-xl border border-white/15 bg-white/10"
+                >
+                  <BatteryCharging
+                    size={15}
+                    className={autoPlayPreviews ? "text-emerald-300" : "text-slate-400"}
+                  />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterSheetOpen(false);
+                    onOpenDownloadHistory();
+                  }}
+                  aria-label="Live wallpaper downloads"
+                  className="grid h-9 w-9 place-items-center rounded-xl border border-white/15 bg-white/10 text-white"
+                >
+                  <History size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterSheetOpen(false);
+                    onOpenCategories();
+                  }}
+                  className="rounded-xl border border-purple-400/35 bg-purple-500/20 px-2.5 py-1.5 text-[11px] font-bold text-purple-200"
+                >
+                  Categories
+                </button>
+                <button
+                  type="button"
+                  aria-label="Close filters"
+                  onClick={() => setFilterSheetOpen(false)}
+                  className="grid h-9 w-9 place-items-center rounded-xl border"
+                  style={{ borderColor: "var(--mobile-border)" }}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <span className="text-xs font-bold uppercase opacity-75">
+                Layout View
+              </span>
+              <div className="grid grid-cols-2 gap-2">
+                {(
+                  [
+                    { id: "grid", label: "3-Col Grid" },
+                    { id: "row", label: "Expanded View" },
+                  ] as const
+                ).map(({ id, label }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setLayoutMode(id)}
+                    className={`vm-cosmic-pill min-h-[36px] rounded-xl px-3 text-xs font-bold ${
+                      layoutMode === id ? "is-active" : ""
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="space-y-1.5">

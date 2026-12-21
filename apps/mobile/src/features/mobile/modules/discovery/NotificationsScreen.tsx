@@ -3,7 +3,6 @@ import {
   Bell,
   CheckCheck,
   Heart,
-  RefreshCw,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
@@ -18,6 +17,7 @@ import {
 import type { DiscoveryNetworkStatus } from "../../core/services/mobileDiscoveryService.ts";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner.tsx";
 import { MobileStatusView } from "../../shared/ui/MobileStatusView.tsx";
+import { ModuleFeedFooter } from "../../shared/ui/ModuleFeedFooter.tsx";
 import { DiscoveryPullToRefresh } from "./DiscoveryPullToRefresh.tsx";
 
 type NotificationsScreenProps = {
@@ -83,56 +83,23 @@ export function NotificationsScreen({
         refreshing={refreshing}
         onRefresh={onRefresh}
       >
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <div>
-              <h1 className="text-xl font-extrabold tracking-tight">
-                Notifications
-              </h1>
-              <p className="text-xs" style={{ color: "var(--mobile-muted)" }}>
-                {unreadCount > 0
-                  ? `${unreadCount} unread update${unreadCount === 1 ? "" : "s"}`
-                  : "You are all caught up"}
-              </p>
-            </div>
-          </div>
+        <div className="vignify-wall-header">
+          <h1 className="vignify-screen-title">Notifications</h1>
 
-          <div className="flex items-center gap-1.5">
-            {unreadCount > 0 && (
-              <button
-                type="button"
-                onClick={onMarkAllRead}
-                aria-label="Mark all notifications as read"
-                className="inline-flex h-10 items-center gap-1 rounded-xl border px-2.5 text-xs font-bold text-[#c084fc]"
-                style={{
-                  background: "var(--mobile-surface)",
-                  borderColor: "var(--mobile-border)",
-                }}
-              >
-                <CheckCheck size={14} aria-hidden="true" />
-                <span>Read all</span>
-              </button>
-            )}
+          {unreadCount > 0 && (
             <button
               type="button"
-              onClick={() => void onRefresh()}
-              aria-label="Refresh notifications"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
+              onClick={onMarkAllRead}
+              aria-label="Mark all notifications as read"
+              className="vignify-wall-header-btn"
             >
-              <RefreshCw
-                size={15}
-                className={refreshing ? "vm-spin" : undefined}
-              />
+              <CheckCheck size={15} aria-hidden="true" />
             </button>
-          </div>
+          )}
         </div>
 
         <div
-          className="flex gap-2 overflow-x-auto pb-1"
+          className="vignify-wall-pills"
           role="tablist"
           aria-label="Notification filter categories"
         >
@@ -145,9 +112,7 @@ export function NotificationsScreen({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveTab(id)}
-                className={`vm-cosmic-pill min-h-[36px] shrink-0 rounded-full px-3.5 text-xs font-bold ${
-                  active ? "is-active" : ""
-                }`}
+                className={`vignify-wall-pill${active ? " is-active" : ""}`}
               >
                 {label}
               </button>
@@ -155,9 +120,9 @@ export function NotificationsScreen({
           })}
         </div>
 
-        {errorMessage && (
+        {errorMessage && networkStatus === "offline" && (
           <MobileFeedbackBanner
-            tone={networkStatus === "offline" ? "offline" : "warning"}
+            tone="offline"
             message={
               fromCache ? `${errorMessage} (Cached inbox)` : errorMessage
             }
@@ -246,6 +211,15 @@ export function NotificationsScreen({
               </article>
             ))}
           </div>
+        )}
+
+        {!loading && (
+          <ModuleFeedFooter
+            hasMore={false}
+            loadingMore={false}
+            itemCount={filtered.length}
+            onLoadMore={() => {}}
+          />
         )}
       </DiscoveryPullToRefresh>
     </section>

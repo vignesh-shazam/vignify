@@ -23,6 +23,7 @@ import {
   type DiscoveryItem,
 } from "../../core/domain/discoveryModels.ts";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner.tsx";
+import { ModuleFeedFooter } from "../../shared/ui/ModuleFeedFooter.tsx";
 import { DiscoveryAssetCard } from "./DiscoveryAssetCard.tsx";
 import { DiscoveryPullToRefresh } from "./DiscoveryPullToRefresh.tsx";
 import { usePaginatedDiscovery } from "./usePaginatedDiscovery.ts";
@@ -109,7 +110,7 @@ export function HomeFeaturedScreen({
   const latestFeed = usePaginatedDiscovery({
     sort: "latest",
     category: "all",
-    pageSize: 8,
+    pageSize: 6,
   });
 
   const uploadedAsDiscovery: DiscoveryItem[] = uploadedItems.map((item) => ({
@@ -117,7 +118,7 @@ export function HomeFeaturedScreen({
     title: item.title,
     category: item.category,
     categorySlug: normalizeCategorySlug(item.category),
-    imageUrl: item.previewUrl || "/images/vignify/creator-upload.png",
+    imageUrl: item.previewUrl || "/images/live-wallpapers/hero-cosmos.jpg",
     rating: "New",
     description: item.description,
     creatorHandle: "@you",
@@ -284,16 +285,19 @@ export function HomeFeaturedScreen({
           </div>
         </div>
 
-        {hasConnectivityNotice && trendingFeed.errorMessage && (
-          <MobileFeedbackBanner
-            tone={trendingFeed.networkStatus === "offline" ? "offline" : "warning"}
-            message={
-              trendingFeed.fromCache
-                ? `${trendingFeed.errorMessage} Showing cached feed.`
-                : trendingFeed.errorMessage
-            }
-          />
-        )}
+        {hasConnectivityNotice &&
+          (trendingFeed.networkStatus === "offline" ||
+            latestFeed.networkStatus === "offline") &&
+          trendingFeed.errorMessage && (
+            <MobileFeedbackBanner
+              tone="offline"
+              message={
+                trendingFeed.fromCache
+                  ? `${trendingFeed.errorMessage} Showing cached feed.`
+                  : trendingFeed.errorMessage
+              }
+            />
+          )}
 
         {/* Quick Access 3x2 Vibrant Gradient Grid */}
         <div className="flex flex-col gap-2.5">
@@ -411,6 +415,13 @@ export function HomeFeaturedScreen({
               ))}
             </div>
           )}
+
+          <ModuleFeedFooter
+            hasMore={latestFeed.hasMore}
+            loadingMore={latestFeed.loadingMore}
+            itemCount={latestItems.length}
+            onLoadMore={() => void latestFeed.loadMore()}
+          />
         </div>
       </DiscoveryPullToRefresh>
     </section>

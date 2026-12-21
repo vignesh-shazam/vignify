@@ -105,23 +105,28 @@ img {
   top: 0;
   z-index: 10;
   display: flex;
-  min-height: 66px;
+  min-height: 60px;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 20px;
+  padding: 8px 18px;
   border-bottom: 1px solid var(--mobile-border);
   background: var(--mobile-bg);
 }
 
 .vignify-mobile-root .mobile-brand {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  justify-content: center;
+  margin: 0;
   color: var(--mobile-text);
   font-size: 23px;
   font-weight: 800;
   letter-spacing: -1px;
   text-decoration: none;
+  z-index: 2;
 }
 
 .vignify-mobile-root .mobile-brand-mark {
@@ -159,7 +164,7 @@ img {
 
 .vignify-mobile-root .mobile-content {
   flex: 1;
-  padding: 16px 20px 28px;
+  padding: 8px 16px 24px;
   animation: vignify-mobile-enter 220ms ease both;
 }
 
@@ -176,6 +181,7 @@ img {
 .vignify-mobile-root .mobile-content h1,
 .vignify-mobile-root .vignify-screen-title {
   margin: 0;
+  text-align: center;
   font-size: 15px !important;
   line-height: 1.25 !important;
   font-weight: 800 !important;
@@ -4444,16 +4450,110 @@ img {
 }
 
 /* =========================================================
-   Shared Small Back Button Across All Modules
+   Centered Global Header Brand, Compact Module Headers & Footer
    ========================================================= */
-.vignify-mobile-root .vignify-module-back-bar {
+.vignify-mobile-root .mobile-header .mobile-brand {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 2px;
+  z-index: 2;
+}
+
+.vignify-mobile-root .vignify-wall-header {
+  position: relative;
   display: flex;
   align-items: center;
-  padding: 6px 20px 0;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 64px 4px;
+}
+
+.vignify-mobile-root .vignify-wall-header .vignify-screen-title {
+  text-align: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vignify-mobile-root .vignify-wall-header-btn {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  border: 1px solid rgba(167, 139, 250, 0.24);
+  background: rgba(24, 18, 58, 0.72);
+  color: #e9d5ff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.vignify-mobile-root .vignify-wall-header > .vignify-wall-header-btn {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.vignify-mobile-root .vignify-wall-header-btn.is-active {
+  border-color: rgba(192, 132, 252, 0.72);
+  background: rgba(124, 58, 237, 0.34);
+  color: #ffffff;
+}
+
+.vignify-mobile-root .vignify-wall-header-btn:active {
+  transform: translateY(-50%) scale(0.92);
+}
+
+.vignify-mobile-root .vignify-wall-header-link {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(167, 139, 250, 0.24);
+  background: rgba(24, 18, 58, 0.72);
+  color: #e9d5ff;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.vignify-mobile-root .vignify-module-back-bar {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  padding: 4px 16px 0;
+}
+
+.vignify-mobile-root .vignify-module-back-bar.is-inline-row {
+  height: 36px;
+  padding: 4px 16px 0;
+  margin-bottom: -36px;
+  pointer-events: none;
 }
 
 .vignify-mobile-root .vignify-module-back-bar + .mobile-content {
-  padding-top: 8px;
+  padding-top: 6px;
+}
+
+.vignify-mobile-root .vignify-module-back-bar.is-inline-row + .mobile-content {
+  padding-top: 6px;
 }
 
 .vignify-mobile-root .vignify-module-back-bar + .uc-flow {
@@ -4461,6 +4561,7 @@ img {
 }
 
 .vignify-mobile-root .vignify-small-back-btn {
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -4477,6 +4578,40 @@ img {
   -webkit-backdrop-filter: blur(10px);
   cursor: pointer;
   transition: transform 0.14s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.vignify-mobile-root .mobile-app[data-mobile-theme="light"] .vignify-wall-header-btn,
+.vignify-mobile-root .mobile-app[data-mobile-theme="light"] .vignify-wall-header-link {
+  border-color: rgba(124, 58, 237, 0.25);
+  background: rgba(124, 58, 237, 0.1);
+  color: #6d28d9;
+}
+
+.vignify-mobile-root .vignify-feed-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 14px 12px 10px;
+  text-align: center;
+}
+
+.vignify-mobile-root .vignify-feed-footer-loading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #c4b5fd;
+}
+
+.vignify-mobile-root .vignify-feed-footer-end {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--mobile-muted);
 }
 
 .vignify-mobile-root .vignify-small-back-btn:hover {
