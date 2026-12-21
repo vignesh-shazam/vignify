@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
 import {
-  ArrowLeft,
   BookmarkCheck,
+  ChevronDown,
+  CloudSun,
   Footprints,
   Grid2x2,
   Loader2,
   RefreshCw,
-  Search,
   SlidersHorizontal,
+  Sparkles,
   Sun,
+  Volume2,
+  Wifi,
   X,
 } from "lucide-react";
 import type {
@@ -16,7 +19,6 @@ import type {
   DiscoverySortMode,
 } from "../../core/domain/discoveryModels";
 import {
-  WIDGET_CATEGORIES,
   type WidgetDetailRecord,
   type WidgetFilterOptions,
   type WidgetSizeId,
@@ -34,9 +36,9 @@ import { WidgetCatalogCard } from "./WidgetCatalogCard";
 type WidgetsListingScreenProps = {
   initialCategory?: string;
   savedIds: readonly string[];
-  onBack: () => void;
+  onBack?: () => void;
   onOpenCategories: () => void;
-  onOpenSearch: () => void;
+  onOpenSearch?: () => void;
   onToggleSave: (widget: WidgetDetailRecord) => void;
   onSelectWidget: (widget: WidgetDetailRecord) => void;
 };
@@ -45,9 +47,9 @@ const CATEGORY_PILLS = [
   "All",
   "Clock",
   "Weather",
+  "Tools",
   "Calendar",
   "Music",
-  "System",
   "Battery",
   "Minimal",
   "Custom",
@@ -57,9 +59,7 @@ const CATEGORY_PILLS = [
 export function WidgetsListingScreen({
   initialCategory = "All",
   savedIds,
-  onBack,
   onOpenCategories,
-  onOpenSearch,
   onToggleSave,
   onSelectWidget,
 }: WidgetsListingScreenProps) {
@@ -73,6 +73,10 @@ export function WidgetsListingScreen({
     query: "",
   }));
 
+  const [now, setNow] = useState<Date>(() => new Date());
+  const [selectedPillLabel, setSelectedPillLabel] = useState<string>(
+    initialCategory || "All",
+  );
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [savedConfigsOnly, setSavedConfigsOnly] = useState(false);
   const [items, setItems] = useState<WidgetDetailRecord[]>([]);
@@ -84,6 +88,11 @@ export function WidgetsListingScreen({
   const [networkStatus, setNetworkStatus] =
     useState<DiscoveryNetworkStatus>("ok");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const loadPage = useCallback(
     async (
@@ -135,188 +144,304 @@ export function WidgetsListingScreen({
     (filters.sort !== "trending" ? 1 : 0) +
     (savedConfigsOnly ? 1 : 0);
 
+  const timeString = `${String(now.getHours()).padStart(2, "0")}:${String(
+    now.getMinutes(),
+  ).padStart(2, "0")}`;
+  const weekdayShort = now.toLocaleDateString("en-US", { weekday: "short" });
+  const dayOfMonth = now.getDate();
+  const fullDateLabel = now.toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
+  const hourDeg = ((now.getHours() % 12) + now.getMinutes() / 60) * 30;
+  const minuteDeg = now.getMinutes() * 6;
+
+  function handleSelectCategoryPill(chip: string) {
+    setSelectedPillLabel(chip);
+    const mappedCategory = chip === "Tools" ? "System" : chip;
+    setFilters((prev) => ({ ...prev, category: mappedCategory }));
+  }
+
   return (
-    <section className="mobile-content" aria-label="Widgets catalog">
-      <div className="flex flex-col gap-4 pb-6">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Go back"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <ArrowLeft size={19} />
-            </button>
-            <div>
-              <h1 className="text-xl font-extrabold tracking-tight">Widgets</h1>
-              <p className="text-xs" style={{ color: "var(--mobile-muted)" }}>
-                Home-screen & KWGT presets
-              </p>
-            </div>
-          </div>
+    <section
+      className="mobile-content vm-screen-enter"
+      aria-label="Widgets catalog"
+    >
+      <div className="flex flex-col gap-3.5 pb-6">
+        {/* Compact Header (No Back Arrow, Smaller Cosmic Colored Title) */}
+        <div className="vignify-wall-header">
+          <h1 className="vignify-screen-title">Widgets</h1>
 
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={onOpenCategories}
               aria-label="Widget categories"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
+              className="vignify-wall-header-btn"
             >
-              <Grid2x2 size={17} />
-            </button>
-            <button
-              type="button"
-              onClick={onOpenSearch}
-              aria-label="Search widgets"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <Search size={17} />
+              <Grid2x2 size={15} />
             </button>
             <button
               type="button"
               onClick={() => void loadPage(filters, 0, "refresh")}
               aria-label="Refresh widgets"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
+              className="vignify-wall-header-btn"
             >
               <RefreshCw
-                size={17}
+                size={15}
                 className={refreshing ? "vm-spin" : undefined}
               />
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5" aria-label="Featured live widget presets">
-          <button
-            type="button"
-            onClick={() =>
-              setFilters((prev) => ({ ...prev, category: "Clock" }))
-            }
-            className="vm-cosmic-card flex items-center justify-between rounded-2xl p-3 text-left"
-          >
-            <div>
-              <span className="text-xl font-extrabold tabular-nums tracking-tight">
-                10:24
+        {/* Glowing Filter Pills ("All" | "Clock" | "Weather" | "Tools" ...) */}
+        <div
+          className="vignify-wall-pills"
+          role="tablist"
+          aria-label="Widget categories"
+        >
+          {CATEGORY_PILLS.map((chip) => {
+            const active =
+              selectedPillLabel.toLowerCase() === chip.toLowerCase();
+            return (
+              <button
+                key={chip}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => handleSelectCategoryPill(chip)}
+                className={`vignify-wall-pill${active ? " is-active" : ""}`}
+              >
+                {chip}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Asymmetric Bento Live Widget Showcase */}
+        <div
+          className="grid grid-cols-2 gap-2.5"
+          aria-label="Featured live widget presets"
+        >
+          <div className="flex flex-col gap-2.5">
+            <button
+              type="button"
+              onClick={() => handleSelectCategoryPill("Clock")}
+              className="vignify-bento-card flex items-center justify-between p-3 text-left"
+            >
+              <div>
+                <span className="text-[22px] leading-none font-extrabold text-white tabular-nums tracking-tight">
+                  {timeString}
+                </span>
+                <p className="mt-1 text-[10.5px] font-medium text-[#b5b8dc]">
+                  {fullDateLabel}
+                </p>
+              </div>
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-amber-400/15 text-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.35)]">
+                <Sun size={22} aria-hidden="true" />
               </span>
-              <p className="text-[10.5px]" style={{ color: "var(--mobile-muted)" }}>
-                Tue, Dec 10
-              </p>
-            </div>
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-amber-400/15 text-amber-300">
-              <Sun size={18} aria-hidden="true" />
-            </span>
-          </button>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleSelectCategoryPill("Fitness")}
+              className="vignify-bento-card flex items-center gap-2.5 p-3 text-left"
+            >
+              <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full border-[3.5px] border-emerald-400/85 bg-emerald-500/10 text-[10px] font-extrabold text-emerald-200 shadow-[0_0_12px_rgba(52,211,153,0.35)]">
+                <Footprints size={15} aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <span className="block text-[10.5px] font-semibold text-emerald-300">
+                  Daily Steps
+                </span>
+                <strong className="block truncate text-sm font-extrabold text-white tabular-nums">
+                  6,864
+                </strong>
+              </div>
+            </button>
+          </div>
 
           <button
             type="button"
-            onClick={() =>
-              setFilters((prev) => ({ ...prev, category: "Fitness" }))
-            }
-            className="vm-cosmic-card flex items-center justify-between rounded-2xl p-3 text-left"
+            onClick={() => {
+              if (items[0]) onSelectWidget(items[0]);
+              else handleSelectCategoryPill("All");
+            }}
+            className="vignify-bento-card relative flex min-h-[154px] flex-col items-center justify-between overflow-hidden p-3 text-center"
+            style={{
+              background:
+                "linear-gradient(155deg, rgba(44, 34, 88, 0.85), rgba(16, 16, 46, 0.92))",
+            }}
           >
-            <div>
-              <span className="inline-flex items-center gap-1 text-sm font-extrabold text-emerald-300">
-                <Footprints size={14} aria-hidden="true" />
-                6,864
-              </span>
-              <p className="text-[10.5px]" style={{ color: "var(--mobile-muted)" }}>
-                Steps Preset
-              </p>
-            </div>
-            <span className="grid h-9 w-9 place-items-center rounded-full border-2 border-emerald-400/70 bg-emerald-500/15 text-[10px] font-extrabold text-emerald-200">
-              68%
+            <img
+              src="/images/live-wallpapers/cherry-blossom.jpg"
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-55"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#08071e]/95 via-[#0e0c2b]/25 to-transparent" />
+            <span className="relative z-10 self-start rounded-full border border-white/20 bg-black/45 px-2 py-0.5 text-[9.5px] font-bold text-cyan-200 backdrop-blur-md">
+              Live Card
             </span>
+            <div className="relative z-10 flex w-full items-end justify-between gap-2 pt-4">
+              <div className="text-left">
+                <strong className="block text-xs font-extrabold text-white">
+                  Aurora Pet
+                </strong>
+                <span className="text-[10px] text-purple-100/80">2x4 KWGT</span>
+              </div>
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-[2.5px] border-emerald-400 bg-black/60 text-[10px] font-extrabold text-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.45)]">
+                80%
+              </span>
+            </div>
           </button>
         </div>
 
-        <div className="space-y-2">
+        {/* Popular Widgets Section & Classic Bento Row */}
+        <div className="flex flex-col gap-2.5">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-extrabold tracking-wide uppercase opacity-80">
-              Widgets of the Day
+            <h2 className="text-[13px] font-extrabold tracking-tight text-white">
+              Popular Widgets
             </h2>
             <button
               type="button"
-              onClick={onOpenCategories}
-              className="text-xs font-bold text-purple-400"
+              onClick={() => handleSelectCategoryPill("All")}
+              className="text-xs font-bold text-[#c084fc]"
             >
-              All categories
+              See All →
             </button>
           </div>
-          <div className="flex gap-2.5 overflow-x-auto pb-1">
-            {WIDGET_CATEGORIES.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() =>
-                  setFilters((prev) => ({ ...prev, category: cat.id }))
-                }
-                className="flex min-w-[104px] shrink-0 flex-col items-start justify-between rounded-2xl border border-white/15 p-2.5 text-left text-white"
-                style={{ background: cat.accentGradient }}
-              >
-                <span className="rounded-full bg-black/30 px-2 py-0.5 text-[9.5px] font-bold">
-                  {cat.baselineCount}+
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="flex flex-col gap-2.5">
+              <div className="vignify-bento-card grid grid-cols-2 gap-2 p-2.5">
+                <button
+                  type="button"
+                  onClick={() => handleSelectCategoryPill("Tools")}
+                  className="grid h-10 place-items-center rounded-xl bg-sky-500/20 text-sky-300"
+                  aria-label="Filter connectivity widgets"
+                >
+                  <Wifi size={17} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSelectCategoryPill("Music")}
+                  className="grid h-10 place-items-center rounded-xl bg-purple-500/25 text-purple-200"
+                  aria-label="Filter audio widgets"
+                >
+                  <Volume2 size={17} />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleSelectCategoryPill("Calendar")}
+                  className="flex flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-slate-100 to-indigo-100 p-2 text-slate-900 shadow"
+                >
+                  <span className="text-[10px] font-bold uppercase text-indigo-700">
+                    {weekdayShort}
+                  </span>
+                  <span className="text-xl leading-none font-black tabular-nums">
+                    {dayOfMonth}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSelectCategoryPill("Weather")}
+                  className="vignify-bento-card flex flex-col items-center justify-center p-2 text-white"
+                >
+                  <CloudSun size={16} className="text-cyan-300" />
+                  <span className="mt-0.5 text-xs font-extrabold tabular-nums">
+                    22°C
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleSelectCategoryPill("Clock")}
+              aria-label="Filter analog clock widgets"
+              className="flex flex-col items-center justify-center rounded-2xl border border-white/40 bg-gradient-to-br from-[#f8fafc] to-[#cbd5e1] p-3 text-slate-900 shadow-lg"
+            >
+              <div className="relative grid h-24 w-24 place-items-center rounded-full border-2 border-slate-300 bg-white shadow-inner">
+                <span className="absolute top-1 text-[9px] font-extrabold text-slate-700">
+                  12
                 </span>
-                <strong className="mt-3 text-xs font-extrabold">{cat.id}</strong>
-              </button>
-            ))}
+                <span className="absolute right-1.5 text-[9px] font-extrabold text-slate-700">
+                  3
+                </span>
+                <span className="absolute bottom-1 text-[9px] font-extrabold text-slate-700">
+                  6
+                </span>
+                <span className="absolute left-1.5 text-[9px] font-extrabold text-slate-700">
+                  9
+                </span>
+                <span
+                  className="absolute bottom-1/2 left-1/2 h-6 w-1 origin-bottom rounded-full bg-slate-900"
+                  style={{
+                    transform: `translate(-50%, 0) rotate(${hourDeg}deg)`,
+                  }}
+                />
+                <span
+                  className="absolute bottom-1/2 left-1/2 h-8 w-0.5 origin-bottom rounded-full bg-purple-600"
+                  style={{
+                    transform: `translate(-50%, 0) rotate(${minuteDeg}deg)`,
+                  }}
+                />
+                <span className="h-2 w-2 rounded-full bg-slate-900" />
+              </div>
+            </button>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="flex flex-1 gap-1.5 overflow-x-auto pb-1">
-            {CATEGORY_PILLS.map((cat) => {
-              const active =
-                filters.category.toLowerCase() === cat.toLowerCase();
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() =>
-                    setFilters((prev) => ({ ...prev, category: cat }))
-                  }
-                  className={`vm-cosmic-pill min-h-[36px] shrink-0 rounded-full px-3 text-xs font-bold ${
-                    active ? "is-active" : ""
-                  }`}
-                >
-                  {cat}
-                </button>
-              );
-            })}
+        {/* Filter Toolbar */}
+        <div className="vignify-wall-toolbar">
+          <div className="flex min-w-0 items-center gap-2">
+            <label className="vignify-wall-select-wrap">
+              <span className="sr-only">Filter widgets by price</span>
+              <select
+                aria-label="Filter widgets by price"
+                value={filters.pricing}
+                onChange={(e) =>
+                  setFilters((prev) => ({
+                    ...prev,
+                    pricing: e.target.value as DiscoveryPricingFilter,
+                  }))
+                }
+                className="vignify-wall-select"
+              >
+                <option value="all">All</option>
+                <option value="free">Free</option>
+                <option value="premium">Premium</option>
+              </select>
+              <ChevronDown
+                size={13}
+                className="vignify-wall-select-chevron"
+                aria-hidden="true"
+              />
+            </label>
+
+            <button
+              type="button"
+              onClick={() => setFilterSheetOpen(true)}
+              aria-label="Open widget filters"
+              className={`vignify-wall-more-btn${activeFilterCount > 0 ? " is-active" : ""}`}
+            >
+              <SlidersHorizontal size={14} aria-hidden="true" />
+              <span>
+                Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
+              </span>
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setFilterSheetOpen(true)}
-            aria-label="Open widget filters"
-            className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-bold"
-            style={{
-              borderColor:
-                activeFilterCount > 0 ? "#c084fc" : "var(--mobile-border)",
-              background:
-                activeFilterCount > 0
-                  ? "rgba(168,85,247,0.22)"
-                  : "var(--mobile-surface)",
-            }}
-          >
-            <SlidersHorizontal size={14} />
-            <span>Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}</span>
-          </button>
+
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#a6add4]">
+            <Sparkles size={12} className="text-purple-400" />
+            {visibleItems.length} widgets
+          </span>
         </div>
 
         {Object.keys(savedConfigMap).length > 0 && (
@@ -380,6 +505,7 @@ export function WidgetsListingScreen({
               primaryActionLabel="Reset Filters"
               onPrimaryAction={() => {
                 setSavedConfigsOnly(false);
+                setSelectedPillLabel("All");
                 setFilters({
                   category: "All",
                   style: "all",

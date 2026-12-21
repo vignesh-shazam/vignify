@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowLeft,
   ArrowRight,
   Check,
   Eye,
@@ -384,7 +383,6 @@ export default function MobilePasswordRecovery({
           type="button"
           variant="ghost"
           fullWidth
-          leadingIcon={<ArrowLeft size={16} aria-hidden="true" />}
           onClick={onBackToLogin}
         >
           Back to Sign In

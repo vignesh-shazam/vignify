@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from "react";
-import { ArrowLeft, Clock, Search, Sparkles, Trash2, X } from "lucide-react";
+import { Clock, Search, Sparkles, Trash2, X } from "lucide-react";
 import {
   CURATED_DISCOVERY_ITEMS,
   MOBILE_DISCOVERY_CATEGORIES,
@@ -30,7 +30,6 @@ export function UniversalSearchScreen({
   initialQuery,
   initialCategory,
   knownItems,
-  onBack,
   onSubmitSearch,
   onSelectItem,
 }: UniversalSearchScreenProps) {
@@ -80,18 +79,6 @@ export function UniversalSearchScreen({
       aria-label="Universal Search"
     >
       <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="Go back"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-          style={{
-            background: "var(--mobile-surface)",
-            borderColor: "var(--mobile-border)",
-          }}
-        >
-          <ArrowLeft size={18} />
-        </button>
 
         <form
           onSubmit={handleFormSubmit}

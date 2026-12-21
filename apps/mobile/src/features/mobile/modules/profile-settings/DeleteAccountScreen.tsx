@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, Download, ShieldAlert, Trash2 } from "lucide-react";
+import { Download, ShieldAlert, Trash2 } from "lucide-react";
 import type { UserProfileRecord } from "../../core/domain/profileSettingsModels";
 import { requestAccountDeletionWorkflow } from "../../core/services/mobileProfileSettingsService";
 import { MobileButton } from "../../shared/ui/MobileButton";
@@ -107,18 +107,6 @@ export function DeleteAccountScreen({
     <section className="mobile-content" aria-label="Delete Account">
       <div className="flex flex-col gap-4 pb-6">
         <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label="Go back"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-            style={{
-              borderColor: "var(--mobile-border)",
-              background: "var(--mobile-surface)",
-            }}
-          >
-            <ArrowLeft size={19} />
-          </button>
           <div>
             <h1 className="text-xl font-extrabold tracking-tight text-rose-200">
               Delete Account

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import {
-  ArrowLeft,
   BadgeCheck,
   Crown,
   Download,
@@ -44,7 +43,7 @@ type WallpaperDetailScreenProps = {
   initialItem?: DiscoveryItem | null;
   currentUserId?: string | null;
   savedIds: readonly string[];
-  onBack: () => void;
+  onBack?: () => void;
   onOpenFullscreen: (detail: WallpaperDetailRecord) => void;
   onOpenDownload: (detail: WallpaperDetailRecord) => void;
   onOpenApply: (detail: WallpaperDetailRecord) => void;
@@ -60,7 +59,6 @@ export function WallpaperDetailScreen({
   initialItem,
   currentUserId,
   savedIds,
-  onBack,
   onOpenFullscreen,
   onOpenDownload,
   onOpenApply,
@@ -176,14 +174,6 @@ export function WallpaperDetailScreen({
   if (!detail) {
     return (
       <section className="mobile-content">
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-bold text-[#c084fc]"
-        >
-          <ArrowLeft size={16} />
-          Back
-        </button>
         <MobileStatusView
           kind={networkStatus === "offline" ? "offline" : "error"}
           title="Wallpaper unavailable"
@@ -216,20 +206,7 @@ export function WallpaperDetailScreen({
       className="mobile-content flex flex-col gap-4"
       aria-label={`${detail.title} details`}
     >
-      <div className="flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border px-3 text-xs font-bold"
-          style={{
-            background: "var(--mobile-surface)",
-            borderColor: "var(--mobile-border)",
-          }}
-        >
-          <ArrowLeft size={16} />
-          <span>Back</span>
-        </button>
-
+      <div className="flex items-center justify-end gap-2">
         <div className="flex items-center gap-1.5">
           <button
             type="button"

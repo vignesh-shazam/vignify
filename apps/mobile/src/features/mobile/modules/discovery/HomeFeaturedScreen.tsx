@@ -247,7 +247,7 @@ export function HomeFeaturedScreen({
                 <Sparkles size={11} aria-hidden="true" />
                 {activeSlide.badge}
               </span>
-              <h1>{activeSlide.title}</h1>
+              <h2>{activeSlide.title}</h2>
               <p>{activeSlide.subtitle}</p>
               <button
                 type="button"

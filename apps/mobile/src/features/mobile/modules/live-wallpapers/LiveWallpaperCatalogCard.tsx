@@ -1,10 +1,11 @@
-import { ArrowDownToLine, Crown, Heart } from "lucide-react";
+import { ArrowDownToLine, Crown, Heart, Play } from "lucide-react";
 import type { LiveWallpaperDetailRecord } from "../../core/domain/liveWallpaperModels";
 import { formatLiveWallpaperCount } from "../../core/services/mobileLiveWallpaperService";
 import { LiveWallpaperPlayerCanvas } from "./LiveWallpaperPlayerCanvas";
 
 type LiveWallpaperCatalogCardProps = {
   wallpaper: LiveWallpaperDetailRecord;
+  variant?: "grid" | "row";
   autoPlay?: boolean;
   isSaved: boolean;
   onSelect: (wallpaper: LiveWallpaperDetailRecord) => void;
@@ -13,24 +14,77 @@ type LiveWallpaperCatalogCardProps = {
 
 export function LiveWallpaperCatalogCard({
   wallpaper,
+  variant = "grid",
   autoPlay = true,
   isSaved,
   onSelect,
   onToggleSave,
 }: LiveWallpaperCatalogCardProps) {
-  return (
-    <article
-      className="flex flex-col gap-2.5 overflow-hidden rounded-2xl border p-3"
-      style={{
-        borderColor: "var(--mobile-border)",
-        background: "var(--mobile-surface)",
-      }}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <span
-          className="truncate text-[11px] font-bold"
-          style={{ color: "var(--mobile-muted)" }}
+  if (variant === "grid") {
+    return (
+      <article className="vignify-wall-tile group">
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => onSelect(wallpaper)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onSelect(wallpaper);
+            }
+          }}
+          aria-label={`Open ${wallpaper.title} live wallpaper`}
+          className="block h-full w-full cursor-pointer text-left"
         >
+          <LiveWallpaperPlayerCanvas
+            wallpaper={wallpaper}
+            autoPlay={autoPlay}
+            heightClass="h-full border-0 rounded-none"
+            showControls={false}
+          />
+        </div>
+
+        <span className="pointer-events-none absolute bottom-1.5 right-1.5 z-10 inline-flex items-center gap-0.5 rounded-full bg-black/60 px-1.5 py-0.5 text-[9px] font-extrabold text-cyan-200 backdrop-blur-md">
+          <Play size={8} fill="currentColor" aria-hidden="true" />
+          {wallpaper.fpsTarget}fps
+        </span>
+
+        {!wallpaper.isFree && (
+          <span
+            className="pointer-events-none absolute top-1.5 right-1.5 z-10 grid h-5 w-5 place-items-center rounded-full bg-purple-600/90 text-amber-300 shadow"
+            title={`Premium ₹${Math.round(wallpaper.priceInr)}`}
+          >
+            <Crown size={11} />
+          </span>
+        )}
+
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleSave(wallpaper);
+          }}
+          aria-label={
+            isSaved
+              ? `Remove ${wallpaper.title} from favorites`
+              : `Save ${wallpaper.title} to favorites`
+          }
+          aria-pressed={isSaved}
+          className="vignify-wall-tile-heart"
+        >
+          <Heart
+            size={13}
+            className={isSaved ? "fill-pink-500 text-pink-400" : "text-white"}
+          />
+        </button>
+      </article>
+    );
+  }
+
+  return (
+    <article className="vignify-bento-card flex flex-col gap-2.5 p-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="truncate text-[11px] font-bold text-[#a6add4]">
           {wallpaper.creatorHandle}
         </span>
         <span
@@ -71,13 +125,10 @@ export function LiveWallpaperCatalogCard({
           onClick={() => onSelect(wallpaper)}
           className="min-w-0 flex-1 text-left"
         >
-          <strong className="block truncate text-sm font-extrabold">
+          <strong className="block truncate text-sm font-extrabold text-white">
             {wallpaper.title}
           </strong>
-          <span
-            className="block truncate text-[11px]"
-            style={{ color: "var(--mobile-muted)" }}
-          >
+          <span className="block truncate text-[11px] text-[#a6add4]">
             {wallpaper.resolutionLabel} · {wallpaper.qualityMode}
           </span>
         </button>
@@ -93,23 +144,16 @@ export function LiveWallpaperCatalogCard({
               ? `Remove ${wallpaper.title} from favorites`
               : `Save ${wallpaper.title} to favorites`
           }
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border"
-          style={{ borderColor: "var(--mobile-border)" }}
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/5"
         >
           <Heart
             size={16}
-            className={isSaved ? "fill-pink-500 text-pink-400" : undefined}
+            className={isSaved ? "fill-pink-500 text-pink-400" : "text-slate-200"}
           />
         </button>
       </div>
 
-      <div
-        className="flex items-center justify-between border-t pt-2 text-[10.5px] font-semibold"
-        style={{
-          borderColor: "var(--mobile-border)",
-          color: "var(--mobile-muted)",
-        }}
-      >
+      <div className="flex items-center justify-between border-t border-white/10 pt-2 text-[10.5px] font-semibold text-[#a6add4]">
         <span className="inline-flex items-center gap-1">
           <Heart size={11} className="text-pink-400" />
           {formatLiveWallpaperCount(wallpaper.likesCount)}

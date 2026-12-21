@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, RefreshCw, Sparkles } from "lucide-react";
+import { RefreshCw, Sparkles } from "lucide-react";
 import {
   validateAiRefineRequest,
   type AiDraftRequest,
@@ -24,7 +24,6 @@ const QUICK_DELTAS = [
 
 export function AiRegenerateScreen({
   parentJob,
-  onBack,
   onReviewRefinedCost,
 }: AiRegenerateScreenProps) {
   const [refineDelta, setRefineDelta] = useState("");
@@ -69,18 +68,6 @@ export function AiRegenerateScreen({
     <section className="mobile-content" aria-label="AI Regenerate / Refine">
       <div className="flex flex-col gap-4 pb-6">
         <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label="Go back"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-            style={{
-              borderColor: "var(--mobile-border)",
-              background: "var(--mobile-surface)",
-            }}
-          >
-            <ArrowLeft size={19} />
-          </button>
           <div className="min-w-0">
             <h1 className="truncate text-xl font-extrabold tracking-tight">
               AI Regenerate / Refine

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BadgeCheck, Check, Download, Heart, Layers } from "lucide-react";
+import { BadgeCheck, Check, Crown, Download, Heart } from "lucide-react";
 import { formatCompactCount } from "../../core/domain/discoveryModels.ts";
 import type { ThemeDetailRecord } from "../../core/domain/themeModels.ts";
 import { formatInrPrice } from "../../core/domain/wallpaperModels.ts";
@@ -126,94 +126,74 @@ export function ThemeCatalogCard({
 
   return (
     <article
-      className={`vm-cosmic-card group relative overflow-hidden rounded-2xl ${
-        variant === "featured" ? "w-[178px] shrink-0" : "w-full"
-      }`}
-      style={{
-        borderColor: isApplied ? "var(--mobile-accent)" : undefined,
-      }}
+      className={`vignify-theme-lock-card group ${
+        variant === "featured" ? "w-[138px] shrink-0" : "w-full"
+      }${isApplied ? " is-applied" : ""}`}
     >
-      <div className="relative aspect-[3/4] w-full overflow-hidden">
-        <button
-          type="button"
-          onClick={() => onSelect(theme)}
-          aria-label={`Open ${theme.title}`}
-          className="block h-full w-full text-left"
-          style={{ background: theme.accentGradient }}
-        >
-          {!imageError && (
-            <img
-              src={theme.imageUrl}
-              alt={theme.title}
-              loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-              onError={() => setImageError(true)}
-            />
-          )}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/40" />
-        </button>
-
-        <div className="pointer-events-none absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-1.5">
-          {isApplied ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/85 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-md">
-              <Check size={10} /> Active
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1 truncate rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
-              <Layers size={10} />
-              {theme.style || "Theme"}
-            </span>
-          )}
-
-          <span
-            className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-md ${
-              theme.isFree
-                ? "bg-emerald-500/80"
-                : "bg-gradient-to-r from-[#8b5cf6] to-[#ec4899]"
-            }`}
-          >
-            {priceLabel}
-          </span>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => onToggleSave(theme)}
-          aria-label={isSaved ? `Unsave ${theme.title}` : `Save ${theme.title}`}
-          aria-pressed={isSaved}
-          className="absolute right-2 bottom-12 grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-black/55 text-white backdrop-blur-md transition-transform active:scale-90"
-        >
-          <Heart
-            size={16}
-            className={isSaved ? "fill-pink-500 text-pink-400" : undefined}
+      <button
+        type="button"
+        onClick={() => onSelect(theme)}
+        aria-label={`Open ${theme.title}`}
+        className="relative block h-full w-full text-left"
+        style={{ background: theme.accentGradient }}
+      >
+        {!imageError && (
+          <img
+            src={theme.imageUrl}
+            alt={theme.title}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+            onError={() => setImageError(true)}
           />
-        </button>
+        )}
+        <div className="vignify-theme-lock-scrim" aria-hidden="true" />
 
-        <button
-          type="button"
-          onClick={() => onSelect(theme)}
-          className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-2.5 text-left text-white"
+        {/* Stacked Android Lockscreen Clock Preview ("02 / 36") */}
+        <div className="vignify-theme-lock-clock" aria-hidden="true">
+          <span>02</span>
+          <span>36</span>
+        </div>
+      </button>
+
+      {isApplied ? (
+        <span className="absolute top-1.5 left-1.5 z-10 inline-flex items-center gap-0.5 rounded-full bg-cyan-500/90 px-1.5 py-0.5 text-[9px] font-extrabold text-slate-950">
+          <Check size={9} strokeWidth={3} /> Active
+        </span>
+      ) : !theme.isFree ? (
+        <span
+          className="absolute top-1.5 right-1.5 z-10 grid h-5 w-5 place-items-center rounded-full bg-purple-600/90 text-amber-300 shadow"
+          title={`Premium ₹${Math.round(theme.priceInr)}`}
         >
-          <div className="flex items-center gap-1" aria-hidden="true">
-            {theme.paletteColors.map((hex, idx) => (
-              <span
-                key={idx}
-                className="h-2.5 w-2.5 rounded-full border border-white/40"
-                style={{ background: hex }}
-              />
-            ))}
-          </div>
-          <strong className="truncate text-xs font-bold leading-tight">
-            {theme.title}
-          </strong>
-          <div className="flex items-center justify-between text-[10.5px] text-white/80">
-            <span className="truncate">{theme.creatorHandle}</span>
-            <span className="inline-flex shrink-0 items-center gap-1 font-semibold">
-              <Download size={10} />
-              {formatCompactCount(theme.downloadsCount)}
-            </span>
-          </div>
-        </button>
+          <Crown size={11} />
+        </span>
+      ) : null}
+
+      <button
+        type="button"
+        onClick={() => onToggleSave(theme)}
+        aria-label={isSaved ? `Unsave ${theme.title}` : `Save ${theme.title}`}
+        aria-pressed={isSaved}
+        className="vignify-wall-tile-heart"
+      >
+        <Heart
+          size={13}
+          className={isSaved ? "fill-pink-500 text-pink-400" : "text-white"}
+        />
+      </button>
+
+      <div className="pointer-events-none absolute right-1.5 bottom-1.5 left-9 z-10 flex flex-col">
+        <strong className="truncate text-[10px] font-extrabold leading-tight text-white drop-shadow">
+          {theme.title}
+        </strong>
+        <div className="mt-0.5 flex items-center gap-1" aria-hidden="true">
+          {theme.paletteColors.slice(0, 3).map((hex, idx) => (
+            <span
+              key={idx}
+              className="h-1.5 w-1.5 rounded-full border border-white/40"
+              style={{ background: hex }}
+            />
+          ))}
+        </div>
       </div>
     </article>
   );

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import {
-  ArrowLeft,
   ChevronRight,
   Clock3,
   Flame,
@@ -63,7 +62,6 @@ function CategoryIcon({
 }
 
 export function CategoriesScreen({
-  onBack,
   onSelectCategory,
   onOpenTrending,
   onOpenLatest,
@@ -108,18 +106,6 @@ export function CategoriesScreen({
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Go back"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
-            >
-              <ArrowLeft size={18} />
-            </button>
             <div>
               <h1 className="text-xl font-extrabold tracking-tight">
                 Categories

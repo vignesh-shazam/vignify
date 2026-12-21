@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
 import {
-  ArrowLeft,
   ArrowRight,
   Eye,
   EyeOff,
@@ -48,7 +47,7 @@ type MobileAuthProps = {
   redirectAction?: ProtectedMobileAction;
   configError?: string | null;
   statusBanner?: string | null;
-  onBackToWelcome: () => void;
+  onBackToWelcome?: () => void;
   onBrowseAsGuest: () => void;
   onForgotPassword: () => void;
   onRequireEmailVerification: (email: string) => void;
@@ -86,7 +85,6 @@ export default function MobileAuth({
   redirectAction = null,
   configError = null,
   statusBanner = null,
-  onBackToWelcome,
   onBrowseAsGuest,
   onForgotPassword,
   onRequireEmailVerification,
@@ -293,14 +291,7 @@ export default function MobileAuth({
     >
       {/* Top quiet utility bar */}
       <div className="vignify-auth-topbar">
-        <button
-          type="button"
-          onClick={onBackToWelcome}
-          aria-label="Back to Welcome screen"
-          className="vignify-auth-back"
-        >
-          <ArrowLeft size={18} />
-        </button>
+        <span />
 
         <button
           type="button"

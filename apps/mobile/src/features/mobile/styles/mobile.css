@@ -173,12 +173,27 @@ img {
   letter-spacing: 1.2px;
 }
 
-.vignify-mobile-root .mobile-content h1 {
-  margin: 15px 0 9px;
-  font-size: clamp(32px, 8vw, 43px);
-  font-weight: 800;
-  letter-spacing: -1.7px;
-  line-height: 1.08;
+.vignify-mobile-root .mobile-content h1,
+.vignify-mobile-root .vignify-screen-title {
+  margin: 0;
+  font-size: 15px !important;
+  line-height: 1.25 !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.01em;
+  color: #a5f3fc;
+  background: linear-gradient(95deg, #67e8f9 0%, #c4b5fd 55%, #f0abfc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.vignify-mobile-root .mobile-app[data-mobile-theme="light"] .mobile-content h1,
+.vignify-mobile-root .mobile-app[data-mobile-theme="light"] .vignify-screen-title {
+  color: #6d28d9;
+  background: linear-gradient(95deg, #6d28d9 0%, #be185d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .vignify-mobile-root .mobile-intro {
@@ -1205,6 +1220,7 @@ img {
   color: var(--mobile-text);
 }
 
+.vignify-mobile-root .mobile-search-header-button,
 .vignify-mobile-root .mobile-upload-header-button {
   position: relative;
   display: grid;
@@ -1219,6 +1235,8 @@ img {
   transition: transform 150ms ease, background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
 }
 
+.vignify-mobile-root .mobile-search-header-button:hover,
+.vignify-mobile-root .mobile-search-header-button.is-active,
 .vignify-mobile-root .mobile-upload-header-button:hover,
 .vignify-mobile-root .mobile-upload-header-button.is-active {
   color: #ffffff;
@@ -1227,12 +1245,14 @@ img {
   box-shadow: 0 4px 14px rgba(139, 92, 246, 0.45);
 }
 
+.vignify-mobile-root .mobile-app[data-mobile-theme="light"] .mobile-search-header-button,
 .vignify-mobile-root .mobile-app[data-mobile-theme="light"] .mobile-upload-header-button {
   border-color: rgba(124, 58, 237, 0.24);
   background: rgba(124, 58, 237, 0.1);
   color: #6d28d9;
 }
 
+.vignify-mobile-root .mobile-app[data-mobile-theme="light"] .mobile-search-header-button.is-active,
 .vignify-mobile-root .mobile-app[data-mobile-theme="light"] .mobile-upload-header-button.is-active {
   color: #ffffff;
 }
@@ -1245,7 +1265,7 @@ img {
 .vignify-mobile-root .mobile-theme-menu {
   position: absolute;
   top: 48px;
-  right: 80px;
+  right: 116px;
   z-index: 30;
   display: grid;
   min-width: 142px;
@@ -4020,7 +4040,7 @@ img {
   backdrop-filter: blur(8px);
 }
 
-.vignify-mobile-root .vignify-home-hero-copy h1 {
+.vignify-mobile-root .vignify-home-hero-copy h2 {
   margin: 0;
   font-size: 21px;
   font-weight: 800;
@@ -4324,13 +4344,101 @@ img {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .vignify-mobile-root .mobile-search-header-button,
   .vignify-mobile-root .mobile-upload-header-button,
   .vignify-mobile-root .vignify-wall-header-btn,
   .vignify-mobile-root .vignify-wall-pill,
   .vignify-mobile-root .vignify-wall-more-btn,
   .vignify-mobile-root .vignify-wall-layout-btn,
   .vignify-mobile-root .vignify-wall-tile,
-  .vignify-mobile-root .vignify-wall-tile-heart {
+  .vignify-mobile-root .vignify-wall-tile-heart,
+  .vignify-mobile-root .vignify-theme-lock-card,
+  .vignify-mobile-root .vignify-bento-card {
     transition: none !important;
   }
+}
+
+/* =========================================================
+   Cosmic Bento Showcase & Lockscreen Theme Cards
+   ========================================================= */
+.vignify-mobile-root .vignify-bento-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(167, 139, 250, 0.24);
+  background: linear-gradient(
+    155deg,
+    rgba(22, 18, 56, 0.86) 0%,
+    rgba(11, 10, 32, 0.92) 100%
+  );
+  box-shadow:
+    0 10px 26px rgba(4, 3, 18, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: transform 0.18s ease, border-color 0.2s ease;
+}
+
+.vignify-mobile-root .vignify-bento-card:active {
+  transform: scale(0.975);
+  border-color: rgba(192, 132, 252, 0.55);
+}
+
+.vignify-mobile-root .vignify-theme-lock-card {
+  position: relative;
+  display: block;
+  aspect-ratio: 0.6;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid rgba(167, 139, 250, 0.28);
+  background: rgba(12, 10, 36, 0.92);
+  box-shadow: 0 10px 22px rgba(4, 3, 18, 0.52);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vignify-mobile-root .vignify-theme-lock-card.is-applied {
+  border-color: #67e8f9;
+  box-shadow:
+    0 0 0 1px rgba(103, 232, 249, 0.5),
+    0 10px 24px rgba(34, 211, 238, 0.35);
+}
+
+.vignify-mobile-root .vignify-theme-lock-card:active {
+  transform: scale(0.96);
+}
+
+.vignify-mobile-root .vignify-theme-lock-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(6, 5, 22, 0.35) 0%, rgba(6, 5, 22, 0.12) 45%, rgba(5, 4, 18, 0.88) 100%);
+}
+
+.vignify-mobile-root .vignify-theme-lock-clock {
+  position: absolute;
+  top: 28%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 4px 14px rgba(4, 3, 20, 0.85);
+  pointer-events: none;
+}
+
+.vignify-mobile-root .mobile-app[data-mobile-theme="light"] .vignify-bento-card {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(124, 58, 237, 0.2);
+  color: #0f172a;
+}
+
+.vignify-mobile-root .mobile-app[data-mobile-theme="light"] .vignify-bento-card strong {
+  color: #0f172a;
 }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, Coins, Info, RefreshCw, Sparkles } from "lucide-react";
+import { Coins, Info, RefreshCw, Sparkles } from "lucide-react";
 import { getSavedAiQuota } from "../../core/services/aiStudioStorage";
 import { MobileButton } from "../../shared/ui/MobileButton";
 import { MobileStatusView } from "../../shared/ui/MobileStatusView";
@@ -12,7 +12,6 @@ type AiCreditsUsageScreenProps = {
 };
 
 export function AiCreditsUsageScreen({
-  onBack,
   onOpenSettings,
   onOpenWallet,
   onOpenCreditLedger,
@@ -33,18 +32,6 @@ export function AiCreditsUsageScreen({
       <div className="flex flex-col gap-4 pb-6">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Go back"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <ArrowLeft size={19} />
-            </button>
             <div>
               <h1 className="text-xl font-extrabold tracking-tight">
                 AI Credits & Usage

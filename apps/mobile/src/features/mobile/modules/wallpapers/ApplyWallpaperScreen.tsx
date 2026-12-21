@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  ArrowLeft,
   CheckCircle2,
   Download,
   ExternalLink,
@@ -35,7 +34,6 @@ type ApplyWallpaperScreenProps = {
 export function ApplyWallpaperScreen({
   wallpaper,
   currentUserId,
-  onBack,
   onOpenDownload,
 }: ApplyWallpaperScreenProps) {
   const [target, setTarget] = useState<WallpaperTarget>("both");
@@ -84,18 +82,6 @@ export function ApplyWallpaperScreen({
       aria-label="Apply Wallpaper Instructions"
     >
       <div className="flex items-center gap-2.5">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="Go back"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-          style={{
-            background: "var(--mobile-surface)",
-            borderColor: "var(--mobile-border)",
-          }}
-        >
-          <ArrowLeft size={18} />
-        </button>
         <div>
           <h1 className="text-xl font-extrabold tracking-tight">
             Apply Wallpaper

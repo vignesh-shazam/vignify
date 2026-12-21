@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, ChevronRight, RefreshCw } from "lucide-react";
+import { ChevronRight, RefreshCw } from "lucide-react";
 import {
   LIVE_WALLPAPER_CATEGORIES,
   type LiveWallpaperDetailRecord,
@@ -18,7 +18,6 @@ type LiveWallpaperCategoriesScreenProps = {
 
 export function LiveWallpaperCategoriesScreen({
   savedIds,
-  onBack,
   onSelectCategoryForListing,
   onSelectWallpaper,
   onToggleSave,
@@ -71,18 +70,6 @@ export function LiveWallpaperCategoriesScreen({
       <div className="flex flex-col gap-4 pb-6">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Go back"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <ArrowLeft size={19} />
-            </button>
             <div>
               <h1 className="text-xl font-extrabold tracking-tight">
                 Live Categories

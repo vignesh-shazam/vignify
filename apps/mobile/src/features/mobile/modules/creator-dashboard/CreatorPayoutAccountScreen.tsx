@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  ArrowLeft,
   CheckCircle2,
   Lock,
   RefreshCw,
@@ -36,7 +35,6 @@ const EMPTY_PAYOUT_FORM: PayoutAccountInput = {
 
 export function CreatorPayoutAccountScreen({
   isAuthenticated,
-  onBack,
   onRequireAuth,
 }: CreatorPayoutAccountScreenProps) {
   const [savedAccount, setSavedAccount] =
@@ -123,18 +121,6 @@ export function CreatorPayoutAccountScreen({
     <section className="mobile-content" aria-label="Earning Account Details">
       <div className="flex flex-col gap-4 pb-6">
         <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label="Go back"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-            style={{
-              borderColor: "var(--mobile-border)",
-              background: "var(--mobile-surface)",
-            }}
-          >
-            <ArrowLeft size={19} />
-          </button>
           <div>
             <h1 className="text-xl font-extrabold tracking-tight">
               Earning Account Details

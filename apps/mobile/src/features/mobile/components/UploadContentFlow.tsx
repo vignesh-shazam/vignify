@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowLeft,
   ArrowRight,
   CheckCircle2,
   FileAudio,
@@ -39,7 +38,7 @@ export type UploadedContent = {
 };
 
 type UploadContentFlowProps = {
-  onBack: () => void;
+  onBack?: () => void;
   onSubmitted: (content: UploadedContent) => void;
 };
 
@@ -88,7 +87,6 @@ const MAX_DESCRIPTION_LENGTH = WALLPAPER_DESCRIPTION_MAX_LENGTH;
 const MAX_TAGS = 10;
 
 export default function UploadContentFlow({
-  onBack,
   onSubmitted,
 }: UploadContentFlowProps) {
   const [category, setCategory] = useState<UploadCategory | null>(null);
@@ -235,20 +233,26 @@ export default function UploadContentFlow({
     <div className="uc-flow">
       {/* Header */}
       <header className="uc-header">
-        <button
-          type="button"
-          className="uc-back"
-          onClick={() => { if (category) { setCategory(null); setError(""); } else { onBack(); } }}
-          aria-label="Go back"
-        >
-          <ArrowLeft size={20} />
-        </button>
         <div className="uc-header-text">
           <span className="uc-kicker">
             <Sparkles size={12} /> CREATOR STUDIO
           </span>
-          <h1>{category ? `Upload ${category}` : "Upload Content"}</h1>
+          <h1 className="vignify-screen-title">
+            {category ? `Upload ${category}` : "Upload Content"}
+          </h1>
         </div>
+        {category && (
+          <button
+            type="button"
+            onClick={() => {
+              setCategory(null);
+              setError("");
+            }}
+            className="ml-auto rounded-full border border-purple-400/30 bg-purple-500/15 px-3 py-1 text-[11px] font-bold text-purple-200"
+          >
+            Switch Type
+          </button>
+        )}
       </header>
 
       {/* Screen 2 — Category selection */}

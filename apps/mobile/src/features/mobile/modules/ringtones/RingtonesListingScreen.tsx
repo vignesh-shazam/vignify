@@ -1,13 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft,
+  ChevronDown,
   Grid2x2,
-  Headphones,
   History,
   Loader2,
-  Play,
   RefreshCw,
-  Search,
   SlidersHorizontal,
   X,
 } from "lucide-react";
@@ -32,21 +29,22 @@ import { useRingtonePlayer } from "./useRingtonePlayer.ts";
 type RingtonesListingScreenProps = {
   initialCategory?: string;
   savedIds: readonly string[];
-  onBack: () => void;
+  onBack?: () => void;
   onOpenCategories: () => void;
-  onOpenSearch: () => void;
+  onOpenSearch?: () => void;
   onOpenDownloadHistory: () => void;
   onToggleSave: (ringtone: RingtoneDetailRecord) => void;
   onSelectRingtone: (ringtone: RingtoneDetailRecord) => void;
 };
 
 const RINGTONE_TABS = [
-  "All",
+  "Popular",
+  "Trending",
+  "Nature",
   "BGM",
   "Music",
   "Cinematic",
   "Notification",
-  "Nature",
   "Anime",
   "Funny",
 ] as const;
@@ -54,13 +52,16 @@ const RINGTONE_TABS = [
 export function RingtonesListingScreen({
   initialCategory = "All",
   savedIds,
-  onBack,
   onOpenCategories,
-  onOpenSearch,
   onOpenDownloadHistory,
   onToggleSave,
   onSelectRingtone,
 }: RingtonesListingScreenProps) {
+  const [selectedChip, setSelectedChip] = useState<string>(() =>
+    !initialCategory || initialCategory === "All"
+      ? "Popular"
+      : initialCategory,
+  );
   const [filters, setFilters] = useState<RingtoneFilterOptions>(() => ({
     category: initialCategory || "All",
     durationBucket: "all",
@@ -148,7 +149,19 @@ export function RingtonesListingScreen({
     setFilters((prev) => ({ ...prev, ...patch }));
   }
 
+  function handleChipSelect(chip: string) {
+    setSelectedChip(chip);
+    if (chip === "Popular") {
+      updateFilters({ category: "All", sort: "featured" });
+    } else if (chip === "Trending") {
+      updateFilters({ category: "All", sort: "trending" });
+    } else {
+      updateFilters({ category: chip });
+    }
+  }
+
   function resetFilters() {
+    setSelectedChip("Popular");
     updateFilters({
       category: "All",
       durationBucket: "all",
@@ -166,7 +179,10 @@ export function RingtonesListingScreen({
     (filters.pricing !== "all" ? 1 : 0);
 
   return (
-    <section className="mobile-content" aria-label="Ringtones Listing">
+    <section
+      className="mobile-content vm-screen-enter"
+      aria-label="Ringtones Listing"
+    >
       <DiscoveryPullToRefresh
         refreshing={refreshing}
         onRefresh={() => {
@@ -174,54 +190,26 @@ export function RingtonesListingScreen({
           return loadRingtones(0, filters);
         }}
       >
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Go back"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
-            >
-              <ArrowLeft size={18} />
-            </button>
-            <div>
-              <h1 className="text-xl font-extrabold tracking-tight">
-                Ringtones
-              </h1>
-              <p className="text-xs" style={{ color: "var(--mobile-muted)" }}>
-                Tap Play for instant waveform audio preview
-              </p>
-            </div>
-          </div>
+        {/* Compact Header (No Back Arrow, No Duplicate Search, Smaller Colored Title) */}
+        <div className="vignify-wall-header">
+          <h1 className="vignify-screen-title">Ringtones</h1>
 
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={onOpenDownloadHistory}
-              aria-label="Ringtone download history"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
+              onClick={onOpenCategories}
+              aria-label="Ringtone categories"
+              className="vignify-wall-header-btn"
             >
-              <History size={16} />
+              <Grid2x2 size={15} />
             </button>
             <button
               type="button"
-              onClick={onOpenSearch}
-              aria-label="Search ringtones"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
+              onClick={onOpenDownloadHistory}
+              aria-label="Ringtone download history"
+              className="vignify-wall-header-btn"
             >
-              <Search size={16} />
+              <History size={15} />
             </button>
             <button
               type="button"
@@ -230,11 +218,7 @@ export function RingtonesListingScreen({
                 void loadRingtones(0, filters);
               }}
               aria-label="Refresh ringtones"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
+              className="vignify-wall-header-btn"
             >
               <RefreshCw
                 size={15}
@@ -244,111 +228,80 @@ export function RingtonesListingScreen({
           </div>
         </div>
 
+        {/* Category Pills ("Popular" | "Trending" | "Nature" ...) */}
         <div
-          className="flex gap-2 overflow-x-auto pb-1"
+          className="vignify-wall-pills"
           role="tablist"
           aria-label="Ringtone category filters"
         >
-          {RINGTONE_TABS.map((cat) => {
-            const active =
-              filters.category.toLowerCase() === cat.toLowerCase();
+          {RINGTONE_TABS.map((chip) => {
+            const active = selectedChip.toLowerCase() === chip.toLowerCase();
             return (
               <button
-                key={cat}
+                key={chip}
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => updateFilters({ category: cat })}
-                className={`vm-cosmic-pill min-h-[36px] shrink-0 rounded-full px-3.5 text-xs font-bold ${
-                  active ? "is-active" : ""
-                }`}
+                onClick={() => handleChipSelect(chip)}
+                className={`vignify-wall-pill${active ? " is-active" : ""}`}
               >
-                {cat}
+                {chip}
               </button>
             );
           })}
         </div>
 
-        <div className="vm-cosmic-hero p-4 text-white">
-          <div className="flex items-center justify-between gap-3">
-            <div className="space-y-2">
-              <h2 className="text-lg font-extrabold leading-tight tracking-tight">
-                Feel the Music in Every Ring
-              </h2>
-              <div className="flex h-7 items-end gap-1" aria-hidden="true">
-                {[0.45, 0.9, 0.65, 1, 0.55, 0.85, 0.4, 0.95, 0.6, 0.78].map(
-                  (h, idx) => (
-                    <span
-                      key={idx}
-                      className="w-1.5 rounded-full bg-gradient-to-t from-[#7c3aed] via-[#c084fc] to-[#22d3ee]"
-                      style={{
-                        height: `${Math.round(h * 26)}px`,
-                        animation: `vm-wave-bar ${0.9 + (idx % 4) * 0.22}s ease-in-out infinite`,
-                      }}
-                    />
-                  ),
-                )}
-              </div>
-              {items[0] && (
-                <button
-                  type="button"
-                  onClick={() => void player.togglePlay(items[0])}
-                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#ec4899] px-3.5 text-[11px] font-extrabold text-white shadow-[0_6px_16px_rgba(168,85,247,0.45)] transition active:scale-95"
-                >
-                  <Play size={12} fill="currentColor" aria-hidden="true" />
-                  Preview {items[0].title}
-                </button>
-              )}
-            </div>
-            <div className="grid h-20 w-20 shrink-0 place-items-center rounded-3xl border border-purple-300/30 bg-gradient-to-br from-[#7c3aed]/50 to-[#ec4899]/40 shadow-[0_10px_24px_rgba(168,85,247,0.42)]">
-              <Headphones size={34} className="text-purple-100" aria-hidden="true" />
-            </div>
-          </div>
-        </div>
+        {/* Compact Filter Bar (No Hero Headphone Banner) */}
+        <div className="vignify-wall-toolbar">
+          <div className="flex min-w-0 items-center gap-2">
+            <label className="vignify-wall-select-wrap">
+              <span className="sr-only">Filter ringtones by price</span>
+              <select
+                aria-label="Filter ringtones by price"
+                value={filters.pricing}
+                onChange={(e) =>
+                  updateFilters({
+                    pricing: e.target.value as DiscoveryPricingFilter,
+                  })
+                }
+                className="vignify-wall-select"
+              >
+                <option value="all">All</option>
+                <option value="free">Free</option>
+                <option value="premium">Premium</option>
+              </select>
+              <ChevronDown
+                size={13}
+                className="vignify-wall-select-chevron"
+                aria-hidden="true"
+              />
+            </label>
 
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setFilterSheetOpen(true)}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 text-xs font-bold"
-              style={{
-                background:
-                  activeFilterCount > 0
-                    ? "rgba(139, 92, 246, 0.22)"
-                    : "var(--mobile-surface)",
-                borderColor:
-                  activeFilterCount > 0 ? "#c084fc" : "var(--mobile-border)",
-              }}
+              aria-label="Open audio filters"
+              className={`vignify-wall-more-btn${activeFilterCount > 0 ? " is-active" : ""}`}
             >
-              <SlidersHorizontal size={14} />
+              <SlidersHorizontal size={14} aria-hidden="true" />
               <span>
                 Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
               </span>
             </button>
-
-            <button
-              type="button"
-              onClick={onOpenCategories}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 text-xs font-bold"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
-            >
-              <Grid2x2 size={14} />
-              <span>Categories</span>
-            </button>
           </div>
 
-          {activeFilterCount > 0 && (
+          {activeFilterCount > 0 ? (
             <button
               type="button"
               onClick={resetFilters}
-              className="min-h-[36px] px-2 text-xs font-bold text-[#c084fc]"
+              className="text-xs font-bold text-[#c084fc]"
             >
               Reset
             </button>
+          ) : (
+            <span className="text-[11px] font-semibold text-[#a6add4]">
+              Tap play to preview
+            </span>
           )}
         </div>
 
@@ -374,9 +327,9 @@ export function RingtonesListingScreen({
         )}
 
         {loading && items.length === 0 ? (
-          <div className="flex flex-col gap-3" aria-busy="true">
+          <div className="flex flex-col gap-2.5" aria-busy="true">
             {Array.from({ length: 4 }).map((_, idx) => (
-              <div key={idx} className="vm-skeleton h-28 w-full" />
+              <div key={idx} className="vm-skeleton h-16 w-full rounded-2xl" />
             ))}
           </div>
         ) : items.length === 0 ? (

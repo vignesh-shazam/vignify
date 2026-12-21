@@ -10,7 +10,6 @@ import {
 } from "../../core/domain/discoveryModels.ts";
 import { DiscoveryFeedGrid } from "./DiscoveryFeedGrid.tsx";
 import { DiscoveryPullToRefresh } from "./DiscoveryPullToRefresh.tsx";
-import { FeaturedCollectionCarousel } from "./FeaturedCollectionCarousel.tsx";
 import { usePaginatedDiscovery } from "./usePaginatedDiscovery.ts";
 
 type ExploreScreenProps = {
@@ -225,13 +224,6 @@ export function ExploreScreen({
             })}
           </div>
         </div>
-
-        <FeaturedCollectionCarousel
-          onSelectCollection={(nextCat) => {
-            onClearQueryFilter();
-            onCategoryChange(nextCat);
-          }}
-        />
 
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5" role="group" aria-label="Sort order">

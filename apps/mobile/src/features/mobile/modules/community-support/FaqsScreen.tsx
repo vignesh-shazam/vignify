@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import {
-  ArrowLeft,
   ChevronDown,
   ChevronUp,
   Headphones,
@@ -30,7 +29,6 @@ type FaqsScreenProps = {
 export function FaqsScreen({
   initialCategory = "All",
   initialQuery = "",
-  onBack,
   onOpenContactSupport,
 }: FaqsScreenProps) {
   const [category, setCategory] = useState<HelpFaqCategory>(initialCategory);
@@ -53,18 +51,6 @@ export function FaqsScreen({
     <section className="mobile-content" aria-label="FAQs">
       <div className="flex flex-col gap-4 pb-6">
         <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label="Go back"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-            style={{
-              borderColor: "var(--mobile-border)",
-              background: "var(--mobile-surface)",
-            }}
-          >
-            <ArrowLeft size={19} />
-          </button>
           <div>
             <h1 className="text-xl font-extrabold tracking-tight">FAQs</h1>
             <p className="text-xs" style={{ color: "var(--mobile-muted)" }}>

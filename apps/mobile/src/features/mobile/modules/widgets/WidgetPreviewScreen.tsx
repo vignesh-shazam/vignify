@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, SlidersHorizontal, Sparkles, Smartphone } from "lucide-react";
+import { SlidersHorizontal, Sparkles, Smartphone } from "lucide-react";
 import {
   createDefaultWidgetConfig,
   type WidgetCustomizationConfig,
@@ -52,7 +52,6 @@ const BACKDROPS = [
 export function WidgetPreviewScreen({
   widget,
   config,
-  onBack,
   onOpenCustomize,
   onOpenAddInstructions,
 }: WidgetPreviewScreenProps) {
@@ -74,18 +73,6 @@ export function WidgetPreviewScreen({
       <div className="flex flex-col gap-4 pb-6">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Go back"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <ArrowLeft size={19} />
-            </button>
             <div>
               <h1 className="text-lg font-extrabold tracking-tight">
                 Widget Preview

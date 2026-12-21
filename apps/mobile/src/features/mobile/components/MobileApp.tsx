@@ -1852,6 +1852,31 @@ export default function MobileApp() {
 
           <button
             type="button"
+            className={`mobile-icon-button mobile-search-header-button${
+              activeTab === "search" || activeTab === "search_results"
+                ? " is-active"
+                : ""
+            }`}
+            aria-label="Search customizations"
+            aria-current={
+              activeTab === "search" || activeTab === "search_results"
+                ? "page"
+                : undefined
+            }
+            title="Search"
+            onClick={() => {
+              if (activeTab === "search") {
+                goBackScreen();
+              } else {
+                handleOpenUniversalSearch();
+              }
+            }}
+          >
+            <Search size={18} aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
             className={`mobile-icon-button mobile-upload-header-button${
               uploadFlowOpen ? " is-active" : ""
             }`}
@@ -4325,7 +4350,7 @@ export default function MobileApp() {
           }}
         />
       ) : activeTab === "system_app_update" ? (
-        <AppUpdateScreen onBack={goBackScreen} />
+        <AppUpdateScreen />
       ) : activeTab === "system_permissions" ? (
         <PermissionRequestsScreen
           onBack={goBackScreen}

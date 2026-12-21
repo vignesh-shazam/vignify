@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import {
-  ArrowLeft,
   BarChart3,
   CheckCircle2,
   Download,
@@ -131,18 +130,6 @@ export function CreatorUploadDetailScreen({
       <section className="mobile-content" aria-label="Upload Details">
         <div className="flex flex-col gap-4 pb-6">
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Go back"
-              className="grid h-11 w-11 place-items-center rounded-2xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <ArrowLeft size={19} />
-            </button>
             <h1 className="text-xl font-extrabold">Upload Details</h1>
           </div>
           <MobileStatusView
@@ -160,18 +147,6 @@ export function CreatorUploadDetailScreen({
       <section className="mobile-content" aria-label="Upload Details">
         <div className="flex flex-col gap-4 pb-6">
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Go back"
-              className="grid h-11 w-11 place-items-center rounded-2xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <ArrowLeft size={19} />
-            </button>
             <h1 className="text-xl font-extrabold">Upload Not Found</h1>
           </div>
           <MobileStatusView
@@ -191,18 +166,6 @@ export function CreatorUploadDetailScreen({
       <div className="flex flex-col gap-4 pb-6">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Go back"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <ArrowLeft size={19} />
-            </button>
             <div className="min-w-0">
               <h1 className="truncate text-lg font-extrabold tracking-tight">
                 {record.title}

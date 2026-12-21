@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft,
-  Flame,
+  ChevronDown,
+  Grid2x2,
   History,
   LayoutGrid,
   List,
   Loader2,
   RefreshCw,
-  Search,
   SlidersHorizontal,
   X,
 } from "lucide-react";
@@ -16,8 +15,6 @@ import type {
   DiscoverySortMode,
 } from "../../core/domain/discoveryModels.ts";
 import {
-  CURATED_THEME_CATALOG,
-  THEME_CATEGORY_COLLECTIONS,
   type ThemeDetailRecord,
   type ThemeDeviceBrandFilter,
   type ThemeFilterOptions,
@@ -34,31 +31,30 @@ type ThemesListingScreenProps = {
   initialPlatform?: string;
   activeCustomThemeId?: string | null;
   savedIds: readonly string[];
-  onBack: () => void;
+  onBack?: () => void;
   onOpenCategories: () => void;
-  onOpenSearch: () => void;
+  onOpenSearch?: () => void;
   onOpenDownloadHistory: () => void;
   onToggleSave: (theme: ThemeDetailRecord) => void;
   onSelectTheme: (theme: ThemeDetailRecord) => void;
 };
 
 const QUICK_PLATFORMS = [
-  "All",
-  "MIUI / HyperOS",
-  "Android / AOSP",
+  "Featured",
+  "Dark",
+  "Light",
+  "Colorful",
   "Minimal",
   "Glass",
-  "Dark",
-  "Anime",
+  "MIUI / HyperOS",
+  "Android / AOSP",
 ] as const;
 
 export function ThemesListingScreen({
   initialPlatform = "All",
   activeCustomThemeId,
   savedIds,
-  onBack,
   onOpenCategories,
-  onOpenSearch,
   onOpenDownloadHistory,
   onToggleSave,
   onSelectTheme,
@@ -93,7 +89,7 @@ export function ThemesListingScreen({
       const seq = ++seqRef.current;
       const res = await fetchThemesCatalogPage({
         page: targetPage,
-        pageSize: 10,
+        pageSize: 12,
         filters: nextFilters,
       });
       if (seq !== seqRef.current) return;
@@ -168,12 +164,11 @@ export function ThemesListingScreen({
     (filters.brand !== "all" ? 1 : 0) +
     (filters.pricing !== "all" ? 1 : 0);
 
-  const spotlightThemes = (
-    items.length > 0 ? items : CURATED_THEME_CATALOG
-  ).slice(0, 4);
-
   return (
-    <section className="mobile-content" aria-label="Themes Listing">
+    <section
+      className="mobile-content vm-screen-enter"
+      aria-label="Themes Listing"
+    >
       <DiscoveryPullToRefresh
         refreshing={refreshing}
         onRefresh={() => {
@@ -181,52 +176,26 @@ export function ThemesListingScreen({
           return loadThemes(0, filters);
         }}
       >
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Go back"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
-            >
-              <ArrowLeft size={18} />
-            </button>
-            <div>
-              <h1 className="text-xl font-extrabold tracking-tight">Themes</h1>
-              <p className="text-xs" style={{ color: "var(--mobile-muted)" }}>
-                Custom Android UI packs & live palettes
-              </p>
-            </div>
-          </div>
+        {/* Compact Header (Smaller colored title, no back arrow or duplicate search) */}
+        <div className="vignify-wall-header">
+          <h1 className="vignify-screen-title">Themes</h1>
 
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={onOpenDownloadHistory}
-              aria-label="Theme download history"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
+              onClick={onOpenCategories}
+              aria-label="Theme categories"
+              className="vignify-wall-header-btn"
             >
-              <History size={16} />
+              <Grid2x2 size={15} />
             </button>
             <button
               type="button"
-              onClick={onOpenSearch}
-              aria-label="Search themes"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
+              onClick={onOpenDownloadHistory}
+              aria-label="Theme download history"
+              className="vignify-wall-header-btn"
             >
-              <Search size={16} />
+              <History size={15} />
             </button>
             <button
               type="button"
@@ -235,11 +204,7 @@ export function ThemesListingScreen({
                 void loadThemes(0, filters);
               }}
               aria-label="Refresh themes"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
+              className="vignify-wall-header-btn"
             >
               <RefreshCw
                 size={15}
@@ -249,138 +214,110 @@ export function ThemesListingScreen({
           </div>
         </div>
 
+        {/* Scrollable Category Pills ("Featured" | "Dark" | "Light" | "Colorful" ...) */}
         <div
-          className="flex gap-2 overflow-x-auto pb-1"
+          className="vignify-wall-pills"
           role="tablist"
           aria-label="Theme platform filters"
         >
-          {QUICK_PLATFORMS.map((platform) => {
+          {QUICK_PLATFORMS.map((chip) => {
+            const targetPlatform = chip === "Featured" ? "All" : chip;
             const active =
-              filters.platform.toLowerCase() === platform.toLowerCase();
+              filters.platform.toLowerCase() === targetPlatform.toLowerCase();
             return (
               <button
-                key={platform}
+                key={chip}
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => updateFilters({ platform })}
-                className={`vm-cosmic-pill min-h-[36px] shrink-0 rounded-full px-3.5 text-xs font-bold ${
-                  active ? "is-active" : ""
-                }`}
+                onClick={() =>
+                  updateFilters({
+                    platform: targetPlatform,
+                    sort: chip === "Featured" ? "featured" : filters.sort,
+                  })
+                }
+                className={`vignify-wall-pill${active ? " is-active" : ""}`}
               >
-                {platform}
+                {chip}
               </button>
             );
           })}
         </div>
 
-        <div className="vm-cosmic-hero p-4 text-white">
-          <img
-            src="/images/live-wallpapers/digital-tunnel.jpg"
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute right-0 top-0 h-full w-40 object-cover opacity-55 [mask-image:linear-gradient(to_left,black_40%,transparent_100%)]"
-          />
-          <div className="relative z-10 max-w-[74%] space-y-2">
-            <h2 className="text-lg font-extrabold leading-tight tracking-tight">
-              Elegant UI Themes
-            </h2>
-            <p className="text-[11px] text-purple-100/80">
-              Make your device stylish with layered clock &amp; glass icons
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                if (spotlightThemes[0]) {
-                  onSelectTheme(spotlightThemes[0]);
-                } else {
-                  updateFilters({ platform: "Glass" });
+        {/* Compact Filter Bar & 3-Col Lockscreen Grid / List Toggle */}
+        <div className="vignify-wall-toolbar">
+          <div className="flex min-w-0 items-center gap-2">
+            <label className="vignify-wall-select-wrap">
+              <span className="sr-only">Filter by price</span>
+              <select
+                aria-label="Filter themes by price"
+                value={filters.pricing}
+                onChange={(e) =>
+                  updateFilters({
+                    pricing: e.target.value as DiscoveryPricingFilter,
+                  })
                 }
-              }}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#ec4899] px-4 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(168,85,247,0.45)] transition active:scale-95"
-            >
-              Apply Now →
-            </button>
-          </div>
-        </div>
+                className="vignify-wall-select"
+              >
+                <option value="all">All</option>
+                <option value="free">Free</option>
+                <option value="premium">Premium</option>
+              </select>
+              <ChevronDown
+                size={13}
+                className="vignify-wall-select-chevron"
+                aria-hidden="true"
+              />
+            </label>
 
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between">
-            <h2 className="inline-flex items-center gap-1.5 text-sm font-bold">
-              <Flame size={15} className="text-orange-400" aria-hidden="true" />
-              Themes of the Day
-            </h2>
             <button
               type="button"
-              onClick={onOpenCategories}
-              className="min-h-[34px] text-xs font-bold text-[#c084fc]"
+              onClick={() => setFilterSheetOpen(true)}
+              aria-label="More theme filters"
+              className={`vignify-wall-more-btn${activeFilterCount > 0 ? " is-active" : ""}`}
             >
-              Categories ({THEME_CATEGORY_COLLECTIONS.length})
+              <SlidersHorizontal size={14} aria-hidden="true" />
+              <span>Filters</span>
+              {activeFilterCount > 0 && (
+                <span className="text-[11px] font-extrabold">
+                  ({activeFilterCount})
+                </span>
+              )}
             </button>
-          </div>
 
-          <div className="flex gap-3 overflow-x-auto pb-1">
-            {spotlightThemes.map((theme) => (
-              <ThemeCatalogCard
-                key={`hot-${theme.id}`}
-                theme={theme}
-                variant="featured"
-                isSaved={savedIds.includes(theme.id)}
-                isApplied={activeCustomThemeId === theme.id}
-                onToggleSave={onToggleSave}
-                onSelect={onSelectTheme}
-              />
-            ))}
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => setFilterSheetOpen(true)}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 text-xs font-bold"
-            style={{
-              background:
-                activeFilterCount > 0
-                  ? "rgba(139, 92, 246, 0.22)"
-                  : "var(--mobile-surface)",
-              borderColor:
-                activeFilterCount > 0 ? "#c084fc" : "var(--mobile-border)",
-            }}
-          >
-            <SlidersHorizontal size={14} aria-hidden="true" />
-            <span>
-              Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
-            </span>
-          </button>
-
-          <div className="flex items-center gap-1.5">
             {activeFilterCount > 0 && (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="min-h-[36px] px-2 text-xs font-bold text-[#c084fc]"
+                className="text-[11px] font-bold text-[#c084fc]"
               >
                 Reset
               </button>
             )}
+          </div>
+
+          <div
+            className="flex shrink-0 items-center gap-1.5"
+            role="group"
+            aria-label="Layout mode"
+          >
             <button
               type="button"
-              onClick={() =>
-                setLayoutMode((prev) => (prev === "grid" ? "row" : "grid"))
-              }
-              aria-label="Toggle themes layout"
-              className="grid h-9 w-9 place-items-center rounded-xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
+              onClick={() => setLayoutMode("grid")}
+              aria-label="3-column lockscreen grid layout"
+              aria-pressed={layoutMode === "grid"}
+              className={`vignify-wall-layout-btn${layoutMode === "grid" ? " is-active" : ""}`}
             >
-              {layoutMode === "grid" ? (
-                <List size={15} />
-              ) : (
-                <LayoutGrid size={15} />
-              )}
+              <LayoutGrid size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setLayoutMode("row")}
+              aria-label="List layout"
+              aria-pressed={layoutMode === "row"}
+              className={`vignify-wall-layout-btn${layoutMode === "row" ? " is-active" : ""}`}
+            >
+              <List size={16} />
             </button>
           </div>
         </div>
@@ -393,9 +330,9 @@ export function ThemesListingScreen({
         )}
 
         {loading && items.length === 0 ? (
-          <div className="grid grid-cols-2 gap-3" aria-busy="true">
-            {Array.from({ length: 4 }).map((_, idx) => (
-              <div key={idx} className="vm-skeleton aspect-[3/4] w-full" />
+          <div className="grid grid-cols-3 gap-2" aria-busy="true">
+            {Array.from({ length: 6 }).map((_, idx) => (
+              <div key={idx} className="vm-skeleton aspect-[0.62] w-full rounded-2xl" />
             ))}
           </div>
         ) : items.length === 0 ? (
@@ -412,7 +349,7 @@ export function ThemesListingScreen({
               className={
                 layoutMode === "row"
                   ? "flex flex-col gap-2.5"
-                  : "grid grid-cols-2 gap-3"
+                  : "grid grid-cols-3 gap-2"
               }
             >
               {items.map((theme) => (

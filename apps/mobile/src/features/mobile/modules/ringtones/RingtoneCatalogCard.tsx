@@ -1,10 +1,9 @@
-import { Download, Heart, Loader2, Music2, Pause, Play } from "lucide-react";
+import { ChevronRight, Crown, Download, Heart, Loader2, Pause, Play } from "lucide-react";
 import { formatCompactCount } from "../../core/domain/discoveryModels.ts";
 import {
   formatAudioDuration,
   type RingtoneDetailRecord,
 } from "../../core/domain/ringtoneModels.ts";
-import { formatInrPrice } from "../../core/domain/wallpaperModels.ts";
 
 type RingtoneCatalogCardProps = {
   ringtone: RingtoneDetailRecord;
@@ -29,14 +28,11 @@ export function RingtoneCatalogCard({
   onToggleSave,
   onSelect,
 }: RingtoneCatalogCardProps) {
-  const priceLabel = formatInrPrice(ringtone.isFree, ringtone.priceInr);
-
   return (
     <article
-      className="vm-cosmic-card relative flex flex-col gap-2.5 overflow-hidden rounded-2xl p-3.5"
-      style={{
-        borderColor: isActiveTrack ? "var(--mobile-accent)" : undefined,
-      }}
+      className={`vignify-bento-card flex flex-col gap-2 px-3 py-2.5 transition${
+        isActiveTrack ? " ring-1 ring-purple-400/70" : ""
+      }`}
     >
       <div className="flex items-center gap-3">
         <button
@@ -44,15 +40,14 @@ export function RingtoneCatalogCard({
           onClick={() => onTogglePlay(ringtone)}
           aria-label={isPlaying ? `Pause ${ringtone.title}` : `Play ${ringtone.title}`}
           aria-pressed={isPlaying}
-          className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-white shadow-md transition-transform active:scale-95"
-          style={{ background: ringtone.accentGradient }}
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#7c3aed] to-[#a855f7] text-white shadow-[0_6px_16px_rgba(139,92,246,0.45)] transition-transform active:scale-92"
         >
           {isLoadingAudio && isActiveTrack ? (
-            <Loader2 size={20} className="vm-spin" />
+            <Loader2 size={18} className="vm-spin" />
           ) : isPlaying ? (
-            <Pause size={20} fill="currentColor" />
+            <Pause size={18} fill="currentColor" />
           ) : (
-            <Play size={20} fill="currentColor" />
+            <Play size={18} fill="currentColor" />
           )}
         </button>
 
@@ -62,91 +57,77 @@ export function RingtoneCatalogCard({
           className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-left"
         >
           <div className="flex w-full items-center gap-1.5">
-            <strong className="truncate text-sm font-extrabold">
+            <strong className="truncate text-[13.5px] font-bold text-white">
               {ringtone.title}
             </strong>
-            <span
-              className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                ringtone.isFree
-                  ? "bg-emerald-500/20 text-emerald-300"
-                  : "bg-purple-500/25 text-purple-200"
-              }`}
-            >
-              {priceLabel}
-            </span>
+            {!ringtone.isFree && (
+              <span
+                className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-purple-500/30 text-amber-300"
+                title={`Premium ₹${Math.round(ringtone.priceInr)}`}
+              >
+                <Crown size={9} />
+              </span>
+            )}
           </div>
 
-          <span
-            className="inline-flex items-center gap-1.5 text-[11px]"
-            style={{ color: "var(--mobile-muted)" }}
-          >
-            <span>{ringtone.creatorHandle}</span>
-            <span>· {ringtone.ringtoneCategory}</span>
+          <span className="inline-flex items-center gap-1.5 text-[11px] text-[#a6add4]">
+            <span className="inline-flex items-center gap-1 font-semibold text-[#c4b5fd]">
+              <Download size={10} />
+              {formatCompactCount(ringtone.downloadsCount)}
+            </span>
             <span>· {formatAudioDuration(ringtone.durationSeconds)}</span>
+            <span>· {ringtone.ringtoneCategory}</span>
           </span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => onToggleSave(ringtone)}
-          aria-label={isSaved ? `Unsave ${ringtone.title}` : `Save ${ringtone.title}`}
-          aria-pressed={isSaved}
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border"
-          style={{
-            borderColor: isSaved
-              ? "rgba(236, 72, 153, 0.55)"
-              : "var(--mobile-border)",
-            background: isSaved
-              ? "rgba(236, 72, 153, 0.14)"
-              : "rgba(15, 23, 42, 0.25)",
-          }}
-        >
-          <Heart
-            size={16}
-            className={isSaved ? "fill-pink-500 text-pink-400" : undefined}
-          />
-        </button>
-      </div>
-
-      <button
-        type="button"
-        onClick={() => onSelect(ringtone)}
-        aria-label={`Inspect ${ringtone.title} audio player`}
-        className="flex items-end gap-1 pt-1"
-      >
-        {ringtone.waveformPeaks.map((peak, index) => {
-          const barFraction = (index + 1) / ringtone.waveformPeaks.length;
-          const highlighted = isActiveTrack && barFraction <= progressRatio;
-          return (
-            <span
-              key={index}
-              className="flex-1 rounded-full transition-all"
-              style={{
-                height: `${Math.max(8, Math.round(peak * 0.28))}px`,
-                background: highlighted
-                  ? "#22d3ee"
-                  : isActiveTrack
-                    ? "rgba(192, 132, 252, 0.55)"
-                    : "rgba(148, 163, 184, 0.3)",
-              }}
+        <div className="flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            onClick={() => onToggleSave(ringtone)}
+            aria-label={isSaved ? `Unsave ${ringtone.title}` : `Save ${ringtone.title}`}
+            aria-pressed={isSaved}
+            className="grid h-9 w-9 place-items-center rounded-full text-slate-300 transition active:scale-90"
+          >
+            <Heart
+              size={16}
+              className={isSaved ? "fill-pink-500 text-pink-400" : undefined}
             />
-          );
-        })}
-      </button>
+          </button>
 
-      <div
-        className="flex items-center justify-between text-[10.5px]"
-        style={{ color: "var(--mobile-muted)" }}
-      >
-        <span className="inline-flex items-center gap-1">
-          <Music2 size={11} />
-          {ringtone.formatLabel} · {ringtone.bitrateKbps} kbps
-        </span>
-        <span className="inline-flex items-center gap-1 font-semibold">
-          <Download size={10} />
-          {formatCompactCount(ringtone.downloadsCount)}
-        </span>
+          <button
+            type="button"
+            onClick={() => onSelect(ringtone)}
+            aria-label={`Open ${ringtone.title}`}
+            className="grid h-8 w-8 place-items-center rounded-full text-slate-400 transition hover:text-white active:scale-90"
+          >
+            <ChevronRight size={17} />
+          </button>
+        </div>
       </div>
+
+      {isActiveTrack && (
+        <div
+          className="flex items-end gap-1 px-1 pt-0.5"
+          aria-hidden="true"
+        >
+          {ringtone.waveformPeaks.map((peak, index) => {
+            const barFraction = (index + 1) / ringtone.waveformPeaks.length;
+            const highlighted = barFraction <= progressRatio;
+            return (
+              <span
+                key={index}
+                className="flex-1 rounded-full transition-all"
+                style={{
+                  height: `${Math.max(5, Math.round(peak * 0.22))}px`,
+                  background: highlighted
+                    ? "#22d3ee"
+                    : "rgba(192, 132, 252, 0.55)",
+                }}
+              />
+            );
+          })}
+        </div>
+      )}
     </article>
   );
 }

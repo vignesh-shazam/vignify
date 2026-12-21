@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  ArrowLeft,
   SlidersHorizontal,
   Sparkles,
   Trash2,
@@ -24,7 +23,7 @@ import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner";
 
 export type AiGeneratorScreenSharedProps = {
   externalPromptDraft?: AiDraftRequest | null;
-  onBack: () => void;
+  onBack?: () => void;
   onOpenPromptBuilder: (draft: AiDraftRequest) => void;
   onOpenAdvancedSettings: () => void;
   onReviewCostAndGenerate: (draft: AiDraftRequest) => void;
@@ -60,7 +59,6 @@ function createInitialDraft(
 export function AiTypeGeneratorWorkspace({
   creationType,
   externalPromptDraft = null,
-  onBack,
   onOpenPromptBuilder,
   onOpenAdvancedSettings,
   onReviewCostAndGenerate,
@@ -136,28 +134,14 @@ export function AiTypeGeneratorWorkspace({
     <section className="mobile-content" aria-label={desc.label}>
       <div className="flex flex-col gap-4 pb-6">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Go back"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <ArrowLeft size={19} />
-            </button>
-            <div>
-              <h1 className="text-xl font-extrabold tracking-tight">
-                {desc.label}
-              </h1>
-              <p className="text-xs" style={{ color: "var(--mobile-muted)" }}>
-                {desc.outputFormatLabel} · Free quota: {freeRemaining}/
-                {quota.dailyFreeLimit}
-              </p>
-            </div>
+          <div>
+            <h1 className="vignify-screen-title">
+              {desc.label}
+            </h1>
+            <p className="text-xs" style={{ color: "var(--mobile-muted)" }}>
+              {desc.outputFormatLabel} · Free quota: {freeRemaining}/
+              {quota.dailyFreeLimit}
+            </p>
           </div>
 
           <button
@@ -172,22 +156,6 @@ export function AiTypeGeneratorWorkspace({
           >
             <SlidersHorizontal size={17} />
           </button>
-        </div>
-
-        <div className="vm-cosmic-hero relative overflow-hidden p-4 text-xs text-white">
-          <img
-            src="/images/live-wallpapers/digital-tunnel.jpg"
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute right-0 top-0 h-full w-36 object-cover opacity-50 [mask-image:linear-gradient(to_left,black_40%,transparent_100%)]"
-          />
-          <div className="relative z-10 max-w-[78%] space-y-1">
-            <span className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
-              <Sparkles size={11} aria-hidden="true" />
-              {desc.providerModelLabel}
-            </span>
-            <p className="text-white/90">{desc.description}</p>
-          </div>
         </div>
 
         {banner && (

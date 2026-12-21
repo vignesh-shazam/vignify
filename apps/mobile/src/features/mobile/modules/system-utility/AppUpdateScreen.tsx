@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   AlertTriangle,
-  ArrowLeft,
   ArrowUpCircle,
   CheckCircle2,
   ExternalLink,
@@ -17,11 +16,7 @@ import { MobileButton } from "../../shared/ui/MobileButton";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner";
 import { MobileStatusView } from "../../shared/ui/MobileStatusView";
 
-type AppUpdateScreenProps = {
-  onBack: () => void;
-};
-
-export function AppUpdateScreen({ onBack }: AppUpdateScreenProps) {
+export function AppUpdateScreen() {
   const [manifest, setManifest] = useState<AppUpdateManifest | null>(null);
   const [loading, setLoading] = useState(true);
   const [checking, setChecking] = useState(false);
@@ -63,18 +58,6 @@ export function AppUpdateScreen({ onBack }: AppUpdateScreenProps) {
       <div className="flex flex-col gap-4 pb-6">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Go back"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <ArrowLeft size={19} />
-            </button>
             <div>
               <h1 className="text-xl font-extrabold tracking-tight">
                 App Updates

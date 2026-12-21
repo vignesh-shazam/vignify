@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, CheckCircle2, Flag, ShieldAlert } from "lucide-react";
+import { CheckCircle2, Flag, ShieldAlert } from "lucide-react";
 import {
   REPORT_CONTENT_REASONS,
   type ContentSafetyReportRecord,
@@ -27,7 +27,6 @@ export function ReportContentScreen({
   targetTitle: initialTitle = "",
   userId = null,
   isAuthenticated,
-  onBack,
   onRequireSignIn,
 }: ReportContentScreenProps) {
   const [targetType, setTargetType] = useState<ReportTargetType>(initialType);
@@ -85,18 +84,6 @@ export function ReportContentScreen({
     <section className="mobile-content" aria-label="Report Content">
       <div className="flex flex-col gap-4 pb-6">
         <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label="Go back"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-            style={{
-              borderColor: "var(--mobile-border)",
-              background: "var(--mobile-surface)",
-            }}
-          >
-            <ArrowLeft size={19} />
-          </button>
           <div>
             <h1 className="text-xl font-extrabold tracking-tight">
               Report Content

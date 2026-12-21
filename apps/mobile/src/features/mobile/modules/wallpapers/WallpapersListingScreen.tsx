@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft,
   ChevronDown,
   History,
   LayoutGrid,
   List,
-  Search,
   SlidersHorizontal,
   X,
 } from "lucide-react";
@@ -28,9 +26,9 @@ import { DiscoveryPullToRefresh } from "../discovery/DiscoveryPullToRefresh.tsx"
 type WallpapersListingScreenProps = {
   initialStyle?: string;
   savedIds: readonly string[];
-  onBack: () => void;
+  onBack?: () => void;
   onOpenCategories: () => void;
-  onOpenSearch: () => void;
+  onOpenSearch?: () => void;
   onOpenDownloadHistory: () => void;
   onToggleSave: (id: string) => void;
   onSelectWallpaper: (item: DiscoveryItem) => void;
@@ -50,9 +48,7 @@ const QUICK_STYLE_CHIPS = [
 export function WallpapersListingScreen({
   initialStyle = "All",
   savedIds,
-  onBack,
   onOpenCategories,
-  onOpenSearch,
   onOpenDownloadHistory,
   onToggleSave,
   onSelectWallpaper,
@@ -160,28 +156,17 @@ export function WallpapersListingScreen({
           return loadCatalog(0, filters);
         }}
       >
-        {/* Minimal Centered Header (Back | Wallpapers | Search) */}
+        {/* Compact Screen Title Header (No back arrow or duplicate search) */}
         <div className="vignify-wall-header">
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label="Go back"
-            className="vignify-wall-header-btn"
-          >
-            <ArrowLeft size={20} />
-          </button>
-
-          <h1 className="text-[18px] font-extrabold tracking-tight text-white">
-            Wallpapers
-          </h1>
+          <h1 className="vignify-screen-title">Wallpapers</h1>
 
           <button
             type="button"
-            onClick={onOpenSearch}
-            aria-label="Search wallpapers"
+            onClick={onOpenDownloadHistory}
+            aria-label="Wallpaper download history"
             className="vignify-wall-header-btn"
           >
-            <Search size={19} />
+            <History size={16} />
           </button>
         </div>
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, RefreshCw } from "lucide-react";
+import { ArrowRight, RefreshCw } from "lucide-react";
 import { formatCompactCount } from "../../core/domain/discoveryModels.ts";
 import {
   THEME_CATEGORY_COLLECTIONS,
@@ -25,7 +25,6 @@ type ThemeCategoriesScreenProps = {
 export function ThemeCategoriesScreen({
   activeCustomThemeId,
   savedIds,
-  onBack,
   onSelectPlatformForListing,
   onSelectTheme,
   onToggleSave,
@@ -81,18 +80,6 @@ export function ThemeCategoriesScreen({
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Go back"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
-            >
-              <ArrowLeft size={18} />
-            </button>
             <div>
               <h1 className="text-xl font-extrabold tracking-tight">
                 Theme Categories

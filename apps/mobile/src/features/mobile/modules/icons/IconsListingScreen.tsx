@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft,
+  ChevronDown,
   History,
   LayoutGrid,
   List,
   Loader2,
   RefreshCw,
-  Search,
   SlidersHorizontal,
-  Star,
   X,
 } from "lucide-react";
 import type {
@@ -31,9 +29,9 @@ import { IconPackCatalogCard } from "./IconPackCatalogCard.tsx";
 type IconsListingScreenProps = {
   initialStyle?: string;
   savedIds: readonly string[];
-  onBack: () => void;
-  onOpenIconsOfTheDay: () => void;
-  onOpenSearch: () => void;
+  onBack?: () => void;
+  onOpenIconsOfTheDay?: () => void;
+  onOpenSearch?: () => void;
   onOpenDownloadHistory: () => void;
   onToggleSave: (pack: IconPackDetailRecord) => void;
   onSelectPack: (pack: IconPackDetailRecord) => void;
@@ -53,9 +51,6 @@ const ICON_STYLE_TABS = [
 export function IconsListingScreen({
   initialStyle = "All",
   savedIds,
-  onBack,
-  onOpenIconsOfTheDay,
-  onOpenSearch,
   onOpenDownloadHistory,
   onToggleSave,
   onSelectPack,
@@ -165,7 +160,10 @@ export function IconsListingScreen({
     (filters.pricing !== "all" ? 1 : 0);
 
   return (
-    <section className="mobile-content" aria-label="Icons Listing">
+    <section
+      className="mobile-content vm-screen-enter"
+      aria-label="Icons Listing"
+    >
       <DiscoveryPullToRefresh
         refreshing={refreshing}
         onRefresh={() => {
@@ -173,52 +171,18 @@ export function IconsListingScreen({
           return loadIcons(0, filters);
         }}
       >
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Go back"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
-            >
-              <ArrowLeft size={18} />
-            </button>
-            <div>
-              <h1 className="text-xl font-extrabold tracking-tight">Icons</h1>
-              <p className="text-xs" style={{ color: "var(--mobile-muted)" }}>
-                Custom icon packs & adaptive masks
-              </p>
-            </div>
-          </div>
+        {/* Compact Header (No Back Arrow, No Duplicate Search, Smaller Colored Title) */}
+        <div className="vignify-wall-header">
+          <h1 className="vignify-screen-title">Icons</h1>
 
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={onOpenDownloadHistory}
               aria-label="Icon pack download history"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
+              className="vignify-wall-header-btn"
             >
-              <History size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={onOpenSearch}
-              aria-label="Search icon packs"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
-            >
-              <Search size={16} />
+              <History size={15} />
             </button>
             <button
               type="button"
@@ -227,11 +191,7 @@ export function IconsListingScreen({
                 void loadIcons(0, filters);
               }}
               aria-label="Refresh icon packs"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
+              className="vignify-wall-header-btn"
             >
               <RefreshCw
                 size={15}
@@ -241,29 +201,9 @@ export function IconsListingScreen({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onOpenIconsOfTheDay}
-          className="vm-cosmic-hero flex items-center justify-between gap-3 p-3.5 text-left"
-        >
-          <div className="flex items-center gap-2.5">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-[#8b5cf6] to-[#ec4899] text-white">
-              <Star size={18} />
-            </span>
-            <div>
-              <strong className="block text-xs font-extrabold">
-                Icons of the Day Spotlight
-              </strong>
-              <span className="text-[11px] opacity-80">
-                Daily top-downloaded packs & curated styles
-              </span>
-            </div>
-          </div>
-          <span className="text-xs font-bold text-[#c084fc]">View →</span>
-        </button>
-
+        {/* Style Pills ("All" | "Neon" | "Minimal" | "Glass" ...) */}
         <div
-          className="flex gap-2 overflow-x-auto pb-1"
+          className="vignify-wall-pills"
           role="tablist"
           aria-label="Icon style filters"
         >
@@ -277,9 +217,7 @@ export function IconsListingScreen({
                 role="tab"
                 aria-selected={active}
                 onClick={() => updateFilters({ style: styleName })}
-                className={`vm-cosmic-pill min-h-[36px] shrink-0 rounded-full px-3.5 text-xs font-bold ${
-                  active ? "is-active" : ""
-                }`}
+                className={`vignify-wall-pill${active ? " is-active" : ""}`}
               >
                 {styleName}
               </button>
@@ -287,53 +225,67 @@ export function IconsListingScreen({
           })}
         </div>
 
-        <div className="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => setFilterSheetOpen(true)}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 text-xs font-bold"
-            style={{
-              background:
-                activeFilterCount > 0
-                  ? "rgba(139, 92, 246, 0.22)"
-                  : "var(--mobile-surface)",
-              borderColor:
-                activeFilterCount > 0 ? "#c084fc" : "var(--mobile-border)",
-            }}
-          >
-            <SlidersHorizontal size={14} aria-hidden="true" />
-            <span>
-              Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
-            </span>
-          </button>
-
-          <div className="flex items-center gap-1.5">
-            {activeFilterCount > 0 && (
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="min-h-[36px] px-2 text-xs font-bold text-[#c084fc]"
+        {/* Compact Filter Bar & Layout Toggle (No Hero Spotlight Banner) */}
+        <div className="vignify-wall-toolbar">
+          <div className="flex min-w-0 items-center gap-2">
+            <label className="vignify-wall-select-wrap">
+              <span className="sr-only">Filter icon packs by price</span>
+              <select
+                aria-label="Filter icon packs by price"
+                value={filters.pricing}
+                onChange={(e) =>
+                  updateFilters({
+                    pricing: e.target.value as DiscoveryPricingFilter,
+                  })
+                }
+                className="vignify-wall-select"
               >
-                Reset
-              </button>
-            )}
+                <option value="all">All</option>
+                <option value="free">Free</option>
+                <option value="premium">Premium</option>
+              </select>
+              <ChevronDown
+                size={13}
+                className="vignify-wall-select-chevron"
+                aria-hidden="true"
+              />
+            </label>
+
             <button
               type="button"
-              onClick={() =>
-                setLayoutMode((prev) => (prev === "grid" ? "row" : "grid"))
-              }
-              aria-label="Toggle icon packs layout"
-              className="grid h-9 w-9 place-items-center rounded-xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
+              onClick={() => setFilterSheetOpen(true)}
+              aria-label="Open icon pack filters"
+              className={`vignify-wall-more-btn${activeFilterCount > 0 ? " is-active" : ""}`}
             >
-              {layoutMode === "grid" ? (
-                <List size={15} />
-              ) : (
-                <LayoutGrid size={15} />
-              )}
+              <SlidersHorizontal size={14} aria-hidden="true" />
+              <span>
+                Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
+              </span>
+            </button>
+          </div>
+
+          <div
+            className="flex shrink-0 items-center gap-1.5"
+            role="group"
+            aria-label="Layout mode"
+          >
+            <button
+              type="button"
+              onClick={() => setLayoutMode("grid")}
+              aria-label="Grid layout"
+              aria-pressed={layoutMode === "grid"}
+              className={`vignify-wall-layout-btn${layoutMode === "grid" ? " is-active" : ""}`}
+            >
+              <LayoutGrid size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setLayoutMode("row")}
+              aria-label="List layout"
+              aria-pressed={layoutMode === "row"}
+              className={`vignify-wall-layout-btn${layoutMode === "row" ? " is-active" : ""}`}
+            >
+              <List size={16} />
             </button>
           </div>
         </div>

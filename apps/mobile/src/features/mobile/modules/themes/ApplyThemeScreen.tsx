@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  ArrowLeft,
   Check,
   CheckCircle2,
   Download,
@@ -31,7 +30,6 @@ export function ApplyThemeScreen({
   theme,
   currentUserId,
   isAppliedLive,
-  onBack,
   onApplyLiveTheme,
   onRemoveLiveTheme,
   onOpenDownload,
@@ -65,18 +63,6 @@ export function ApplyThemeScreen({
       aria-label="Apply Theme Instructions"
     >
       <div className="flex items-center gap-2.5">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="Go back"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-          style={{
-            background: "var(--mobile-surface)",
-            borderColor: "var(--mobile-border)",
-          }}
-        >
-          <ArrowLeft size={18} />
-        </button>
         <div>
           <h1 className="text-xl font-extrabold tracking-tight">Apply Theme</h1>
           <p className="text-xs" style={{ color: "var(--mobile-muted)" }}>

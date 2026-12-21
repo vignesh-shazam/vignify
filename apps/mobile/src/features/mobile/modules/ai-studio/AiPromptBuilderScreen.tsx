@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, CheckCircle2, Wand2 } from "lucide-react";
+import { CheckCircle2, Wand2 } from "lucide-react";
 import {
   AI_CREATION_TYPES,
   MAX_AI_PROMPT_LENGTH,
@@ -41,7 +41,6 @@ const QUALITY_OPTIONS = [
 
 export function AiPromptBuilderScreen({
   initialDraft = null,
-  onBack,
   onApplyPromptDraft,
 }: AiPromptBuilderScreenProps) {
   const [creationType, setCreationType] = useState<AiCreationTypeId>(
@@ -120,18 +119,6 @@ export function AiPromptBuilderScreen({
     <section className="mobile-content" aria-label="AI Prompt Builder">
       <div className="flex flex-col gap-4 pb-6">
         <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label="Go back"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-            style={{
-              borderColor: "var(--mobile-border)",
-              background: "var(--mobile-surface)",
-            }}
-          >
-            <ArrowLeft size={19} />
-          </button>
           <div>
             <h1 className="text-xl font-extrabold tracking-tight">
               AI Prompt Builder

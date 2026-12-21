@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import {
-  ArrowLeft,
   CheckCircle2,
   Clock,
   Loader2,
@@ -97,18 +96,6 @@ export function AiGenerationProgressScreen({
       <section className="mobile-content" aria-label="AI Generation Progress">
         <div className="flex flex-col gap-4 pb-6">
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Go back"
-              className="grid h-11 w-11 place-items-center rounded-2xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <ArrowLeft size={19} />
-            </button>
             <h1 className="text-xl font-extrabold">AI Job Progress</h1>
           </div>
           <MobileStatusView
@@ -168,18 +155,6 @@ export function AiGenerationProgressScreen({
     <section className="mobile-content" aria-label="AI Generation Progress">
       <div className="flex flex-col gap-4 pb-6">
         <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label="Go back"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-            style={{
-              borderColor: "var(--mobile-border)",
-              background: "var(--mobile-surface)",
-            }}
-          >
-            <ArrowLeft size={19} />
-          </button>
           <div className="min-w-0">
             <h1 className="truncate text-xl font-extrabold tracking-tight">
               AI Generation Progress

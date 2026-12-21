@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import {
-  ArrowLeft,
   Download,
   Heart,
   Loader2,
@@ -31,7 +30,6 @@ type AudioPlayerScreenProps = {
 export function AudioPlayerScreen({
   ringtone,
   isSaved,
-  onBack,
   onToggleSave,
   onOpenDownload,
   onOpenSetInstructions,
@@ -59,18 +57,6 @@ export function AudioPlayerScreen({
       aria-label={`Audio player for ${ringtone.title}`}
     >
       <div className="flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="Go back"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-          style={{
-            background: "var(--mobile-surface)",
-            borderColor: "var(--mobile-border)",
-          }}
-        >
-          <ArrowLeft size={18} />
-        </button>
         <span className="text-xs font-extrabold tracking-wide uppercase opacity-75">
           Now Playing Preview
         </span>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, RefreshCw, Search } from "lucide-react";
+import { RefreshCw, Search } from "lucide-react";
 import type { UploadedContent } from "../../components/UploadContentFlow";
 import {
   OWNED_ASSET_CATEGORY_OPTIONS,
@@ -28,7 +28,6 @@ const PAGE_SIZE = 10;
 export function AllOwnedItemsScreen({
   userId = null,
   localUploads,
-  onBack,
   onSelectOwnedAsset,
 }: AllOwnedItemsScreenProps) {
   const [sourceFilter, setSourceFilter] = useState<"all" | OwnershipSource>(
@@ -100,18 +99,6 @@ export function AllOwnedItemsScreen({
       <div className="flex flex-col gap-4 pb-6">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Go back"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <ArrowLeft size={19} />
-            </button>
             <div>
               <h1 className="text-xl font-extrabold tracking-tight">
                 All Owned Items

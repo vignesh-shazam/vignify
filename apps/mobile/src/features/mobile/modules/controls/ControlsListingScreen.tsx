@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
 import {
-  ArrowLeft,
   Bluetooth,
+  ChevronDown,
   Flashlight,
   Grid2x2,
   Loader2,
+  Lock,
   MoonStar,
+  Play,
   RefreshCw,
-  Search,
   SlidersHorizontal,
+  Sun,
+  Volume2,
   Wifi,
   X,
 } from "lucide-react";
@@ -17,7 +20,6 @@ import type {
   DiscoverySortMode,
 } from "../../core/domain/discoveryModels";
 import {
-  CONTROL_CATEGORIES,
   type ControlDeviceTargetId,
   type ControlFilterOptions,
   type ControlPackDetailRecord,
@@ -35,9 +37,9 @@ import { ControlPackCard } from "./ControlPackCard";
 type ControlsListingScreenProps = {
   initialCategory?: string;
   savedIds: readonly string[];
-  onBack: () => void;
+  onBack?: () => void;
   onOpenCategories: () => void;
-  onOpenSearch: () => void;
+  onOpenSearch?: () => void;
   onToggleSave: (pack: ControlPackDetailRecord) => void;
   onSelectPack: (pack: ControlPackDetailRecord) => void;
 };
@@ -45,21 +47,19 @@ type ControlsListingScreenProps = {
 const CATEGORY_TABS = [
   "All",
   "System",
+  "Media",
   "Glassmorphism",
   "Neon",
   "Quick Toggles",
   "Brightness",
   "Volume",
-  "Media",
   "Minimal",
 ] as const;
 
 export function ControlsListingScreen({
   initialCategory = "All",
   savedIds,
-  onBack,
   onOpenCategories,
-  onOpenSearch,
   onToggleSave,
   onSelectPack,
 }: ControlsListingScreenProps) {
@@ -72,6 +72,14 @@ export function ControlsListingScreen({
     sort: "trending",
     query: "",
   }));
+
+  const [demoToggles, setDemoToggles] = useState({
+    wifi: true,
+    bt: true,
+    dnd: false,
+    torch: false,
+    lock: true,
+  });
 
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [items, setItems] = useState<ControlPackDetailRecord[]>([]);
@@ -129,185 +137,269 @@ export function ControlsListingScreen({
     (filters.sort !== "trending" ? 1 : 0);
 
   return (
-    <section className="mobile-content" aria-label="Control packs catalog">
-      <div className="flex flex-col gap-4 pb-6">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Go back"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <ArrowLeft size={19} />
-            </button>
-            <div>
-              <h1 className="text-xl font-extrabold tracking-tight">Controls</h1>
-              <p className="text-xs" style={{ color: "var(--mobile-muted)" }}>
-                Quick-settings shades & toggle packs
-              </p>
-            </div>
-          </div>
+    <section
+      className="mobile-content vm-screen-enter"
+      aria-label="Control packs catalog"
+    >
+      <div className="flex flex-col gap-3.5 pb-6">
+        {/* Compact Header (No Back Arrow, No Search Icon, Smaller Colored Title) */}
+        <div className="vignify-wall-header">
+          <h1 className="vignify-screen-title">Controls</h1>
 
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={onOpenCategories}
               aria-label="Control categories"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
+              className="vignify-wall-header-btn"
             >
-              <Grid2x2 size={17} />
-            </button>
-            <button
-              type="button"
-              onClick={onOpenSearch}
-              aria-label="Search controls"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <Search size={17} />
+              <Grid2x2 size={15} />
             </button>
             <button
               type="button"
               onClick={() => void loadPage(filters, 0, "refresh")}
               aria-label="Refresh controls"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
+              className="vignify-wall-header-btn"
             >
               <RefreshCw
-                size={17}
+                size={15}
                 className={refreshing ? "vm-spin" : undefined}
               />
             </button>
           </div>
         </div>
 
-        <div className="vm-cosmic-hero p-4 text-white">
-          <div className="flex items-center justify-between gap-3">
-            <div className="space-y-2">
-              <h2 className="text-lg font-extrabold leading-tight tracking-tight">
-                Control Center
-              </h2>
-              <p className="text-[11px] text-purple-100/80">
-                Stylish &amp; functional quick toggle shades
-              </p>
+        {/* Category Pills ("All" | "System" | "Media" ...) */}
+        <div
+          className="vignify-wall-pills"
+          role="tablist"
+          aria-label="Control categories"
+        >
+          {CATEGORY_TABS.map((cat) => {
+            const active = filters.category.toLowerCase() === cat.toLowerCase();
+            return (
               <button
+                key={cat}
                 type="button"
-                onClick={() => {
-                  if (items[0]) onSelectPack(items[0]);
-                }}
-                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#d946ef] px-4 text-xs font-extrabold text-white shadow-[0_6px_18px_rgba(168,85,247,0.45)] transition active:scale-95"
+                role="tab"
+                aria-selected={active}
+                onClick={() =>
+                  setFilters((prev) => ({ ...prev, category: cat }))
+                }
+                className={`vignify-wall-pill${active ? " is-active" : ""}`}
               >
-                Apply Now →
+                {cat}
               </button>
-            </div>
-            <div
-              className="grid shrink-0 grid-cols-2 gap-1.5 rounded-2xl border border-white/20 bg-white/10 p-2 backdrop-blur-xl"
-              aria-hidden="true"
-            >
-              <span className="grid h-8 w-8 place-items-center rounded-xl bg-cyan-500/85 text-white">
-                <Wifi size={15} />
-              </span>
-              <span className="grid h-8 w-8 place-items-center rounded-xl bg-indigo-500/85 text-white">
-                <Bluetooth size={15} />
-              </span>
-              <span className="grid h-8 w-8 place-items-center rounded-xl bg-purple-600/85 text-white">
-                <MoonStar size={15} />
-              </span>
-              <span className="grid h-8 w-8 place-items-center rounded-xl bg-white/20 text-white">
-                <Flashlight size={15} />
-              </span>
-            </div>
-          </div>
+            );
+          })}
         </div>
 
-        <div className="space-y-2">
+        {/* Popular Controls 2x2 Bento Interactive Grid (No Hero Banner) */}
+        <div className="flex flex-col gap-2.5">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-extrabold tracking-wide uppercase opacity-80">
+            <h2 className="text-[13px] font-extrabold tracking-tight text-white">
               Popular Controls
             </h2>
             <button
               type="button"
               onClick={onOpenCategories}
-              className="text-xs font-bold text-purple-400"
+              className="text-xs font-bold text-[#c084fc]"
             >
-              All categories
+              See All →
             </button>
           </div>
-          <div className="flex gap-2.5 overflow-x-auto pb-1">
-            {CONTROL_CATEGORIES.map((cat) => (
+
+          <div className="grid grid-cols-2 gap-2.5">
+            {/* Tile 1: 4 Glossy Connectivity Toggles */}
+            <div className="vignify-bento-card grid grid-cols-2 gap-2 p-2.5">
               <button
-                key={cat.id}
+                type="button"
+                aria-label="Toggle Wi-Fi preview"
+                onClick={() =>
+                  setDemoToggles((p) => ({ ...p, wifi: !p.wifi }))
+                }
+                className={`grid h-11 place-items-center rounded-xl transition ${
+                  demoToggles.wifi
+                    ? "bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-[0_4px_14px_rgba(37,99,235,0.45)]"
+                    : "bg-white/10 text-slate-300"
+                }`}
+              >
+                <Wifi size={17} />
+              </button>
+              <button
+                type="button"
+                aria-label="Toggle Bluetooth preview"
+                onClick={() => setDemoToggles((p) => ({ ...p, bt: !p.bt }))}
+                className={`grid h-11 place-items-center rounded-xl transition ${
+                  demoToggles.bt
+                    ? "bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-[0_4px_14px_rgba(124,58,237,0.45)]"
+                    : "bg-white/10 text-slate-300"
+                }`}
+              >
+                <Bluetooth size={17} />
+              </button>
+              <button
+                type="button"
+                aria-label="Toggle Do Not Disturb preview"
+                onClick={() => setDemoToggles((p) => ({ ...p, dnd: !p.dnd }))}
+                className={`grid h-11 place-items-center rounded-xl transition ${
+                  demoToggles.dnd
+                    ? "bg-gradient-to-br from-purple-500 to-fuchsia-600 text-white shadow-[0_4px_14px_rgba(192,38,211,0.45)]"
+                    : "bg-white/10 text-slate-300"
+                }`}
+              >
+                <MoonStar size={17} />
+              </button>
+              <button
+                type="button"
+                aria-label="Toggle Torch preview"
+                onClick={() =>
+                  setDemoToggles((p) => ({ ...p, torch: !p.torch }))
+                }
+                className={`grid h-11 place-items-center rounded-xl transition ${
+                  demoToggles.torch
+                    ? "bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 shadow-[0_4px_14px_rgba(245,158,11,0.45)]"
+                    : "bg-white/10 text-slate-300"
+                }`}
+              >
+                <Flashlight size={17} />
+              </button>
+            </div>
+
+            {/* Tile 2: Pill Switch Rows */}
+            <div className="vignify-bento-card flex flex-col justify-between gap-2 p-2.5">
+              <button
                 type="button"
                 onClick={() =>
-                  setFilters((prev) => ({ ...prev, category: cat.id }))
+                  setDemoToggles((p) => ({ ...p, lock: !p.lock }))
                 }
-                className="flex min-w-[112px] shrink-0 flex-col items-start justify-between rounded-2xl border border-white/15 p-2.5 text-left text-white"
-                style={{ background: cat.accentGradient }}
+                className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-2.5 py-2 text-left"
               >
-                <span className="rounded-full bg-black/30 px-2 py-0.5 text-[9.5px] font-bold">
-                  {cat.baselineCount}+
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-100">
+                  <Lock size={12} className="text-cyan-300" />
+                  Rotate Lock
                 </span>
-                <strong className="mt-3 text-xs font-extrabold">{cat.id}</strong>
+                <span
+                  className={`h-4 w-7 rounded-full p-0.5 transition ${
+                    demoToggles.lock ? "bg-purple-500" : "bg-white/20"
+                  }`}
+                >
+                  <span
+                    className={`block h-3 w-3 rounded-full bg-white transition ${
+                      demoToggles.lock ? "translate-x-3" : "translate-x-0"
+                    }`}
+                  />
+                </span>
               </button>
-            ))}
+
+              <button
+                type="button"
+                onClick={() =>
+                  setFilters((prev) => ({ ...prev, category: "System" }))
+                }
+                className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-2.5 py-2 text-left"
+              >
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-100">
+                  <MoonStar size={12} className="text-purple-300" />
+                  OLED Shade
+                </span>
+                <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+              </button>
+            </div>
+
+            {/* Tile 3: Brightness & Volume Pill Sliders */}
+            <button
+              type="button"
+              onClick={() =>
+                setFilters((prev) => ({ ...prev, category: "Brightness" }))
+              }
+              className="vignify-bento-card flex items-stretch justify-between gap-2 p-2.5 text-left"
+            >
+              <div className="flex flex-1 flex-col items-center justify-end overflow-hidden rounded-xl bg-white/10 p-1">
+                <div className="flex h-14 w-full items-end justify-center rounded-lg bg-gradient-to-t from-sky-500 to-cyan-300 pb-1.5 text-slate-950">
+                  <Sun size={14} />
+                </div>
+              </div>
+              <div className="flex flex-1 flex-col items-center justify-end overflow-hidden rounded-xl bg-white/10 p-1">
+                <div className="flex h-11 w-full items-end justify-center rounded-lg bg-gradient-to-t from-purple-600 to-fuchsia-400 pb-1.5 text-white">
+                  <Volume2 size={14} />
+                </div>
+              </div>
+            </button>
+
+            {/* Tile 4: Media Quick Card */}
+            <button
+              type="button"
+              onClick={() =>
+                setFilters((prev) => ({ ...prev, category: "Media" }))
+              }
+              className="vignify-bento-card relative flex flex-col justify-between overflow-hidden p-2.5 text-left"
+            >
+              <img
+                src="/images/live-wallpapers/tile-fantasy.jpg"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-70"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+              <span className="relative z-10 inline-flex w-fit items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[9.5px] font-bold text-cyan-200 backdrop-blur">
+                Media Shade
+              </span>
+              <div className="relative z-10 flex items-center justify-between pt-6 text-white">
+                <span className="truncate text-[11px] font-extrabold">
+                  Now Playing
+                </span>
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-purple-600 text-white shadow">
+                  <Play size={12} fill="currentColor" />
+                </span>
+              </div>
+            </button>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="flex flex-1 gap-1.5 overflow-x-auto pb-1">
-            {CATEGORY_TABS.map((cat) => {
-              const active =
-                filters.category.toLowerCase() === cat.toLowerCase();
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() =>
-                    setFilters((prev) => ({ ...prev, category: cat }))
-                  }
-                  className={`vm-cosmic-pill min-h-[36px] shrink-0 rounded-full px-3 text-xs font-bold ${
-                    active ? "is-active" : ""
-                  }`}
-                >
-                  {cat}
-                </button>
-              );
-            })}
+        {/* Filter Bar */}
+        <div className="vignify-wall-toolbar">
+          <div className="flex min-w-0 items-center gap-2">
+            <label className="vignify-wall-select-wrap">
+              <span className="sr-only">Filter controls by price</span>
+              <select
+                aria-label="Filter controls by price"
+                value={filters.pricing}
+                onChange={(e) =>
+                  setFilters((prev) => ({
+                    ...prev,
+                    pricing: e.target.value as DiscoveryPricingFilter,
+                  }))
+                }
+                className="vignify-wall-select"
+              >
+                <option value="all">All</option>
+                <option value="free">Free</option>
+                <option value="premium">Premium</option>
+              </select>
+              <ChevronDown
+                size={13}
+                className="vignify-wall-select-chevron"
+                aria-hidden="true"
+              />
+            </label>
+
+            <button
+              type="button"
+              onClick={() => setFilterSheetOpen(true)}
+              aria-label="Open control filters"
+              className={`vignify-wall-more-btn${activeFilterCount > 0 ? " is-active" : ""}`}
+            >
+              <SlidersHorizontal size={14} aria-hidden="true" />
+              <span>
+                Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
+              </span>
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setFilterSheetOpen(true)}
-            aria-label="Open control filters"
-            className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-bold"
-            style={{
-              borderColor:
-                activeFilterCount > 0 ? "#c084fc" : "var(--mobile-border)",
-              background:
-                activeFilterCount > 0
-                  ? "rgba(168,85,247,0.22)"
-                  : "var(--mobile-surface)",
-            }}
-          >
-            <SlidersHorizontal size={14} />
-            <span>
-              Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
-            </span>
-          </button>
+
+          <span className="text-[11px] font-semibold text-[#a6add4]">
+            {items.length} packs
+          </span>
         </div>
 
         {errorMessage && (

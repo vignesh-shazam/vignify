@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, Download, ShieldCheck } from "lucide-react";
+import { Download, ShieldCheck } from "lucide-react";
 import {
   LAUNCHER_APPLY_GUIDES,
   evaluateIconPackEntitlement,
@@ -19,7 +19,6 @@ type ApplyIconsScreenProps = {
 export function ApplyIconsScreen({
   pack,
   currentUserId,
-  onBack,
   onOpenDownload,
 }: ApplyIconsScreenProps) {
   const [expandedLauncherId, setExpandedLauncherId] = useState<string>(
@@ -40,18 +39,6 @@ export function ApplyIconsScreen({
       aria-label="Apply Icons Instructions"
     >
       <div className="flex items-center gap-2.5">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="Go back"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-          style={{
-            background: "var(--mobile-surface)",
-            borderColor: "var(--mobile-border)",
-          }}
-        >
-          <ArrowLeft size={18} />
-        </button>
         <div>
           <h1 className="text-xl font-extrabold tracking-tight">
             Apply Icon Pack

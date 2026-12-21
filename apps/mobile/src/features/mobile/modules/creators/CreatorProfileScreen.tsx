@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ArrowLeft,
   BadgeCheck,
   Calendar,
   Download,
@@ -163,18 +162,6 @@ export function CreatorProfileScreen({
       <section className="mobile-content" aria-label="Creator Profile">
         <div className="flex flex-col gap-4 pb-6">
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Go back"
-              className="grid h-11 w-11 place-items-center rounded-2xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <ArrowLeft size={19} />
-            </button>
             <h1 className="text-xl font-extrabold">Creator Profile</h1>
           </div>
           <MobileStatusView
@@ -192,18 +179,6 @@ export function CreatorProfileScreen({
       <section className="mobile-content" aria-label="Creator Profile">
         <div className="flex flex-col gap-4 pb-6">
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Go back"
-              className="grid h-11 w-11 place-items-center rounded-2xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <ArrowLeft size={19} />
-            </button>
             <h1 className="text-xl font-extrabold">Creator Not Found</h1>
           </div>
           <MobileStatusView
@@ -229,18 +204,6 @@ export function CreatorProfileScreen({
       <div className="flex flex-col gap-4 pb-6">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Go back"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <ArrowLeft size={19} />
-            </button>
             <div className="min-w-0">
               <h1 className="truncate text-lg font-extrabold tracking-tight">
                 {profile.displayName}

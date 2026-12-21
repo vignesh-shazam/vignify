@@ -1,12 +1,10 @@
 import { useState } from "react";
 import {
-  ArrowLeft,
   Clock3,
   Flame,
   LayoutGrid,
   List,
   RefreshCw,
-  Search,
 } from "lucide-react";
 import {
   MOBILE_DISCOVERY_CATEGORIES,
@@ -23,8 +21,8 @@ type DiscoveryFeedScreenProps = {
   mode: "trending" | "latest";
   initialCategory?: DiscoveryCategorySlug;
   savedIds: readonly string[];
-  onBack: () => void;
-  onOpenSearch: () => void;
+  onBack?: () => void;
+  onOpenSearch?: () => void;
   onToggleSave: (id: string) => void;
   onSelect: (item: DiscoveryItem) => void;
 };
@@ -33,8 +31,6 @@ export function DiscoveryFeedScreen({
   mode,
   initialCategory = "all",
   savedIds,
-  onBack,
-  onOpenSearch,
   onToggleSave,
   onSelect,
 }: DiscoveryFeedScreenProps) {
@@ -63,56 +59,29 @@ export function DiscoveryFeedScreen({
         onRefresh={feed.refresh}
       >
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Go back"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
-            >
-              <ArrowLeft size={18} />
-            </button>
-            <div>
-              <h1 className="inline-flex items-center gap-1.5 text-xl font-extrabold tracking-tight">
-                {isTrending ? (
-                  <Flame size={18} className="text-orange-400" aria-hidden="true" />
-                ) : (
-                  <Clock3 size={18} className="text-cyan-400" aria-hidden="true" />
-                )}
-                <span>{isTrending ? "Trending" : "Latest"}</span>
-              </h1>
-              <p className="text-xs" style={{ color: "var(--mobile-muted)" }}>
-                {isTrending
-                  ? `Ranked by downloads & likes · ${getCategoryDisplayName(category)}`
-                  : `Most recently published · ${getCategoryDisplayName(category)}`}
-              </p>
-            </div>
+          <div>
+            <h1 className="vignify-screen-title inline-flex items-center gap-1.5">
+              {isTrending ? (
+                <Flame size={15} className="text-orange-400" aria-hidden="true" />
+              ) : (
+                <Clock3 size={15} className="text-cyan-400" aria-hidden="true" />
+              )}
+              <span>{isTrending ? "Trending" : "Latest"}</span>
+            </h1>
+            <p className="text-xs" style={{ color: "var(--mobile-muted)" }}>
+              {isTrending
+                ? `Ranked by downloads & likes · ${getCategoryDisplayName(category)}`
+                : `Most recently published · ${getCategoryDisplayName(category)}`}
+            </p>
           </div>
 
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={onOpenSearch}
-              aria-label="Search items"
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
-            >
-              <Search size={15} />
-            </button>
-            <button
-              type="button"
-              onClick={() => void feed.refresh()}
-              aria-label={`Refresh ${mode} feed`}
-              className="grid h-10 w-10 place-items-center rounded-xl border"
-              style={{
-                background: "var(--mobile-surface)",
+          <button
+            type="button"
+            onClick={() => void feed.refresh()}
+            aria-label={`Refresh ${mode} feed`}
+            className="grid h-10 w-10 place-items-center rounded-xl border"
+            style={{
+              background: "var(--mobile-surface)",
                 borderColor: "var(--mobile-border)",
               }}
             >
@@ -121,7 +90,6 @@ export function DiscoveryFeedScreen({
                 className={feed.refreshing ? "vm-spin" : undefined}
               />
             </button>
-          </div>
         </div>
 
         <div

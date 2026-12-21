@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, LayoutGrid, List, RefreshCw, Search } from "lucide-react";
+import { LayoutGrid, List, RefreshCw, Search } from "lucide-react";
 import {
   MOBILE_DISCOVERY_CATEGORIES,
   getCategoryDisplayName,
@@ -16,7 +16,7 @@ type SearchResultsScreenProps = {
   query: string;
   category: DiscoveryCategorySlug;
   savedIds: readonly string[];
-  onBackToSearch: () => void;
+  onBackToSearch?: () => void;
   onEditSearch: () => void;
   onCategoryChange: (category: DiscoveryCategorySlug) => void;
   onResetSearch: () => void;
@@ -28,7 +28,6 @@ export function SearchResultsScreen({
   query,
   category,
   savedIds,
-  onBackToSearch,
   onEditSearch,
   onCategoryChange,
   onResetSearch,
@@ -61,19 +60,6 @@ export function SearchResultsScreen({
         onRefresh={results.refresh}
       >
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onBackToSearch}
-            aria-label="Back to search"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-            style={{
-              background: "var(--mobile-surface)",
-              borderColor: "var(--mobile-border)",
-            }}
-          >
-            <ArrowLeft size={18} />
-          </button>
-
           <button
             type="button"
             onClick={onEditSearch}

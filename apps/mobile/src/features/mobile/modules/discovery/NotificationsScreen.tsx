@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  ArrowLeft,
   Bell,
   CheckCheck,
   Heart,
@@ -61,7 +60,6 @@ export function NotificationsScreen({
   networkStatus,
   errorMessage,
   fromCache,
-  onBack,
   onRefresh,
   onMarkRead,
   onMarkAllRead,
@@ -87,18 +85,6 @@ export function NotificationsScreen({
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Go back"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-              style={{
-                background: "var(--mobile-surface)",
-                borderColor: "var(--mobile-border)",
-              }}
-            >
-              <ArrowLeft size={18} />
-            </button>
             <div>
               <h1 className="text-xl font-extrabold tracking-tight">
                 Notifications

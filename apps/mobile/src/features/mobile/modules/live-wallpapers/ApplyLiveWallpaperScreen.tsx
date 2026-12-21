@@ -1,7 +1,6 @@
 import { useState } from "react";
 import {
   ArrowDownToLine,
-  ArrowLeft,
   BatteryCharging,
   CheckCircle2,
   Crown,
@@ -35,7 +34,6 @@ type ApplyLiveWallpaperScreenProps = {
 export function ApplyLiveWallpaperScreen({
   wallpaper,
   currentUserId = null,
-  onBack,
   onOpenDownload,
   onStartCheckout,
 }: ApplyLiveWallpaperScreenProps) {
@@ -99,18 +97,6 @@ export function ApplyLiveWallpaperScreen({
       <div className="flex flex-col gap-4 pb-6">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onBack}
-              aria-label="Go back"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border"
-              style={{
-                borderColor: "var(--mobile-border)",
-                background: "var(--mobile-surface)",
-              }}
-            >
-              <ArrowLeft size={19} />
-            </button>
             <div>
               <h1 className="text-lg font-extrabold tracking-tight">
                 Apply Live Wallpaper
