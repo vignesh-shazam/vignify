@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Crown, Heart, HeartCrack } from "lucide-react";
-import { formatCompactCount } from "../../core/domain/discoveryModels.ts";
 
 export type LikeBurstKind = "like" | "unlike" | null;
 
@@ -10,14 +9,6 @@ export function formatCardPriceLabel(
 ): string {
   if (isFree || priceInr <= 0) return "Free";
   return `₹${Math.round(priceInr)}`;
-}
-
-export function formatCardLikeCount(
-  baseLikesCount: number,
-  isSaved: boolean,
-): string {
-  const safeBase = Number.isFinite(baseLikesCount) ? baseLikesCount : 0;
-  return formatCompactCount(Math.max(0, safeBase + (isSaved ? 1 : 0)));
 }
 
 export function useLikeBurst() {
@@ -113,13 +104,11 @@ export function CardPriceBadge({
 
 export function CardLikeButton({
   isSaved,
-  likesCount,
   label,
   compact = false,
   onToggle,
 }: {
   isSaved: boolean;
-  likesCount: number;
   label: string;
   compact?: boolean;
   onToggle: () => void;
@@ -133,24 +122,20 @@ export function CardLikeButton({
       }}
       aria-label={isSaved ? `Unlike ${label}` : `Like ${label}`}
       aria-pressed={isSaved}
-      className={`inline-flex shrink-0 items-center gap-1 rounded-full border backdrop-blur-md transition-transform active:scale-90 ${
-        compact
-          ? "px-1.5 py-0.5 text-[9px] font-bold"
-          : "px-2 py-1 text-[10.5px] font-bold"
-      } ${
-        isSaved
-          ? "border-pink-400/75 bg-pink-500/30 text-pink-100"
-          : "border-white/25 bg-black/60 text-white"
+      className={`inline-flex shrink-0 items-center justify-center bg-transparent p-0 transition-transform duration-150 hover:scale-110 active:scale-75 ${
+        compact ? "h-6 w-6" : "h-7 w-7"
       }`}
     >
       <Heart
-        size={compact ? 10 : 12}
-        className={isSaved ? "fill-pink-500 text-pink-400" : "text-white"}
+        size={compact ? 15 : 17}
+        strokeWidth={2.2}
+        className={
+          isSaved
+            ? "fill-pink-500 text-pink-400 drop-shadow-[0_2px_8px_rgba(236,72,153,0.8)]"
+            : "text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]"
+        }
         aria-hidden="true"
       />
-      <span className="tabular-nums">
-        {formatCardLikeCount(likesCount, isSaved)}
-      </span>
     </button>
   );
 }

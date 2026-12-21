@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Bluetooth,
   Flashlight,
@@ -28,6 +28,7 @@ import { MobileButton } from "../../shared/ui/MobileButton";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner";
 import { MobileStatusView } from "../../shared/ui/MobileStatusView";
 import { ModuleFeedFooter } from "../../shared/ui/ModuleFeedFooter";
+import { ModuleFilterPopover } from "../../shared/ui/ModuleFilterPopover";
 import { DiscoveryPullToRefresh } from "../discovery/DiscoveryPullToRefresh";
 import { ControlPackCard } from "./ControlPackCard";
 
@@ -79,6 +80,7 @@ export function ControlsListingScreen({
   });
 
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const filterBtnRef = useRef<HTMLButtonElement | null>(null);
   const [items, setItems] = useState<ControlPackDetailRecord[]>([]);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(false);
@@ -143,9 +145,11 @@ export function ControlsListingScreen({
           <h1 className="vignify-screen-title">Controls</h1>
 
           <button
+            ref={filterBtnRef}
             type="button"
-            onClick={() => setFilterSheetOpen(true)}
+            onClick={() => setFilterSheetOpen((prev) => !prev)}
             aria-label="Open control filters"
+            aria-expanded={filterSheetOpen}
             className={`vignify-wall-header-btn${activeFilterCount > 0 ? " is-active" : ""}`}
           >
             <SlidersHorizontal size={15} aria-hidden="true" />
@@ -402,20 +406,14 @@ export function ControlsListingScreen({
         </DiscoveryPullToRefresh>
       </div>
 
-      {filterSheetOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Filter control packs"
-        >
-          <div
-            className="w-full max-w-md space-y-4 rounded-3xl border p-4"
-            style={{
-              borderColor: "var(--mobile-border)",
-              background: "var(--mobile-bg)",
-            }}
-          >
+      <ModuleFilterPopover
+        open={filterSheetOpen}
+        anchorRef={filterBtnRef}
+        ariaLabel="Filter control packs"
+        variant="surface"
+        onClose={() => setFilterSheetOpen(false)}
+      >
+        <div className="space-y-4">
             <div className="flex items-center justify-between">
               <strong className="text-base font-extrabold">
                 Filter Control Packs
@@ -613,9 +611,8 @@ export function ControlsListingScreen({
             >
               Apply Filters
             </MobileButton>
-          </div>
         </div>
-      )}
+      </ModuleFilterPopover>
     </section>
   );
 }

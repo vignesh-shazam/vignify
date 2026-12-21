@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import {
   MOBILE_DISCOVERY_CATEGORIES,
@@ -8,6 +8,7 @@ import {
   type DiscoveryPricingFilter,
 } from "../../core/domain/discoveryModels.ts";
 import { MobileButton } from "../../shared/ui/MobileButton.tsx";
+import { ModuleFilterPopover } from "../../shared/ui/ModuleFilterPopover.tsx";
 import { DiscoveryFeedGrid } from "./DiscoveryFeedGrid.tsx";
 import { DiscoveryPullToRefresh } from "./DiscoveryPullToRefresh.tsx";
 import { usePaginatedDiscovery } from "./usePaginatedDiscovery.ts";
@@ -35,6 +36,7 @@ export function DiscoveryFeedScreen({
     useState<DiscoveryPricingFilter>("all");
   const [layoutMode, setLayoutMode] = useState<"grid" | "row">("grid");
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const filterBtnRef = useRef<HTMLButtonElement | null>(null);
 
   const feed = usePaginatedDiscovery({
     sort: mode,
@@ -62,9 +64,11 @@ export function DiscoveryFeedScreen({
           </h1>
 
           <button
+            ref={filterBtnRef}
             type="button"
-            onClick={() => setFilterSheetOpen(true)}
+            onClick={() => setFilterSheetOpen((prev) => !prev)}
             aria-label={`Open ${mode} filters`}
+            aria-expanded={filterSheetOpen}
             className={`vignify-wall-header-btn${hasActiveFilters ? " is-active" : ""}`}
           >
             <SlidersHorizontal size={15} aria-hidden="true" />
@@ -130,14 +134,14 @@ export function DiscoveryFeedScreen({
         />
       </DiscoveryPullToRefresh>
 
-      {filterSheetOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-3 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${isTrending ? "Trending" : "Latest"} filters`}
-        >
-          <div className="vm-cosmic-card flex w-full max-w-[440px] flex-col gap-4 rounded-3xl p-5 shadow-2xl">
+      <ModuleFilterPopover
+        open={filterSheetOpen}
+        anchorRef={filterBtnRef}
+        ariaLabel={`${isTrending ? "Trending" : "Latest"} filters`}
+        variant="cosmic"
+        onClose={() => setFilterSheetOpen(false)}
+      >
+        <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-extrabold text-white">
                 {isTrending ? "Trending Filters" : "Latest Filters"}
@@ -224,9 +228,8 @@ export function DiscoveryFeedScreen({
                 Apply Filters
               </MobileButton>
             </div>
-          </div>
         </div>
-      )}
+      </ModuleFilterPopover>
     </section>
   );
 }

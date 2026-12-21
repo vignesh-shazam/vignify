@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   BookmarkCheck,
   CloudSun,
@@ -26,6 +26,7 @@ import { MobileButton } from "../../shared/ui/MobileButton";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner";
 import { MobileStatusView } from "../../shared/ui/MobileStatusView";
 import { ModuleFeedFooter } from "../../shared/ui/ModuleFeedFooter";
+import { ModuleFilterPopover } from "../../shared/ui/ModuleFilterPopover";
 import { DiscoveryPullToRefresh } from "../discovery/DiscoveryPullToRefresh";
 import { WidgetCatalogCard } from "./WidgetCatalogCard";
 
@@ -74,6 +75,7 @@ export function WidgetsListingScreen({
     initialCategory || "All",
   );
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const filterBtnRef = useRef<HTMLButtonElement | null>(null);
   const [savedConfigsOnly, setSavedConfigsOnly] = useState(false);
   const [items, setItems] = useState<WidgetDetailRecord[]>([]);
   const [page, setPage] = useState(0);
@@ -169,9 +171,11 @@ export function WidgetsListingScreen({
           <h1 className="vignify-screen-title">Widgets</h1>
 
           <button
+            ref={filterBtnRef}
             type="button"
-            onClick={() => setFilterSheetOpen(true)}
+            onClick={() => setFilterSheetOpen((prev) => !prev)}
             aria-label="Open widget filters"
+            aria-expanded={filterSheetOpen}
             className={`vignify-wall-header-btn${activeFilterCount > 0 ? " is-active" : ""}`}
           >
             <SlidersHorizontal size={15} aria-hidden="true" />
@@ -444,20 +448,14 @@ export function WidgetsListingScreen({
         </DiscoveryPullToRefresh>
       </div>
 
-      {filterSheetOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Widget filter options"
-        >
-          <div
-            className="w-full max-w-md space-y-4 rounded-3xl border p-4"
-            style={{
-              borderColor: "var(--mobile-border)",
-              background: "var(--mobile-bg)",
-            }}
-          >
+      <ModuleFilterPopover
+        open={filterSheetOpen}
+        anchorRef={filterBtnRef}
+        ariaLabel="Widget filter options"
+        variant="surface"
+        onClose={() => setFilterSheetOpen(false)}
+      >
+        <div className="space-y-4">
             <div className="flex items-center justify-between">
               <strong className="text-base font-extrabold">Filter Widgets</strong>
               <div className="flex items-center gap-1.5">
@@ -655,9 +653,8 @@ export function WidgetsListingScreen({
             >
               Apply Filters
             </MobileButton>
-          </div>
         </div>
-      )}
+      </ModuleFilterPopover>
     </section>
   );
 }

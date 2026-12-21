@@ -8,7 +8,6 @@ import {
   CardLikeButton,
   CardPriceBadge,
   LikeBurstOverlay,
-  formatCardLikeCount,
   useLikeBurst,
 } from "../../shared/ui/LikeBurstOverlay.tsx";
 
@@ -111,7 +110,6 @@ export function DiscoveryAssetCard({
 
           <CardLikeButton
             isSaved={isSaved}
-            likesCount={item.likesCount}
             label={item.title}
             onToggle={handleToggleLike}
           />
@@ -170,7 +168,6 @@ export function DiscoveryAssetCard({
             <CardLikeButton
               compact
               isSaved={isSaved}
-              likesCount={item.likesCount}
               label={item.title}
               onToggle={handleToggleLike}
             />
@@ -249,16 +246,19 @@ export function DiscoveryAssetCard({
           )}
 
           {displayOnly ? (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/20 bg-black/55 px-1.5 py-0.5 text-[9.5px] font-bold text-white backdrop-blur-md tabular-nums">
-              <Heart size={10} aria-hidden="true" />
-              <span>{formatCardLikeCount(item.likesCount, false)}</span>
+            <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center text-white">
+              <Heart
+                size={15}
+                strokeWidth={2.2}
+                className="drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]"
+                aria-hidden="true"
+              />
             </span>
           ) : (
             <div className="pointer-events-auto shrink-0">
               <CardLikeButton
                 compact
                 isSaved={isSaved}
-                likesCount={item.likesCount}
                 label={item.title}
                 onToggle={handleToggleLike}
               />

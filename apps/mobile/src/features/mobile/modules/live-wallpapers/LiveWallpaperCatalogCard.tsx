@@ -83,7 +83,6 @@ export function LiveWallpaperCatalogCard({
             <CardLikeButton
               compact
               isSaved={isSaved}
-              likesCount={wallpaper.likesCount}
               label={wallpaper.title}
               onToggle={handleToggleLike}
             />
@@ -140,7 +139,6 @@ export function LiveWallpaperCatalogCard({
 
         <CardLikeButton
           isSaved={isSaved}
-          likesCount={wallpaper.likesCount}
           label={wallpaper.title}
           onToggle={handleToggleLike}
         />

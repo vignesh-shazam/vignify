@@ -15,6 +15,7 @@ import { MobileButton } from "../../shared/ui/MobileButton.tsx";
 import { MobileFeedbackBanner } from "../../shared/ui/MobileFeedbackBanner.tsx";
 import { MobileStatusView } from "../../shared/ui/MobileStatusView.tsx";
 import { ModuleFeedFooter } from "../../shared/ui/ModuleFeedFooter.tsx";
+import { ModuleFilterPopover } from "../../shared/ui/ModuleFilterPopover.tsx";
 import { DiscoveryPullToRefresh } from "../discovery/DiscoveryPullToRefresh.tsx";
 import { RingtoneCatalogCard } from "./RingtoneCatalogCard.tsx";
 import { useRingtonePlayer } from "./useRingtonePlayer.ts";
@@ -65,6 +66,7 @@ export function RingtonesListingScreen({
   }));
 
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const filterBtnRef = useRef<HTMLButtonElement | null>(null);
   const [items, setItems] = useState<RingtoneDetailRecord[]>([]);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(false);
@@ -172,9 +174,11 @@ export function RingtonesListingScreen({
           <h1 className="vignify-screen-title">Ringtones</h1>
 
           <button
+            ref={filterBtnRef}
             type="button"
-            onClick={() => setFilterSheetOpen(true)}
+            onClick={() => setFilterSheetOpen((prev) => !prev)}
             aria-label="Open audio filters"
+            aria-expanded={filterSheetOpen}
             className={`vignify-wall-header-btn${activeFilterCount > 0 ? " is-active" : ""}`}
           >
             <SlidersHorizontal size={15} aria-hidden="true" />
@@ -279,21 +283,14 @@ export function RingtonesListingScreen({
         )}
       </DiscoveryPullToRefresh>
 
-      {filterSheetOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Ringtone filters"
-        >
-          <div
-            className="flex w-full max-w-[440px] flex-col gap-4 rounded-3xl border p-5 shadow-2xl"
-            style={{
-              background: "var(--mobile-bg)",
-              borderColor: "var(--mobile-border)",
-              color: "var(--mobile-text)",
-            }}
-          >
+      <ModuleFilterPopover
+        open={filterSheetOpen}
+        anchorRef={filterBtnRef}
+        ariaLabel="Ringtone filters"
+        variant="surface"
+        onClose={() => setFilterSheetOpen(false)}
+      >
+        <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-extrabold">Audio Filters</h2>
               <div className="flex items-center gap-1.5">
@@ -450,9 +447,8 @@ export function RingtonesListingScreen({
                 Show Results ({items.length})
               </MobileButton>
             </div>
-          </div>
         </div>
-      )}
+      </ModuleFilterPopover>
     </section>
   );
 }

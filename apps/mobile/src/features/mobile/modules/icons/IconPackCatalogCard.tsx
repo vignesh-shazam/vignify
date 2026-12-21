@@ -89,7 +89,6 @@ export function IconPackCatalogCard({
 
           <CardLikeButton
             isSaved={isSaved}
-            likesCount={pack.likesCount}
             label={pack.title}
             onToggle={handleToggleLike}
           />
@@ -149,7 +148,6 @@ export function IconPackCatalogCard({
         <CardLikeButton
           compact
           isSaved={isSaved}
-          likesCount={pack.likesCount}
           label={pack.title}
           onToggle={handleToggleLike}
         />

@@ -115,7 +115,6 @@ export function ThemeCatalogCard({
 
           <CardLikeButton
             isSaved={isSaved}
-            likesCount={theme.likesCount}
             label={theme.title}
             onToggle={handleToggleLike}
           />
@@ -186,7 +185,6 @@ export function ThemeCatalogCard({
           <CardLikeButton
             compact
             isSaved={isSaved}
-            likesCount={theme.likesCount}
             label={theme.title}
             onToggle={handleToggleLike}
           />

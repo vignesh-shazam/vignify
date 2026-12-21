@@ -78,7 +78,6 @@ export function WidgetCatalogCard({
 
         <CardLikeButton
           isSaved={isSaved}
-          likesCount={widget.likesCount}
           label={widget.title}
           onToggle={handleToggleLike}
         />

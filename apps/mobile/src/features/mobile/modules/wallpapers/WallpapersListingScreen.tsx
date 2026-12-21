@@ -13,6 +13,7 @@ import type {
 import type { DiscoveryNetworkStatus } from "../../core/services/mobileDiscoveryService.ts";
 import { fetchWallpapersCatalogPage } from "../../core/services/mobileWallpaperService.ts";
 import { MobileButton } from "../../shared/ui/MobileButton.tsx";
+import { ModuleFilterPopover } from "../../shared/ui/ModuleFilterPopover.tsx";
 import { DiscoveryFeedGrid } from "../discovery/DiscoveryFeedGrid.tsx";
 import { DiscoveryPullToRefresh } from "../discovery/DiscoveryPullToRefresh.tsx";
 
@@ -61,6 +62,7 @@ export function WallpapersListingScreen({
   }));
 
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const filterBtnRef = useRef<HTMLButtonElement | null>(null);
   const [layoutMode, setLayoutMode] = useState<"grid" | "row">("grid");
 
   const [items, setItems] = useState<DiscoveryItem[]>([]);
@@ -154,9 +156,11 @@ export function WallpapersListingScreen({
           <h1 className="vignify-screen-title">Wallpapers</h1>
 
           <button
+            ref={filterBtnRef}
             type="button"
-            onClick={() => setFilterSheetOpen(true)}
+            onClick={() => setFilterSheetOpen((prev) => !prev)}
             aria-label="Open wallpaper filters"
+            aria-expanded={filterSheetOpen}
             className={`vignify-wall-header-btn${activeFilterCount > 0 ? " is-active" : ""}`}
           >
             <SlidersHorizontal size={15} aria-hidden="true" />
@@ -223,14 +227,14 @@ export function WallpapersListingScreen({
         />
       </DiscoveryPullToRefresh>
 
-      {filterSheetOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-3 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Wallpaper filters"
-        >
-          <div className="vm-cosmic-card flex w-full max-w-[440px] flex-col gap-4 rounded-3xl p-5 shadow-2xl">
+      <ModuleFilterPopover
+        open={filterSheetOpen}
+        anchorRef={filterBtnRef}
+        ariaLabel="Wallpaper filters"
+        variant="cosmic"
+        onClose={() => setFilterSheetOpen(false)}
+      >
+        <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-extrabold text-white">
                 Wallpaper Filters
@@ -411,9 +415,8 @@ export function WallpapersListingScreen({
                 Show Results ({items.length})
               </MobileButton>
             </div>
-          </div>
         </div>
-      )}
+      </ModuleFilterPopover>
     </section>
   );
 }

@@ -87,7 +87,6 @@ export function ControlPackCard({
 
         <CardLikeButton
           isSaved={isSaved}
-          likesCount={pack.likesCount}
           label={pack.title}
           onToggle={handleToggleLike}
         />

@@ -135,7 +135,6 @@ export function RingtoneCatalogCard({
 
         <CardLikeButton
           isSaved={isSaved}
-          likesCount={ringtone.likesCount}
           label={ringtone.title}
           onToggle={handleToggleLike}
         />
