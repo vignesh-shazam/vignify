@@ -1809,17 +1809,34 @@ export default function MobileApp() {
   return (
     <main className="mobile-app" data-mobile-theme={theme} ref={mainRef}>
       <header className="mobile-header">
-        <button
-          type="button"
-          className="mobile-icon-button mobile-menu-button"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          onClick={() => {
-            setMenuOpen((open) => !open);
-            setThemeMenuOpen(false);
-          }}
-        >
-          {menuOpen ? <X size={20} /> : <Menu size={20} />}
-        </button>
+        <div className="mobile-header-left">
+          <button
+            type="button"
+            className="mobile-icon-button mobile-menu-button"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            onClick={() => {
+              setMenuOpen((open) => !open);
+              setThemeMenuOpen(false);
+            }}
+          >
+            {menuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+
+          <button
+            type="button"
+            className="mobile-theme-button"
+            aria-label="Choose appearance theme"
+            aria-haspopup="menu"
+            aria-expanded={themeMenuOpen}
+            title="Choose theme"
+            onClick={() => {
+              setThemeMenuOpen((open) => !open);
+              setMenuOpen(false);
+            }}
+          >
+            <CurrentThemeIcon size={18} />
+          </button>
+        </div>
 
         <a
           className="mobile-brand"
@@ -1836,20 +1853,6 @@ export default function MobileApp() {
         </a>
 
         <div className="mobile-theme-actions">
-          <button
-            type="button"
-            className="mobile-theme-button"
-            aria-label="Choose appearance theme"
-            aria-haspopup="menu"
-            aria-expanded={themeMenuOpen}
-            title="Choose theme"
-            onClick={() => {
-              setThemeMenuOpen((open) => !open);
-              setMenuOpen(false);
-            }}
-          >
-            <CurrentThemeIcon size={18} />
-          </button>
 
           <button
             type="button"

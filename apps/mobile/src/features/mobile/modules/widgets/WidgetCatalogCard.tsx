@@ -1,6 +1,10 @@
-import { Crown, ArrowDownToLine, Heart } from "lucide-react";
 import type { WidgetDetailRecord } from "../../core/domain/widgetModels";
-import { formatWidgetLikes } from "../../core/services/mobileWidgetService";
+import {
+  CardLikeButton,
+  CardPriceBadge,
+  LikeBurstOverlay,
+  useLikeBurst,
+} from "../../shared/ui/LikeBurstOverlay.tsx";
 import { WidgetLivePreviewCanvas } from "./WidgetLivePreviewCanvas";
 
 type WidgetCatalogCardProps = {
@@ -16,10 +20,19 @@ export function WidgetCatalogCard({
   onSelect,
   onToggleSave,
 }: WidgetCatalogCardProps) {
+  const { burstKind, triggerLikeBurst } = useLikeBurst();
+
+  function handleToggleLike() {
+    triggerLikeBurst(!isSaved);
+    onToggleSave(widget);
+  }
+
   return (
     <article
-      className="vm-cosmic-card flex flex-col gap-2.5 overflow-hidden rounded-2xl p-3"
+      className="vm-cosmic-card relative flex flex-col gap-2.5 overflow-hidden rounded-2xl p-3"
     >
+      <LikeBurstOverlay kind={burstKind} />
+
       <div className="flex items-center justify-between gap-2">
         <span
           className="truncate text-[11px] font-bold"
@@ -27,16 +40,7 @@ export function WidgetCatalogCard({
         >
           {widget.creatorHandle}
         </span>
-        <span
-          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
-            widget.isFree
-              ? "bg-emerald-500/20 text-emerald-300"
-              : "vm-premium-pill"
-          }`}
-        >
-          {!widget.isFree && <Crown size={10} />}
-          {widget.isFree ? "Free" : `₹${Math.round(widget.priceInr)}`}
-        </span>
+        <CardPriceBadge isFree={widget.isFree} priceInr={widget.priceInr} />
       </div>
 
       <div
@@ -55,7 +59,7 @@ export function WidgetCatalogCard({
         <WidgetLivePreviewCanvas widget={widget} compact />
       </div>
 
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-end justify-between gap-2">
         <button
           type="button"
           onClick={() => onSelect(widget)}
@@ -72,42 +76,12 @@ export function WidgetCatalogCard({
           </span>
         </button>
 
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggleSave(widget);
-          }}
-          aria-label={
-            isSaved
-              ? `Remove ${widget.title} from favorites`
-              : `Save ${widget.title} to favorites`
-          }
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border"
-          style={{ borderColor: "var(--mobile-border)" }}
-        >
-          <Heart
-            size={16}
-            className={isSaved ? "fill-pink-500 text-pink-400" : undefined}
-          />
-        </button>
-      </div>
-
-      <div
-        className="flex items-center justify-between border-t pt-2 text-[10.5px] font-semibold"
-        style={{
-          borderColor: "var(--mobile-border)",
-          color: "var(--mobile-muted)",
-        }}
-      >
-        <span className="inline-flex items-center gap-1">
-          <Heart size={11} className="text-pink-400" />
-          {formatWidgetLikes(widget.likesCount)}
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <ArrowDownToLine size={11} />
-          {formatWidgetLikes(widget.downloadsCount)}
-        </span>
+        <CardLikeButton
+          isSaved={isSaved}
+          likesCount={widget.likesCount}
+          label={widget.title}
+          onToggle={handleToggleLike}
+        />
       </div>
     </article>
   );

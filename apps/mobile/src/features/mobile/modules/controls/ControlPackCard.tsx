@@ -1,6 +1,11 @@
-import { ArrowDownToLine, Crown, Heart, ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 import type { ControlPackDetailRecord } from "../../core/domain/controlsModels";
-import { formatControlPackCount } from "../../core/services/mobileControlsService";
+import {
+  CardLikeButton,
+  CardPriceBadge,
+  LikeBurstOverlay,
+  useLikeBurst,
+} from "../../shared/ui/LikeBurstOverlay.tsx";
 import { ControlCenterPreviewCanvas } from "./ControlCenterPreviewCanvas";
 
 type ControlPackCardProps = {
@@ -16,10 +21,19 @@ export function ControlPackCard({
   onSelect,
   onToggleSave,
 }: ControlPackCardProps) {
+  const { burstKind, triggerLikeBurst } = useLikeBurst();
+
+  function handleToggleLike() {
+    triggerLikeBurst(!isSaved);
+    onToggleSave(pack);
+  }
+
   return (
     <article
-      className="vm-cosmic-card flex flex-col gap-2.5 overflow-hidden rounded-2xl p-3"
+      className="vm-cosmic-card relative flex flex-col gap-2.5 overflow-hidden rounded-2xl p-3"
     >
+      <LikeBurstOverlay kind={burstKind} />
+
       <div className="flex items-center justify-between gap-2">
         <span
           className="truncate text-[11px] font-bold"
@@ -34,16 +48,7 @@ export function ControlPackCard({
               {pack.deviceTarget}
             </span>
           )}
-          <span
-            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
-              pack.isFree
-                ? "bg-emerald-500/20 text-emerald-300"
-                : "vm-premium-pill"
-            }`}
-          >
-            {!pack.isFree && <Crown size={10} />}
-            {pack.isFree ? "Free" : `₹${Math.round(pack.priceInr)}`}
-          </span>
+          <CardPriceBadge isFree={pack.isFree} priceInr={pack.priceInr} />
         </div>
       </div>
 
@@ -63,7 +68,7 @@ export function ControlPackCard({
         <ControlCenterPreviewCanvas pack={pack} compact />
       </div>
 
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-end justify-between gap-2">
         <button
           type="button"
           onClick={() => onSelect(pack)}
@@ -80,42 +85,12 @@ export function ControlPackCard({
           </span>
         </button>
 
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggleSave(pack);
-          }}
-          aria-label={
-            isSaved
-              ? `Remove ${pack.title} from favorites`
-              : `Save ${pack.title} to favorites`
-          }
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border"
-          style={{ borderColor: "var(--mobile-border)" }}
-        >
-          <Heart
-            size={16}
-            className={isSaved ? "fill-pink-500 text-pink-400" : undefined}
-          />
-        </button>
-      </div>
-
-      <div
-        className="flex items-center justify-between border-t pt-2 text-[10.5px] font-semibold"
-        style={{
-          borderColor: "var(--mobile-border)",
-          color: "var(--mobile-muted)",
-        }}
-      >
-        <span className="inline-flex items-center gap-1">
-          <Heart size={11} className="text-pink-400" />
-          {formatControlPackCount(pack.likesCount)}
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <ArrowDownToLine size={11} />
-          {formatControlPackCount(pack.downloadsCount)}
-        </span>
+        <CardLikeButton
+          isSaved={isSaved}
+          likesCount={pack.likesCount}
+          label={pack.title}
+          onToggle={handleToggleLike}
+        />
       </div>
     </article>
   );

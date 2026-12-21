@@ -1208,6 +1208,12 @@ img {
   text-shadow: none;
 }
 
+.vignify-mobile-root .mobile-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .vignify-mobile-root .mobile-theme-actions {
   display: flex;
   align-items: center;
@@ -1270,8 +1276,9 @@ img {
 
 .vignify-mobile-root .mobile-theme-menu {
   position: absolute;
-  top: 48px;
-  right: 116px;
+  top: 52px;
+  left: 44px;
+  right: auto;
   z-index: 30;
   display: grid;
   min-width: 142px;
@@ -4361,8 +4368,8 @@ img {
   content: "";
   position: absolute;
   inset: auto 0 0 0;
-  height: 44%;
-  background: linear-gradient(to top, rgba(5, 4, 18, 0.72), transparent);
+  height: 48%;
+  background: linear-gradient(to top, rgba(5, 4, 18, 0.86), rgba(5, 4, 18, 0.3) 65%, transparent);
   pointer-events: none;
 }
 
@@ -4371,26 +4378,141 @@ img {
   border-color: rgba(192, 132, 252, 0.55);
 }
 
-.vignify-mobile-root .vignify-wall-tile-heart {
+/* Center Like Burst (Pop + Particles) & Unlike Shatter (Crack + Falling Sand) */
+.vignify-mobile-root .vignify-like-overlay {
   position: absolute;
-  left: 6px;
-  bottom: 6px;
-  z-index: 2;
-  display: inline-flex;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(circle, rgba(6, 5, 22, 0.36) 0%, transparent 72%);
+}
+
+.vignify-mobile-root .vignify-like-heart-badge {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 0 14px rgba(236, 72, 153, 0.9));
+  animation: vignify-like-heart-pop 740ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.vignify-mobile-root .vignify-like-ring {
+  position: absolute;
   width: 28px;
   height: 28px;
   border-radius: 999px;
-  background: rgba(6, 5, 22, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(8px);
-  color: #ffffff;
-  transition: transform 0.16s ease, background-color 0.2s ease;
+  border: 2px solid rgba(244, 114, 182, 0.88);
+  animation: vignify-like-ring-expand 680ms ease-out forwards;
 }
 
-.vignify-mobile-root .vignify-wall-tile-heart:active {
-  transform: scale(0.88);
+.vignify-mobile-root .vignify-like-particle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f472b6, #c084fc);
+  box-shadow: 0 0 8px rgba(244, 114, 182, 0.85);
+}
+
+.vignify-mobile-root .vignify-like-particle.p1 {
+  animation: vignify-like-p1 720ms ease-out forwards;
+}
+.vignify-mobile-root .vignify-like-particle.p2 {
+  animation: vignify-like-p2 720ms ease-out forwards;
+}
+.vignify-mobile-root .vignify-like-particle.p3 {
+  animation: vignify-like-p3 720ms ease-out forwards;
+}
+.vignify-mobile-root .vignify-like-particle.p4 {
+  animation: vignify-like-p4 720ms ease-out forwards;
+}
+
+.vignify-mobile-root .vignify-unlike-heart-badge {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.85));
+  animation: vignify-unlike-heart-drop 740ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.vignify-mobile-root .vignify-unlike-crumb {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 2px;
+  background: #cbd5e1;
+}
+
+.vignify-mobile-root .vignify-unlike-crumb.c1 {
+  animation: vignify-unlike-c1 720ms ease-in forwards;
+}
+.vignify-mobile-root .vignify-unlike-crumb.c2 {
+  animation: vignify-unlike-c2 720ms ease-in forwards;
+}
+.vignify-mobile-root .vignify-unlike-crumb.c3 {
+  animation: vignify-unlike-c3 720ms ease-in forwards;
+}
+.vignify-mobile-root .vignify-unlike-crumb.c4 {
+  animation: vignify-unlike-c4 720ms ease-in forwards;
+}
+
+@keyframes vignify-like-heart-pop {
+  0% { transform: scale(0.35); opacity: 0; }
+  30% { transform: scale(1.28); opacity: 1; }
+  55% { transform: scale(0.96); opacity: 1; }
+  80% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1.18); opacity: 0; }
+}
+
+@keyframes vignify-like-ring-expand {
+  0% { transform: scale(0.5); opacity: 0.95; }
+  100% { transform: scale(2.8); opacity: 0; }
+}
+
+@keyframes vignify-like-p1 {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+  100% { transform: translate(-24px, -24px) scale(1); opacity: 0; }
+}
+@keyframes vignify-like-p2 {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+  100% { transform: translate(24px, -22px) scale(1); opacity: 0; }
+}
+@keyframes vignify-like-p3 {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+  100% { transform: translate(-22px, 22px) scale(1); opacity: 0; }
+}
+@keyframes vignify-like-p4 {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+  100% { transform: translate(24px, 24px) scale(1); opacity: 0; }
+}
+
+@keyframes vignify-unlike-heart-drop {
+  0% { transform: scale(1.1) rotate(0deg) translateY(0); opacity: 1; }
+  25% { transform: scale(1) rotate(-10deg) translateY(0); opacity: 1; }
+  50% { transform: scale(0.95) rotate(8deg) translateY(4px); opacity: 0.95; }
+  100% { transform: scale(0.65) rotate(-14deg) translateY(28px); opacity: 0; }
+}
+
+@keyframes vignify-unlike-c1 {
+  0% { transform: translate(-4px, 0) scale(1); opacity: 0.95; }
+  100% { transform: translate(-18px, 32px) scale(0.4); opacity: 0; }
+}
+@keyframes vignify-unlike-c2 {
+  0% { transform: translate(4px, 0) scale(1); opacity: 0.95; }
+  100% { transform: translate(16px, 34px) scale(0.4); opacity: 0; }
+}
+@keyframes vignify-unlike-c3 {
+  0% { transform: translate(-8px, -4px) scale(1); opacity: 0.9; }
+  100% { transform: translate(-12px, 28px) scale(0.3); opacity: 0; }
+}
+@keyframes vignify-unlike-c4 {
+  0% { transform: translate(8px, -4px) scale(1); opacity: 0.9; }
+  100% { transform: translate(12px, 28px) scale(0.3); opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

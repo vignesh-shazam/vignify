@@ -1,8 +1,13 @@
 import { useState } from "react";
-import { BadgeCheck, Check, Crown, Download, Heart } from "lucide-react";
+import { BadgeCheck, Check, Download } from "lucide-react";
 import { formatCompactCount } from "../../core/domain/discoveryModels.ts";
 import type { ThemeDetailRecord } from "../../core/domain/themeModels.ts";
-import { formatInrPrice } from "../../core/domain/wallpaperModels.ts";
+import {
+  CardLikeButton,
+  CardPriceBadge,
+  LikeBurstOverlay,
+  useLikeBurst,
+} from "../../shared/ui/LikeBurstOverlay.tsx";
 
 type ThemeCatalogCardProps = {
   theme: ThemeDetailRecord;
@@ -22,65 +27,62 @@ export function ThemeCatalogCard({
   onSelect,
 }: ThemeCatalogCardProps) {
   const [imageError, setImageError] = useState(false);
-  const priceLabel = formatInrPrice(theme.isFree, theme.priceInr);
+  const { burstKind, triggerLikeBurst } = useLikeBurst();
+
+  function handleToggleLike() {
+    triggerLikeBurst(!isSaved);
+    onToggleSave(theme);
+  }
 
   if (variant === "row") {
     return (
       <article
-        className="flex items-center gap-3 rounded-2xl border p-2.5"
+        className="relative flex flex-col gap-2 overflow-hidden rounded-2xl border p-2.5"
         style={{
           background: "var(--mobile-surface)",
           borderColor: isApplied ? "var(--mobile-accent)" : "var(--mobile-border)",
         }}
       >
-        <button
-          type="button"
-          onClick={() => onSelect(theme)}
-          className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-white/10"
-          style={{ background: theme.accentGradient }}
-          aria-label={`Inspect theme ${theme.title}`}
-        >
-          {!imageError && (
-            <img
-              src={theme.imageUrl}
-              alt={theme.title}
-              loading="lazy"
-              className="h-full w-full object-cover"
-              onError={() => setImageError(true)}
-            />
-          )}
-        </button>
+        <LikeBurstOverlay kind={burstKind} />
 
-        <button
-          type="button"
-          onClick={() => onSelect(theme)}
-          className="flex min-w-0 flex-1 flex-col items-start gap-1 text-left"
-        >
-          <div className="flex w-full items-center gap-1.5">
-            <strong className="truncate text-sm font-bold">{theme.title}</strong>
-            <span
-              className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                theme.isFree
-                  ? "bg-emerald-500/20 text-emerald-300"
-                  : "bg-purple-500/25 text-purple-200"
-              }`}
-            >
-              {priceLabel}
-            </span>
-          </div>
-
+        <div className="flex items-center justify-between gap-2">
           <span
-            className="inline-flex items-center gap-1 text-[11px]"
+            className="inline-flex min-w-0 items-center gap-1 truncate text-[11px] font-bold"
             style={{ color: "var(--mobile-muted)" }}
           >
-            <span>{theme.creatorHandle}</span>
+            <span className="truncate">{theme.creatorHandle}</span>
             {theme.creatorVerified && (
-              <BadgeCheck size={12} className="text-cyan-400" aria-hidden="true" />
+              <BadgeCheck
+                size={12}
+                className="shrink-0 text-cyan-400"
+                aria-hidden="true"
+              />
             )}
-            <span>· {theme.version}</span>
+          </span>
+          <CardPriceBadge isFree={theme.isFree} priceInr={theme.priceInr} />
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onSelect(theme)}
+          className="flex items-center gap-3 text-left"
+        >
+          <span
+            className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-white/10"
+            style={{ background: theme.accentGradient }}
+          >
+            {!imageError && (
+              <img
+                src={theme.imageUrl}
+                alt={theme.title}
+                loading="lazy"
+                className="h-full w-full object-cover"
+                onError={() => setImageError(true)}
+              />
+            )}
           </span>
 
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
             <div className="flex items-center gap-1" aria-hidden="true">
               {theme.paletteColors.map((hex, idx) => (
                 <span
@@ -95,31 +97,29 @@ export function ThemeCatalogCard({
               style={{ color: "var(--mobile-muted)" }}
             >
               <Download size={11} />
-              {formatCompactCount(theme.downloadsCount)}
+              {formatCompactCount(theme.downloadsCount)} · {theme.version}
             </span>
           </div>
         </button>
 
-        <button
-          type="button"
-          onClick={() => onToggleSave(theme)}
-          aria-label={isSaved ? `Unsave ${theme.title}` : `Save ${theme.title}`}
-          aria-pressed={isSaved}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border"
-          style={{
-            borderColor: isSaved
-              ? "rgba(236, 72, 153, 0.55)"
-              : "var(--mobile-border)",
-            background: isSaved
-              ? "rgba(236, 72, 153, 0.14)"
-              : "rgba(15, 23, 42, 0.25)",
-          }}
-        >
-          <Heart
-            size={17}
-            className={isSaved ? "fill-pink-500 text-pink-400" : undefined}
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => onSelect(theme)}
+            className="min-w-0 flex-1 text-left"
+          >
+            <strong className="block truncate text-sm font-bold">
+              {theme.title}
+            </strong>
+          </button>
+
+          <CardLikeButton
+            isSaved={isSaved}
+            likesCount={theme.likesCount}
+            label={theme.title}
+            onToggle={handleToggleLike}
           />
-        </button>
+        </div>
       </article>
     );
   }
@@ -130,6 +130,8 @@ export function ThemeCatalogCard({
         variant === "featured" ? "w-[138px] shrink-0" : "w-full"
       }${isApplied ? " is-applied" : ""}`}
     >
+      <LikeBurstOverlay kind={burstKind} />
+
       <button
         type="button"
         onClick={() => onSelect(theme)}
@@ -155,44 +157,39 @@ export function ThemeCatalogCard({
         </div>
       </button>
 
-      {isApplied ? (
-        <span className="absolute top-1.5 left-1.5 z-10 inline-flex items-center gap-0.5 rounded-full bg-cyan-500/90 px-1.5 py-0.5 text-[9px] font-extrabold text-slate-950">
-          <Check size={9} strokeWidth={3} /> Active
+      <div className="pointer-events-none absolute inset-x-1.5 top-1.5 z-10 flex items-center justify-between gap-1">
+        <span className="inline-flex max-w-[56%] items-center gap-0.5 truncate rounded-full border border-white/15 bg-black/55 px-1.5 py-0.5 text-[8.5px] font-semibold text-white backdrop-blur-md">
+          {isApplied && (
+            <Check size={8} strokeWidth={3} className="shrink-0 text-cyan-300" />
+          )}
+          <span className="truncate">{theme.creatorHandle}</span>
         </span>
-      ) : !theme.isFree ? (
-        <span
-          className="absolute top-1.5 right-1.5 z-10 grid h-5 w-5 place-items-center rounded-full bg-purple-600/90 text-amber-300 shadow"
-          title={`Premium ₹${Math.round(theme.priceInr)}`}
-        >
-          <Crown size={11} />
-        </span>
-      ) : null}
-
-      <button
-        type="button"
-        onClick={() => onToggleSave(theme)}
-        aria-label={isSaved ? `Unsave ${theme.title}` : `Save ${theme.title}`}
-        aria-pressed={isSaved}
-        className="vignify-wall-tile-heart"
-      >
-        <Heart
-          size={13}
-          className={isSaved ? "fill-pink-500 text-pink-400" : "text-white"}
+        <CardPriceBadge
+          compact
+          isFree={theme.isFree}
+          priceInr={theme.priceInr}
         />
-      </button>
+      </div>
 
-      <div className="pointer-events-none absolute right-1.5 bottom-1.5 left-9 z-10 flex flex-col">
-        <strong className="truncate text-[10px] font-extrabold leading-tight text-white drop-shadow">
-          {theme.title}
-        </strong>
-        <div className="mt-0.5 flex items-center gap-1" aria-hidden="true">
-          {theme.paletteColors.slice(0, 3).map((hex, idx) => (
-            <span
-              key={idx}
-              className="h-1.5 w-1.5 rounded-full border border-white/40"
-              style={{ background: hex }}
-            />
-          ))}
+      <div className="pointer-events-none absolute inset-x-1.5 bottom-1.5 z-10 flex items-end justify-between gap-1">
+        <button
+          type="button"
+          onClick={() => onSelect(theme)}
+          className="pointer-events-auto min-w-0 flex-1 text-left"
+        >
+          <strong className="block truncate text-[9.5px] font-extrabold leading-tight text-white drop-shadow">
+            {theme.title}
+          </strong>
+        </button>
+
+        <div className="pointer-events-auto shrink-0">
+          <CardLikeButton
+            compact
+            isSaved={isSaved}
+            likesCount={theme.likesCount}
+            label={theme.title}
+            onToggle={handleToggleLike}
+          />
         </div>
       </div>
     </article>
